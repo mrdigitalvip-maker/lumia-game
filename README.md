@@ -1,3 +1,25 @@
+## Correção urgente: modo jogo deitado + Vale 3D refeito (2026-12-20, 17:33)
+
+Bruno reprovou o print do Vale 3D (baixo nível, tela em pé). Correção na
+raiz: **gameplay sempre deitado** (trilogia, Terras e Vale 3D) — aparelho
+em pé gira o palco 90° sem cortar HUD/controles (joystick remapeado),
+fullscreen + trava de orientação quando o navegador permite; home/menus
+seguem elegantes. **Vale das Flores refeito** na direção das referências:
+terreno com relevo, caminho de lajes, mar de flores com pétalas e vento
+no shader, grama balançando, árvores com tronco curvo/galhos/copa em
+cartões de folhas, lago reflexivo com brilho, torii detalhado, lanternas
+de pedra, montanhas em camadas, pagode, sol gigante e névoa quente,
+pétalas e pássaros. Personagem detalhado e personalizado (rosto, chapéu
+de palha do ronin, roupa em camadas, capa com tecido, katana, lanterna
+com luz real, animação com cotovelos/joelhos) e Mira no mesmo nível
+acenando. Câmeras primeira/terceira/livre suaves, missão das 3 lanternas
+com XP/prêmio, qualidade adaptativa (pixelRatio, contagem de
+flores/grama, sombras). Teste jogando em mobile em pé 390×844, mobile
+deitado 844×390, janela 644×583 e desktop:
+`frentes/testes/deitado.js`, screenshots `lumia-*-deitado-*.png`.
+FPS headless (GPU de software) é piso pessimista — 60 FPS só se prova no
+aparelho do Bruno. Sem APK, online não plugado.
+
 ## Stack gratuita + nível máximo (2026-12-20)
 
 Stack aprovada sem contas/custo (detalhe em `docs/stack.md`):

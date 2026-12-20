@@ -96,6 +96,30 @@ h1{font-size:clamp(52px,11vw,96px);letter-spacing:.14em;font-weight:400;line-hei
 .chip.sel{border-color:#ffd9a0;background:rgba(245,158,76,.85);color:#2a1400;font-weight:700}
 .swatch{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
 .swatch.sel{border-color:#fff;transform:scale(1.14)}
+
+/* MODO JOGO DEITADO: gameplay sempre landscape. Aparelho em pe -> palco gira 90deg. */
+#rotate-hint{display:none}
+@media (orientation:portrait){
+ body.playing #game,body.playing #vale3d,body.playing #cutscene{
+  inset:auto;left:50%;top:50%;width:100vh;height:100vw;
+  transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+ body.playing #pixi-layer{inset:auto;left:50%;top:50%;width:100vh!important;height:100vw!important;
+  transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+ body.playing #joy{width:104px;height:104px}
+ body.playing #btn-action{width:88px;height:88px;bottom:18px}
+ body.playing #btn-jump{right:122px;width:56px;height:56px}
+ body.playing #objective{max-width:min(58vh,460px)}
+ body.playing #toast{max-width:88vh}
+ body.playing .panel{width:min(520px,88vh);max-height:86vw}
+ body.playing #cutscene::before,body.playing #cutscene::after{height:8vw}
+ body.playing #cutscene .ct2{bottom:11vw}
+ body.playing #cutscene .ct2 b{font-size:clamp(24px,5vh,42px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #joy{width:96px;height:96px;bottom:14px}#btn-action{width:84px;height:84px;bottom:16px}
+ #btn-jump{right:118px;width:54px;height:54px;bottom:14px}
+ #objective{font-size:14px;padding:7px 14px}#dots{top:52px}
+}
 @media (max-height:500px){#joy{width:100px;height:100px}#btn-action{width:86px;height:86px}.grid{gap:8px}h1{font-size:44px}.sub{margin-bottom:12px}}
 </style></head><body>
 <section class="screen on" id="home"><div class="home-ui">
@@ -196,11 +220,17 @@ MUS.setVolumes(save.musicVol!=null?save.musicVol:.8,save.sfxVol!=null?save.sfxVo
 MUS.setMuted(!soundOn);
 let enteredOnce=false,creditsShown=false;
 let navLock=false;
+const stageRotated=()=>document.body.classList.contains('playing')&&innerHeight>innerWidth;
+function gameMode(on){document.body.classList.toggle('playing',!!on);
+ if(on){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const l=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(l&&l.catch)l.catch(()=>{})}catch(e){}}
+ if(typeof resize==='function')resize()}
+
 function show(id,push=true){const f=$('#fade');f.style.opacity=1;
  if(id==='home')MUS.play(enteredOnce?'menu':'entrada');
  if(id==='worlds')MUS.play('mundosAurora');
  if(id==='pack')MUS.play('menu');
- setTimeout(()=>{document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));
+ setTimeout(()=>{document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));document.body.classList.toggle('playing',id==='game');if(id==='game')resize();
   f.style.opacity=0;if(push&&!navLock){try{history.pushState({screen:id},'')}catch(e){}}},170)}
 addEventListener('popstate',e=>{navLock=true;const id=e.state?.screen;
  if($('#game').classList.contains('on'))exitTo('worlds');
@@ -337,11 +367,11 @@ function cycleCam(){camMode=CAM_MODES[(CAM_MODES.indexOf(camMode)+1)%CAM_MODES.l
 function camTransform(){ // ponto da tela p/ onde o zoom ancora (herói)
  const hx=px-camX,hy=groundY()+py-Math.max(104,Math.min(168,H*.235,W*.36))*.55;
  return{hx,hy,z:camMode==='foto'?fotoZoom:camZoom}}
-function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<700?1.6:1.5);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
-addEventListener('resize',resize);resize();
+function resize(){const rot=stageRotated();DPR=Math.min(devicePixelRatio||1,Math.min(innerWidth,innerHeight)<700?1.6:1.5);W=rot?innerHeight:innerWidth;H=rot?innerWidth:innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,60));resize();
 const groundY=()=>H*cur.ground;
 function seedRand(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
-function enter(id){initAudio();cur=WORLDS[id];cur.id=id;save.last=id;persist();$('#loading').classList.add('on');
+function enter(id){gameMode(true);initAudio();cur=WORLDS[id];cur.id=id;save.last=id;persist();$('#loading').classList.add('on');
  const load=()=>{window.LUMIA_BG=window.LUMIA_BG||{};
   if(window.LUMIA_BG[id]){bgImg=new Image();bgImg.onload=start;bgImg.onerror=start;bgImg.src=window.LUMIA_BG[id]}
   else{const s=document.createElement('script');s.src='assets/bg/'+id+'.js';s.onload=load;s.onerror=()=>$('#loading').classList.remove('on');document.head.appendChild(s)}};
@@ -378,13 +408,13 @@ function showChoice(q,opts){paused=true;const p=$('#panel');p.innerHTML=`<h3>${q
  opts.forEach(o=>{const b=document.createElement('button');b.className='choice';b.textContent=o.t;
   b.onclick=()=>{$('#overlay').classList.remove('on');paused=false;o.fn&&o.fn();updateHUD()};p.appendChild(b)});
  $('#overlay').classList.add('on')}
-function exitTo(id){cancelAnimationFrame(raf);stopAudio();show(id);
+function exitTo(id){cancelAnimationFrame(raf);stopAudio();document.body.classList.remove('playing');show(id);
  document.querySelectorAll('.card').forEach(c=>{if(save[c.dataset.world]?.ending&&!c.querySelector('.done'))c.insertAdjacentHTML('afterbegin','<span class="done">✓ concluído</span>')})}
 $('#btn-back').onclick=()=>exitTo('worlds');
 $('#btn-cam').onclick=()=>cycleCam();
 let fotoDrag=null;
 cv.addEventListener('pointerdown',e=>{if(camMode==='foto')fotoDrag={x:e.clientX,y:e.clientY,px:fotoPanX,py:fotoPanY}});
-cv.addEventListener('pointermove',e=>{if(fotoDrag&&camMode==='foto'){fotoPanX=fotoDrag.px+(e.clientX-fotoDrag.x);fotoPanY=fotoDrag.py+(e.clientY-fotoDrag.y)}});
+cv.addEventListener('pointermove',e=>{if(fotoDrag&&camMode==='foto'){const ddx=e.clientX-fotoDrag.x,ddy=e.clientY-fotoDrag.y;if(stageRotated()){fotoPanX=fotoDrag.px+ddy;fotoPanY=fotoDrag.py-ddx}else{fotoPanX=fotoDrag.px+ddx;fotoPanY=fotoDrag.py+ddy}}});
 addEventListener('pointerup',()=>fotoDrag=null);
 cv.addEventListener('wheel',e=>{if(camMode==='foto'||camMode==='perto'){e.preventDefault();
  const f=e.deltaY<0?1.09:.92;
@@ -434,7 +464,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
 addEventListener('keyup',e=>{keys[e.code]=false;if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&vy<-240)vy=-240});
 const joy=$('#joy'),knob=$('#knob');let joyId=null;
 function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);if(stageRotated()){const t=dx;dx=dy;dy=-t}
  const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag}
  joyX=Math.abs(dx)<.12?0:dx;joyY=dy;
  knob.style.transform=`translate(calc(-50% + ${dx*38}px),calc(-50% + ${dy*38}px))`;
@@ -830,7 +860,7 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(now-l
 }
 window.__lumiaMusic=MUS;window.__lumia={get px(){return px},get py(){return py},get camX(){return camX},get station(){return station},get hero(){return hero},
  get world(){return cur?cur.id:null},get paused(){return paused},get wind(){return wind},get worldT(){return worldT},get frameMs(){return frameMs},
- get camMode(){return camMode},get camZoom(){return camMode==='foto'?fotoZoom:camZoom},
+ get stage(){return{W,H,rotated:stageRotated()}},get camMode(){return camMode},get camZoom(){return camMode==='foto'?fotoZoom:camZoom},
  get prog(){return prog()},get level(){return levelOf(prog().xp)},
  get heroScreenX(){if(!cur)return null;const{hx,hy,z}=camTransform();
   return Math.abs(z-1)>.003||camMode==='foto'?W/2+(camMode==='foto'?fotoPanX:0)+(hx-hx)*z:px-camX},
@@ -843,7 +873,7 @@ window.__lumiaMusic=MUS;window.__lumia={get px(){return px},get py(){return py},
 updateProg();
 window.__lumiaProg={addXP,awardFeat,giveItem,prog,levelOf,titleOf,toast,buzz,
  get custom(){return save.custom||null},get soundOn(){return soundOn}};
-$('#btn-vale3d').onclick=()=>{initAudio();MUS.play('abVale',{fade:2});
+$('#btn-vale3d').onclick=()=>{gameMode(true);initAudio();MUS.play('abVale',{fade:2});
  if(window.LUMIA_VALE3D)window.LUMIA_VALE3D.open();
  else{const s=document.createElement('script');s.src='assets/vale3d.js';
   s.onload=()=>window.LUMIA_VALE3D&&window.LUMIA_VALE3D.open();document.head.appendChild(s)}};
