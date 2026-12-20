@@ -1,3 +1,25 @@
+## Personagem jogável + navegação/controle + mundo vivo v4 (2026-12-20)
+
+Bruno pediu melhorar, personagem jogável, navegação e controle, mundo
+vivo de verdade e cara de jogo premium ("5M"). Personagens articulados
+e detalhados em canvas (rosto de perfil, cabelo/chapéu/capuz, roupa em
+camadas, capa com tecido, braços/pernas animados, lanterna/katana/pena,
+rim light, sombra/reflexo, poeira nos passos, squash ao pular/pousar).
+Física com aceleração/freada, virada rápida, correr (Shift ou joystick
+no limite), pulo variável com coyote time + buffer, plataformas
+exploráveis e 9 luzes escondidas por mundo (coleta salva). Navegação:
+transições com fade, voltar do navegador, pausa completa
+(continuar/mundos/som/home), teclado nas telas, seta de borda com
+distância ao objetivo, zonas descobertas. Mundo vivo: ciclo de luz,
+nuvens à deriva, raios de luz, vento coerente, corvos que voam/pousam/
+fogem, NPCs com rotina (anda/para/olha), eventos aleatórios (chuva de
+pétalas, sino ao longe, canto de pássaro, revoada), vento ambiente +
+pad por mundo. Teste jogando (controles reais) mobile/644×583/desktop:
+36/36, zero erro/overflow, FPS headless ~59-60, mundo muda parado
+(diff de pixels). Online NÃO plugado. Ressalva: personagem é arte
+canvas estilizada — sprite pintado via fal.ai segue como próximo salto
+(lote especificado no relatório).
+
 # LUMIA — a descida da última luz
 
 ## Reconstrução v3 (2026-12-20, após reprovação física do Bruno)
