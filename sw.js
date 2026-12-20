@@ -1,5 +1,5 @@
-const CACHE='lumia-v4-20261220';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./assets/bg/thumbs.js'];
+const CACHE='lumia-v5-trilha-20261220';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./assets/bg/thumbs.js','./assets/music.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

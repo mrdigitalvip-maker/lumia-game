@@ -1,3 +1,28 @@
+## Motor de trilha + entrada viva (2026-12-20)
+
+Trilha por estados conforme o mapa da playlist do Bruno
+(~/workspace/goals/jogo-lumia/files/lumia-trilha-playlist-bruno.md,
+com revisão LUMIA 2: Swing Lynn na tarde social do Distrito, THE VOID
+só na crise da Catedral, Kate Bush como momento da escolha/volta).
+Motor em assets/music.js: 36 slots (entrada, menu, transição, mundos,
+cada região/missão dos 3 mundos, Terras por região+horário, crise,
+chefe, descoberta com sting+ducking, final, créditos), crossfade
+2–4 s, loop, retomada de posição/step por slot, pausa sem reiniciar,
+volumes música/efeitos separados e persistidos, primeiro toque
+desbloqueia e o tema da entrada entra com fade. Público: temas
+originais sintetizados (pad/arp/baixo/percussão + eco/reverb) na
+função/vibe de cada slot — nenhum áudio comercial no deploy.
+Pacote pessoal: botão "♪ Minha trilha" na home lista os 36 momentos;
+Bruno carrega uma vez o arquivo dele por slot, guardado no aparelho
+(IndexedDB), tocando automático nas próximas sessões no lugar do
+original; trocar/remover/ouvir por slot. Entrada viva: primeiro JOGAR
+abre personalização integrada (nome, estilo, cor) e já entra jogando;
+cutscene curta letterbox com título por mundo, mundo vivo atrás.
+Sem APK nesta etapa (decisão do Bruno 17:05: jogo completo primeiro).
+Testes jogando: trilha 27/27 (mobile/644×583/desktop, arquivo pessoal
+após recarregar, volume/mudo persistidos) + entrada/cutscene/crise/
+final 7/7, zero erro de console.
+
 ## Personagem jogável + navegação/controle + mundo vivo v4 (2026-12-20)
 
 Bruno pediu melhorar, personagem jogável, navegação e controle, mundo
