@@ -2,11 +2,12 @@
 
 Jogo refeito do zero em 2026-12-20, por partes, a pedido do Bruno.
 
-## Estado atual: fluxo limpo + Mundo I e Mundo III vivos
+## Estado atual: trilogia da Última Luz — três mundos vivos
 
 1. **Tela inicial** — LUMIA, "a descida da última luz", botão **Jogar**.
 2. **Mundos disponíveis** — Mundo I "Catedral da Última Luz", Mundo II
-   "Vale Verde" e Mundo III "Campo da Lua Violeta", todos selecionáveis.
+   "Lua de Sangue — O Diamante Perdido" (no lugar do Vale Verde) e
+   Mundo III "Campo da Lua Violeta", todos selecionáveis.
    Botão **Entrar** só habilita depois de selecionar.
 3. **Mundo III — Campo da Lua Violeta (vivo, v2 qualidade em 2026-12-20)** —
    Bruno reprovou a v1 por baixa qualidade; a v2 reconstruiu o mundo com
@@ -51,8 +52,24 @@ Jogo refeito do zero em 2026-12-20, por partes, a pedido do Bruno.
    Assets CC0 otimizados (~97 KB no total), lazy-load por mundo com
    fallback procedural — ver `assets/README.md` e
    `tools/fetch-polyhaven.py`. O jogo não depende da API ao vivo.
-5. **Mundo II** — ainda placeholder limpo "Mundo em criação", com
-   voltar / trocar de mundo / tela inicial.
+5. **Mundo II — Lua de Sangue: O Diamante Perdido (jogável, 2026-12-20)** —
+   da referência oficial do Bruno: céu verde-petróleo enevoado, lua
+   vermelha pulsante, árvore monumental retorcida com raízes em espiral,
+   corvos, cemitério/cruzes, capelinha distante, grama escura com pontos
+   vermelhos. **Escolha de personagem na entrada:** o usuário joga com
+   Elias (capa longa e chapéu, lê rastros) ou Vera (vestido longo e
+   cabelo solto, ouve ecos); o outro acompanha com IA, segue, reage e
+   ajuda com a habilidade dele/dela. História inteira em 8 capítulos
+   jogáveis: corvo com brilho → 3 penas negras → marcas na pulsação da
+   lua → névoa sem perder o parceiro → sinos enterrados na ordem dos
+   ecos → diamantes falsos ("o verdadeiro não se reflete") → sombra dos
+   dois → Coração da Árvore e escolha final (devolver a luz à lua ou
+   guardar o diamante / Noite Eterna). Fragmentos de memória, HUD
+   mínimo, progresso salvo no aparelho (`localStorage`), controles
+   mobile (botões, toque, arrasto) e desktop (setas/AD, E/espaço).
+   Bíblia completa dos três mundos em
+   `~/workspace/goals/jogo-lumia/files/lumia-biblia-completa-tres-mundos.md`;
+   música entra por último.
 
 Nada do jogo antigo foi reaproveitado (sem mundos 3D, gameplay, HUD,
 loja ou recorde). Backup local do antigo fora do publicado:

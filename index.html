@@ -191,6 +191,48 @@
   .card.catedral-selected .check{background:linear-gradient(180deg,#ffffff,#c9c9d4);color:#111116;
     box-shadow:0 6px 18px rgba(255,255,255,.45)}
 
+  /* Mundo II — Lua de Sangue: O Diamante Perdido */
+  #screen-sangue{padding:0;background:#0d1d1f}
+  #sangue-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .sangue-ui{position:absolute;z-index:3}
+  #btn-back-sangue{top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));
+    background:rgba(8,18,20,.5);border-color:rgba(255,140,124,.4)}
+  .sangue-top{top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;padding:0 64px}
+  .sangue-top .num{font-size:11px;font-weight:800;letter-spacing:.45em;text-indent:.45em;color:rgba(255,170,156,.9);text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+  .sangue-top h2{margin-top:5px;font-size:clamp(19px,4.2vw,30px);font-weight:850;color:#f2f7f5;text-shadow:0 3px 24px rgba(0,0,0,.9)}
+  #sangue-objective{margin:10px auto 0;max-width:640px;font-size:clamp(13px,3.4vw,16px);line-height:1.45;
+    color:#e8f2ef;background:rgba(6,16,18,.55);border:1px solid rgba(255,140,124,.28);
+    border-radius:14px;padding:9px 16px;backdrop-filter:blur(8px)}
+  #sangue-hud{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+    font-size:13px;font-weight:700;color:#ffe2da;background:rgba(6,16,18,.55);
+    border:1px solid rgba(255,140,124,.3);border-radius:999px;padding:8px 14px;pointer-events:none}
+  .sangue-controls{bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;
+    display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
+  .sangue-controls .group{display:flex;gap:12px;pointer-events:auto}
+  .sangue-btn{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,160,144,.45);
+    background:rgba(8,20,22,.58);color:#ffe9e2;font-size:24px;backdrop-filter:blur(8px);cursor:pointer}
+  .sangue-btn:active{background:rgba(120,30,30,.65)}
+  #sangue-action{width:auto;border-radius:999px;padding:0 24px;font-size:15px;font-weight:800;letter-spacing:.04em}
+  .sangue-overlay{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;
+    align-items:center;justify-content:flex-end;text-align:center;padding:24px 20px 9vh;
+    background:linear-gradient(180deg,rgba(6,16,18,.12),transparent 42%,rgba(4,10,12,.88))}
+  .sangue-overlay h3{font-size:clamp(24px,6vw,40px);font-weight:900;color:#f4f8f6;text-shadow:0 4px 30px rgba(0,0,0,.9)}
+  .sangue-overlay p{margin:12px auto 22px;max-width:560px;color:#d9e8e3;font-size:clamp(14px,3.8vw,17px);line-height:1.55;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+  .sangue-choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .sangue-choice{border:1px solid rgba(255,150,132,.5);background:rgba(8,22,24,.72);color:#fff;
+    border-radius:18px;padding:16px 22px;cursor:pointer;backdrop-filter:blur(10px);max-width:270px}
+  .sangue-choice b{display:block;font-size:19px;margin-bottom:6px}
+  .sangue-choice span{font-size:13.5px;line-height:1.45;color:#cfe0da}
+  .sangue-choice:hover{border-color:rgba(255,170,154,.95);transform:translateY(-2px)}
+  .card.sangue-selected{border-color:rgba(255,110,96,.95);
+    box-shadow:0 22px 54px rgba(0,0,0,.5),0 0 0 1px rgba(255,110,96,.7),0 0 44px rgba(220,50,45,.35)}
+  @media (max-width:640px){
+    #sangue-hud{top:auto;bottom:max(96px,calc(env(safe-area-inset-bottom) + 96px));right:16px;font-size:12px}
+    .sangue-top{padding:0 58px}
+  }
+  .card.sangue-selected .check{background:linear-gradient(180deg,#ffb3a3,#e6453a);color:#2a0505;
+    box-shadow:0 6px 18px rgba(230,69,58,.55)}
+
   @media (max-width:640px){
     .cards{gap:14px}
     .card{display:flex;align-items:stretch;min-height:128px}
@@ -307,23 +349,43 @@
       </span>
     </button>
 
-    <button class="card" data-world="vale" role="option" aria-pressed="false">
+    <button class="card" data-world="sangue" role="option" aria-pressed="false">
       <span class="check">✓</span><span class="badge">Disponível</span>
       <span class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 200" preserveAspectRatio="none">
-          <defs><linearGradient id="g-vale" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#0b2e4f"/><stop offset=".55" stop-color="#14666b"/><stop offset="1" stop-color="#3fae7a"/>
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="g-sangue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#16282c"/><stop offset=".55" stop-color="#49696a"/>
+            <stop offset="1" stop-color="#0a1416"/>
           </linearGradient></defs>
-          <rect width="400" height="200" fill="url(#g-vale)"/>
-          <circle cx="318" cy="46" r="24" fill="#eafff2" opacity=".92"/>
-          <path d="M0,150 L90,70 L160,132 L235,58 L320,140 L400,84 L400,200 L0,200 Z" fill="#0d3b3a"/>
-          <path d="M0,182 C90,152 190,196 290,170 C340,157 375,172 400,164 L400,200 L0,200 Z" fill="#07251f"/>
+          <rect width="400" height="200" fill="url(#g-sangue)"/>
+          <circle cx="252" cy="52" r="34" fill="#ff6f61" opacity=".28"/>
+          <circle cx="252" cy="52" r="21" fill="#ff7a68"/>
+          <g fill="#03070b">
+            <path d="M286,200 C282,150 292,118 316,96 C338,76 366,70 400,74 L400,200 Z"/>
+            <path d="M316,104 C286,86 250,80 214,88 L220,96 C252,90 284,96 308,114 Z"/>
+            <path d="M330,92 C318,64 296,48 268,42 L274,52 C298,58 316,74 324,98 Z"/>
+            <ellipse cx="356" cy="62" rx="74" ry="44"/>
+            <path d="M0,200 L0,168 C90,156 220,164 400,158 L400,200 Z"/>
+          </g>
+          <g stroke="#03070b" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M64,168 L64,128 M50,140 L78,140"/>
+            <path d="M112,170 L112,140 M101,150 L123,150"/>
+            <path d="M150,142 C146,116 138,100 124,90 M146,118 C158,104 172,96 186,94"/>
+          </g>
+          <g fill="#03070b">
+            <path d="M196,168 L190,116 L196,104 L204,104 L210,116 L214,168 Z"/>
+            <ellipse cx="200" cy="100" rx="15" ry="3.4"/>
+            <path d="M222,168 L214,122 L220,108 L230,108 L236,122 L242,168 Z"/>
+          </g>
+          <g fill="#c83430"><circle cx="40" cy="182" r="2"/><circle cx="96" cy="188" r="2"/>
+          <circle cx="170" cy="184" r="2"/><circle cx="300" cy="180" r="2"/></g>
+          <path d="M120,52 q7,-8 14,0 q7,-8 14,0 M286,34 q6,-7 12,0 q6,-7 12,0" stroke="#03070b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
         </svg>
       </span>
       <span class="body">
         <span class="num">Mundo II</span>
-        <h3>Vale Verde</h3>
-        <span class="desc">Floresta viva, rio cristalino e montanhas guardando o vale em silêncio.</span>
+        <h3>Lua de Sangue — O Diamante Perdido</h3>
+        <span class="desc">Escolha Elias ou Vera. O outro acompanha. Encontrem o Diamante Perdido sob a lua vermelha.</span>
       </span>
     </button>
 
@@ -422,12 +484,53 @@
 </section>
 
 
+<!-- MUNDO II VIVO — LUA DE SANGUE: O DIAMANTE PERDIDO -->
+<section class="screen" id="screen-sangue" aria-label="Lua de Sangue — O Diamante Perdido">
+  <canvas id="sangue-canvas" aria-label="Mundo vivo: lua vermelha, árvore monumental retorcida, corvos, cemitério e dois personagens em silhueta"></canvas>
+  <button class="icon-btn sangue-ui" id="btn-back-sangue" title="Voltar" aria-label="Voltar para os mundos">←</button>
+  <div class="sangue-ui sangue-top">
+    <p class="num">Mundo II</p>
+    <h2>Lua de Sangue — O Diamante Perdido</h2>
+    <p id="sangue-objective">Quando o diamante caiu, a lua sangrou.</p>
+  </div>
+  <div class="sangue-ui" id="sangue-hud">🪶 0/3&nbsp;&nbsp;◆ 0/4</div>
+  <div class="sangue-ui sangue-controls">
+    <div class="group">
+      <button class="sangue-btn" id="sangue-left" aria-label="Andar para a esquerda">←</button>
+      <button class="sangue-btn" id="sangue-right" aria-label="Andar para a direita">→</button>
+    </div>
+    <div class="group">
+      <button class="sangue-btn" id="sangue-action">Habilidade</button>
+    </div>
+  </div>
+  <div class="sangue-overlay" id="sangue-choice">
+    <h3>Quem você é nesta noite?</h3>
+    <p>Escolha seu personagem. O outro caminha com você — segue, reage e ajuda com a habilidade dele.</p>
+    <div class="sangue-choices">
+      <button class="sangue-choice" id="choose-elias"><b>Elias, o rastreador</b>
+        <span>Capa longa e chapéu. Você lê os rastros; Vera acompanha e ouve os ecos.</span></button>
+      <button class="sangue-choice" id="choose-vera"><b>Vera, a que ouve ecos</b>
+        <span>Vestido longo e cabelo solto. Você ouve os corvos; Elias acompanha e lê o chão.</span></button>
+    </div>
+  </div>
+  <div class="sangue-overlay" id="sangue-ending">
+    <h3>O Diamante Perdido</h3>
+    <p>Ele pulsa nas raízes, quente como um coração. A lua espera. Vera segura sua mão. Elias não diz nada — pela primeira vez, a escolha é de vocês.</p>
+    <div class="sangue-choices">
+      <button class="sangue-choice" id="ending-lua"><b>Devolver a luz à lua</b>
+        <span>As trilhas voltam. Os corvos soltam as memórias.</span></button>
+      <button class="sangue-choice" id="ending-guardar"><b>Guardar o diamante</b>
+        <span>Vocês viram os guardiões. Começa a Noite Eterna.</span></button>
+    </div>
+  </div>
+</section>
+
 <script>
 (function(){
   "use strict";
   var WORLDS = {
     catedral:{ num:"Mundo I", name:"Catedral da Última Luz" },
-    vale: { num:"Mundo II",  name:"Vale Verde" },
+    sangue:{ num:"Mundo II",  name:"Lua de Sangue — O Diamante Perdido" },
     lua:  { num:"Mundo III", name:"Campo da Lua Violeta" }
   };
   var selected = null;
@@ -436,7 +539,8 @@
     worlds:document.getElementById("screen-worlds"),
     enter: document.getElementById("screen-enter"),
     lua:   document.getElementById("screen-lua"),
-    catedral: document.getElementById("screen-catedral")
+    catedral: document.getElementById("screen-catedral"),
+    sangue: document.getElementById("screen-sangue")
   };
   var current = "home";
 
@@ -453,6 +557,10 @@
     if (window.CatedralWorld){
       if (name === "catedral") window.CatedralWorld.start();
       else window.CatedralWorld.stop();
+    }
+    if (window.SangueWorld){
+      if (name === "sangue") window.SangueWorld.start();
+      else window.SangueWorld.stop();
     }
   }
 
@@ -488,6 +596,7 @@
       c.classList.toggle("selected", on);
       c.classList.toggle("lua-selected", on && id === "lua");
       c.classList.toggle("catedral-selected", on && id === "catedral");
+      c.classList.toggle("sangue-selected", on && id === "sangue");
       c.setAttribute("aria-pressed", on ? "true" : "false");
     });
     btnEnter.disabled = false;
@@ -510,6 +619,7 @@
     if (!selected) return;
     if (selected === "lua"){ show("lua"); return; }
     if (selected === "catedral"){ show("catedral"); return; }
+    if (selected === "sangue"){ show("sangue"); return; }
     document.getElementById("enter-num").textContent = WORLDS[selected].num;
     document.getElementById("enter-title").textContent = WORLDS[selected].name;
     show("enter");
@@ -517,6 +627,7 @@
   document.getElementById("btn-back-worlds").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-back-lua").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-back-catedral").addEventListener("click", function(){ show("worlds"); });
+  document.getElementById("btn-back-sangue").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-change-world").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-go-home").addEventListener("click", function(){ show("home"); });
   document.getElementById("btn-fullscreen").addEventListener("click", toggleFullscreen);
@@ -525,7 +636,7 @@
   });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
-      if (current === "enter" || current === "lua" || current === "catedral") show("worlds");
+      if (current === "enter" || current === "lua" || current === "catedral" || current === "sangue") show("worlds");
       else if (current === "worlds") show("home");
     }
     if (e.key === "Enter" && current === "home") document.getElementById("btn-play").click();
@@ -3027,5 +3138,662 @@ function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 })();
 
 </script>
+<script>
+/* ============================================================
+   MUNDO II — LUA DE SANGUE: O DIAMANTE PERDIDO
+   Referência oficial de Bruno (20/12/2026): céu verde-petróleo
+   enevoado, lua vermelha, árvore monumental retorcida com raízes
+   em espiral, corvos, cemitério/cruzes, capelinha distante e os
+   dois personagens em silhueta — homem de capa longa e chapéu,
+   mulher de vestido/capa longa e cabelo solto.
+   Escolha do usuário: joga com quem escolheu; o outro acompanha
+   com IA e ajuda com a habilidade dele/dela (Elias: rastros;
+   Vera: ecos). História inteira em 8 capítulos jogáveis.
+   "Quando o diamante caiu, a lua sangrou. E os corvos guardaram
+   o caminho."
+   ============================================================ */
+(function(){
+"use strict";
+var screenEl=document.getElementById("screen-sangue");
+var cv=document.getElementById("sangue-canvas");
+if(!screenEl||!cv)return;
+var ctx=cv.getContext("2d");
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
+  var t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd=mulberry(20261221);
+function rr(a,b){return a+rnd()*(b-a);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+
+/* ---------- história / capítulos ---------- */
+var CHAPTERS=[
+ {zone:"Campo das Cruzes",obj:"Siga o corvo com brilho vermelho",x:1.15},
+ {zone:"Cemitério Afogado",obj:"Recupere as 3 penas negras (cemitério, bosque, capela)",x:6.2},
+ {zone:"Ponte de Raízes",obj:"Use a habilidade e siga as marcas da lua até a ponte",x:3.6},
+ {zone:"Névoa sem parceiro",obj:"Atravesse a névoa sem perder quem caminha com você",x:4.6},
+ {zone:"Capela sem Sino",obj:"Toque os sinos enterrados na ordem dos ecos",x:5.4},
+ {zone:"Lago do Espelho Vermelho",obj:"O verdadeiro não se reflete: escolha o diamante pelo som",x:6.6},
+ {zone:"A sombra dos dois",obj:"Espere a pulsação da lua e encare a sombra",x:7.3},
+ {zone:"Coração da Árvore",obj:"Alcance o Diamante Perdido",x:7.85}
+];
+var FEATHERS=[{x:2.35,taken:false},{x:4.15,taken:false},{x:5.55,taken:false}];
+var BELLS=[{x:5.15},{x:5.45},{x:5.75}];
+var BELL_ORDER=[1,0,2];
+var DIAMONDS=[{x:6.35,real:false},{x:6.62,real:true},{x:6.9,real:false}];
+var FRAGMENTS=[{x:1.7,taken:false},{x:3.1,taken:false},{x:5.9,taken:false},{x:7.0,taken:false}];
+
+var save={hero:null,chapter:0,feathers:0,fragments:0,ending:null};
+try{var raw=localStorage.getItem("lumia-sangue-v1");
+  if(raw){var parsed=JSON.parse(raw);for(var k in save)if(k in parsed)save[k]=parsed[k];}}catch(e){}
+function persist(){try{localStorage.setItem("lumia-sangue-v1",JSON.stringify(save));}catch(e){}}
+
+var state={running:false,t:0,hero:save.hero,chapter:save.chapter||0,
+  px:.45,camX:.45,dir:1,moving:0,ability:0,echo:0,moonPulse:0,
+  bellStep:0,bellHint:0,shadow:0,ended:!!save.ending,msg:"",msgT:0,
+  crows:[],ash:[],keys:{}};
+var companion={x:.32,dir:1,bob:0};var prevPx=.45;
+window.SangueWorld={state:state,save:save,
+  start:function(){resize();state.running=true;showChoice(!state.hero);
+    updateHUD();if(reduced){draw();return;}
+    if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}},
+  stop:function(){state.running=false;if(raf){cancelAnimationFrame(raf);raf=0;}}};
+
+var W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(1.6,window.devicePixelRatio||1);
+  W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildScene();}
+addEventListener("resize",function(){if(state.running)resize();});
+
+/* ---------- cena determinística ---------- */
+var crosses=[],deadTrees=[],grassDots=[],fogBanks=[],clouds=[],grainTile=null,glowSprite=null;
+function buildScene(){
+  rnd=mulberry(20261221);
+  crosses=[];deadTrees=[];grassDots=[];fogBanks=[];clouds=[];state.ash=[];
+  var i;
+  for(i=0;i<70;i++)crosses.push({x:rnd()*8.4,s:rr(.5,1.5),tilt:rr(-.22,.22),depth:rr(.35,1)});
+  for(i=0;i<26;i++)deadTrees.push({x:rnd()*8.4,s:rr(.6,1.6),seed:(rnd()*1e6)|0,depth:rr(.3,.85)});
+  for(i=0;i<420;i++)grassDots.push({x:rnd()*8.4,y:rnd(),red:rnd()<.16,s:rr(.7,2.2)});
+  for(i=0;i<12;i++)fogBanks.push({x:rnd()*8.4,y:rr(.35,.92),rx:rr(.5,1.1),sp:rr(.004,.014)*(rnd()<.5?-1:1),a:rr(.05,.13),depth:rr(.3,1)});
+  for(i=0;i<12;i++)clouds.push({x:rnd(),y:rr(-.02,.42),rx:rr(.3,.7),sp:rr(.002,.007),a:rr(.12,.3)});
+  for(i=0;i<130;i++)state.ash.push({x:rnd(),y:rnd(),r:rr(.6,2),s:rr(.008,.026),ph:rr(0,6.28)});
+  state.crows=[];
+  for(i=0;i<16;i++)state.crows.push({x:rnd()*8.4,y:rr(.08,.42),vx:rr(.02,.055)*(rnd()<.5?-1:1),ph:rr(0,6.28),s:rr(.7,1.5),guide:i===0});
+  if(!grainTile){
+    grainTile=document.createElement("canvas");grainTile.width=grainTile.height=160;
+    var g=grainTile.getContext("2d"),img=g.createImageData(160,160);
+    for(i=0;i<img.data.length;i+=4){var v=Math.random()*255|0;
+      img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}
+    g.putImageData(img,0,0);
+    glowSprite=document.createElement("canvas");glowSprite.width=glowSprite.height=128;
+    var s2=glowSprite.getContext("2d");
+    var gr=s2.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.3,"rgba(255,255,255,.45)");
+    gr.addColorStop(1,"rgba(255,255,255,0)");s2.fillStyle=gr;s2.fillRect(0,0,128,128);
+  }
+}
+/* mundo: x 0..8.4 zonas; câmera segue o jogador */
+function sx(wx,depth){var unit=W<H?W*.92:H*1.05;
+  return W/2+(wx-state.camX)*unit*(depth||1);}
+function groundY(){return H*.845;}
+function glow(x,y,r,a,color){
+  if(a<=0)return;ctx.save();ctx.globalAlpha=Math.min(1,a);
+  if(color){ctx.globalCompositeOperation="lighter";}
+  ctx.drawImage(glowSprite,x-r,y-r,r*2,r*2);ctx.restore();
+}
+
+/* ---------- personagens em silhueta (estilo exato da referência) ---------- */
+function drawElias(x,gy,h,dir,walk,t){
+  var bob=Math.abs(Math.sin(walk))*h*.012;
+  ctx.save();ctx.translate(x,gy-bob);ctx.scale(dir,1);
+  ctx.fillStyle="#04070a";
+  var sway=Math.sin(t*1.7+walk*.6)*h*.02;
+  /* capa longa fluindo */
+  ctx.beginPath();
+  ctx.moveTo(-h*.055,-h*.86);
+  ctx.quadraticCurveTo(-h*.20-sway,-h*.45,-h*.23-sway*1.6,-h*.015);
+  ctx.quadraticCurveTo(-h*.10,-h*.06,-h*.035,-h*.02);
+  ctx.lineTo(h*.045,-h*.02);
+  ctx.quadraticCurveTo(h*.075,-h*.42,h*.055,-h*.86);
+  ctx.closePath();ctx.fill();
+  /* pernas andando sob a capa */
+  var leg=Math.sin(walk)*h*.075;
+  ctx.strokeStyle="#04070a";ctx.lineWidth=h*.045;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(0,-h*.30);ctx.lineTo(leg,-h*.02);
+  ctx.moveTo(0,-h*.30);ctx.lineTo(-leg,-h*.02);ctx.stroke();
+  /* tronco, ombros, braço */
+  ctx.beginPath();
+  ctx.moveTo(-h*.075,-h*.88);ctx.quadraticCurveTo(0,-h*.95,h*.075,-h*.88);
+  ctx.lineTo(h*.06,-h*.55);ctx.lineTo(-h*.06,-h*.55);ctx.closePath();ctx.fill();
+  ctx.lineWidth=h*.038;
+  ctx.beginPath();ctx.moveTo(h*.055,-h*.84);
+  ctx.quadraticCurveTo(h*.11,-h*.62,h*.085+Math.sin(walk)*h*.03,-h*.46);ctx.stroke();
+  /* cabeça + chapéu de aba larga */
+  ctx.beginPath();ctx.arc(h*.01,-h*.945,h*.052,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.ellipse(h*.012,-h*.985,h*.115,h*.020,-.06,0,6.283);ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-h*.055,-h*.985);ctx.quadraticCurveTo(-h*.05,-h*1.075,h*.005,-h*1.085);
+  ctx.quadraticCurveTo(h*.065,-h*1.075,h*.07,-h*.985);ctx.closePath();ctx.fill();
+  /* luz de borda da lua vermelha */
+  ctx.strokeStyle="rgba(255,120,110,.35)";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(h*.07,-h*.985);
+  ctx.quadraticCurveTo(h*.075,-h*.6,h*.05,-h*.1);ctx.stroke();
+  ctx.restore();
+}
+function drawVera(x,gy,h,dir,walk,t){
+  var bob=Math.abs(Math.sin(walk+1.2))*h*.010;
+  ctx.save();ctx.translate(x,gy-bob);ctx.scale(dir,1);
+  ctx.fillStyle="#04070a";
+  var sway=Math.sin(t*1.9+walk*.6+2)*h*.025;
+  /* vestido/capa longa em sino */
+  ctx.beginPath();
+  ctx.moveTo(-h*.045,-h*.84);
+  ctx.quadraticCurveTo(-h*.16-sway,-h*.42,-h*.20-sway*1.5,-h*.01);
+  ctx.quadraticCurveTo(0,h*.025,h*.17,-h*.01);
+  ctx.quadraticCurveTo(h*.10,-h*.44,h*.05,-h*.84);
+  ctx.closePath();ctx.fill();
+  /* tronco e braço */
+  ctx.beginPath();
+  ctx.moveTo(-h*.06,-h*.86);ctx.quadraticCurveTo(0,-h*.93,h*.06,-h*.86);
+  ctx.lineTo(h*.045,-h*.58);ctx.lineTo(-h*.045,-h*.58);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#04070a";ctx.lineWidth=h*.034;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(h*.045,-h*.82);
+  ctx.quadraticCurveTo(h*.10,-h*.64,h*.075+Math.sin(walk+1)*h*.028,-h*.50);ctx.stroke();
+  /* cabeça + cabelo solto ao vento */
+  ctx.beginPath();ctx.arc(h*.008,-h*.925,h*.048,0,6.283);ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(h*.045,-h*.965);
+  ctx.quadraticCurveTo(-h*.10-sway,-h*.94,-h*.16-sway*2,-h*.70);
+  ctx.quadraticCurveTo(-h*.08-sway,-h*.76,-h*.10-sway*1.6,-h*.56);
+  ctx.quadraticCurveTo(-h*.03,-h*.72,-h*.035,-h*.88);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(4,7,10,.9)";ctx.lineWidth=h*.016;
+  for(var i=0;i<4;i++){
+    ctx.beginPath();ctx.moveTo(-h*.02,-h*(.94-i*.03));
+    ctx.quadraticCurveTo(-h*.14-sway*1.6,-h*(.82-i*.05),
+      -h*.17-sway*2.2+Math.sin(t*2.4+i)*h*.015,-h*(.62-i*.04));
+    ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(255,120,110,.32)";ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(h*.05,-h*.86);
+  ctx.quadraticCurveTo(h*.10,-h*.45,h*.16,-h*.05);ctx.stroke();
+  ctx.restore();
+}
+function drawCrow(x,y,s,flap,guide){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle="#03060a";
+  ctx.beginPath();ctx.ellipse(0,0,13,4.6,-.15,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.arc(12,-3,4.2,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.moveTo(15,-4);ctx.lineTo(23,-2);ctx.lineTo(15,0);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-11,1);ctx.lineTo(-24,7);ctx.lineTo(-20,-1);ctx.lineTo(-13,-2);ctx.closePath();ctx.fill();
+  var w=Math.sin(flap)*13;
+  ctx.beginPath();ctx.moveTo(-2,-2);
+  ctx.quadraticCurveTo(-8,-16-w,-24,-20-w);ctx.quadraticCurveTo(-12,-6,-4,2);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(3,-2);
+  ctx.quadraticCurveTo(8,-15-w,22,-19-w);ctx.quadraticCurveTo(12,-5,5,2);ctx.closePath();ctx.fill();
+  if(guide){ctx.fillStyle="#ff5a4e";ctx.beginPath();ctx.arc(19,-2.5,2.1,0,6.283);ctx.fill();}
+  ctx.restore();
+}
+function deadTree(x,gy,h,seed){
+  var r=mulberry(seed);
+  ctx.strokeStyle="#05090d";ctx.lineCap="round";
+  function branch(bx,by,ang,len,w,depth){
+    if(depth<=0||len<3)return;
+    var ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
+    ctx.lineWidth=Math.max(.7,w);
+    ctx.beginPath();ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(bx+Math.cos(ang+.25)*len*.55,by+Math.sin(ang+.25)*len*.55,ex,ey);
+    ctx.stroke();
+    var n=depth>3?3:2;
+    for(var i=0;i<n;i++)branch(ex,ey,ang+(r()-.5)*1.15,len*rr2(r,.58,.8),w*.62,depth-1);
+  }
+  function rr2(r2,a,b){return a+r2()*(b-a);}
+  branch(x,gy,-Math.PI/2+(r()-.5)*.24,h*.42,h*.045,6);
+}
+function motherTree(x,gy,h,t){
+  /* árvore monumental retorcida, raízes em espiral — centro da referência */
+  ctx.save();ctx.translate(x,gy);
+  ctx.fillStyle="#03070b";
+  ctx.beginPath();
+  ctx.moveTo(-h*.34,0);
+  ctx.bezierCurveTo(-h*.30,-h*.18,-h*.13,-h*.22,-h*.10,-h*.42);
+  ctx.bezierCurveTo(-h*.07,-h*.62,h*.10,-h*.70,h*.13,-h*.92);
+  ctx.bezierCurveTo(h*.15,-h*1.05,h*.30,-h*1.10,h*.46,-h*1.08);
+  ctx.lineTo(h*.52,-h*.96);
+  ctx.bezierCurveTo(h*.30,-h*.94,h*.24,-h*.82,h*.25,-h*.66);
+  ctx.bezierCurveTo(h*.26,-h*.44,h*.38,-h*.30,h*.55,-h*.20);
+  ctx.bezierCurveTo(h*.72,-h*.10,h*.86,-h*.05,h*.98,0);
+  ctx.closePath();ctx.fill();
+  /* raízes em espiral */
+  ctx.strokeStyle="rgba(120,160,158,.20)";ctx.lineWidth=Math.max(1.2,h*.006);
+  [[-.16,-.10,.085],[.02,-.16,.11],[.20,-.09,.075],[-.02,-.34,.09],[.13,-.50,.07]].forEach(function(sp){
+    ctx.beginPath();
+    for(var a=0;a<12.6;a+=.35){
+      var rad=sp[2]*h*(1-a/15);
+      var px=sp[0]*h+Math.cos(a)*rad,py=sp[1]*h+Math.sin(a)*rad*.72;
+      if(a===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  });
+  /* galhos retorcidos */
+  ctx.strokeStyle="#03070b";ctx.lineCap="round";
+  var r=mulberry(777);
+  function limb(bx,by,ang,len,w,depth){
+    if(depth<=0||len<h*.02)return;
+    var ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
+    ctx.lineWidth=Math.max(.8,w);
+    ctx.beginPath();ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(bx+Math.cos(ang+.5)*len*.5,by+Math.sin(ang+.5)*len*.5,ex,ey);
+    ctx.stroke();
+    limb(ex,ey,ang-.38-r()*.35,len*.72,w*.64,depth-1);
+    limb(ex,ey,ang+.30+r()*.4,len*.68,w*.6,depth-1);
+    if(depth>3)limb(ex,ey,ang+(r()-.5)*.4,len*.6,w*.5,depth-1);
+  }
+  limb(h*.16,-h*.98,-2.35,h*.34,h*.045,6);
+  limb(h*.24,-h*1.0,-1.85,h*.40,h*.05,6);
+  limb(h*.34,-h*1.02,-1.25,h*.38,h*.045,6);
+  limb(h*.44,-h*1.0,-.65,h*.34,h*.04,6);
+  limb(h*.10,-h*.78,-2.7,h*.26,h*.032,5);
+  /* copa densa em silhueta com pontos vermelhos */
+  var cr=mulberry(4242);
+  for(var i=0;i<190;i++){
+    var cx2=h*.24+(cr()-.5)*h*1.05,cy2=-h*1.13+(cr()-.5)*h*.42;
+    var rad2=h*(.014+cr()*.034);
+    ctx.fillStyle=cr()<.025?"rgba(190,40,38,.8)":"#03070b";
+    ctx.beginPath();ctx.ellipse(cx2,cy2,rad2*1.5,rad2,cr()*3,0,6.283);ctx.fill();
+  }
+  ctx.restore();
+}
+function chapel(x,gy,h){
+  ctx.fillStyle="#060b0f";
+  ctx.fillRect(x-h*.34,gy-h*.52,h*.68,h*.52);
+  ctx.beginPath();ctx.moveTo(x-h*.42,gy-h*.52);ctx.lineTo(x,gy-h*.86);
+  ctx.lineTo(x+h*.42,gy-h*.52);ctx.closePath();ctx.fill();
+  ctx.fillRect(x-h*.09,gy-h*1.06,h*.18,h*.34);
+  ctx.beginPath();ctx.moveTo(x-h*.13,gy-h*1.06);ctx.lineTo(x,gy-h*1.30);
+  ctx.lineTo(x+h*.13,gy-h*1.06);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#060b0f";ctx.lineWidth=Math.max(2,h*.035);
+  ctx.beginPath();ctx.moveTo(x,gy-h*1.42);ctx.lineTo(x,gy-h*1.24);
+  ctx.moveTo(x-h*.07,gy-h*1.37);ctx.lineTo(x+h*.07,gy-h*1.37);ctx.stroke();
+  /* janela acesa fraca + porta entreaberta */
+  ctx.fillStyle="rgba(255,150,120,.55)";
+  ctx.beginPath();ctx.moveTo(x-h*.07,gy-h*.16);ctx.lineTo(x-h*.07,gy-h*.38);
+  ctx.quadraticCurveTo(x,gy-h*.50,x+h*.07,gy-h*.38);ctx.lineTo(x+h*.07,gy-h*.16);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#02040a";ctx.fillRect(x+h*.13,gy-h*.34,h*.13,h*.34);
+}
+
+/* ---------- lógica / missões ---------- */
+function objective(){return CHAPTERS[Math.min(state.chapter,7)];}
+function say(msg){state.msg=msg;state.msgT=4.2;updateHUD();}
+function advance(){
+  if(state.chapter<7){state.chapter++;save.chapter=state.chapter;persist();
+    say(CHAPTERS[state.chapter].zone+" — "+CHAPTERS[state.chapter].obj);}
+  updateHUD();
+}
+function near(x,d){return Math.abs(state.px-x)<(d||.22);}
+function useAbility(){
+  if(!state.hero||state.ended)return;
+  state.ability=3.2;
+  if(state.hero==="elias")say("Elias lê o chão: rastros acendem na névoa.");
+  else{say("Vera ouve os ecos: os corvos respondem.");state.echo=3.2;}
+  /* companheiro ajuda com a habilidade dele/dela */
+  setTimeout(function(){
+    if(state.hero==="elias")say("Vera aponta um eco: “Por ali. O som não mente.”");
+    else say("Elias ajoelha: “Marca fresca. É por aqui.”");
+  },1400);
+}
+function interact(){
+  var ch=state.chapter,i;
+  if(ch===1){for(i=0;i<FEATHERS.length;i++)
+    if(!FEATHERS[i].taken&&near(FEATHERS[i].x,.3)){
+      FEATHERS[i].taken=true;save.feathers=FEATHERS.filter(function(f){return f.taken;}).length;
+      persist();say("Pena negra recuperada ("+save.feathers+"/3). Uma raiz-porta se abre.");
+      if(save.feathers>=3)advance();updateHUD();return;}}
+  if(ch===4){for(i=0;i<BELLS.length;i++)
+    if(near(BELLS[i].x,.24)){
+      if(i===BELL_ORDER[state.bellStep]){state.bellStep++;
+        say("O sino enterrado responde… ("+state.bellStep+"/3)");
+        if(state.bellStep>=3)advance();}
+      else{state.bellStep=0;say("Ordem errada. Os corvos riem na névoa. Ouça de novo.");}
+      updateHUD();return;}}
+  if(ch===5){for(i=0;i<DIAMONDS.length;i++)
+    if(near(DIAMONDS[i].x,.26)){
+      if(DIAMONDS[i].real){say("Sem reflexo. Sem eco falso. É ele — ou quase.");advance();}
+      else say("Brilha demais e reflete: isca da guardiã. O verdadeiro não se reflete.");
+      return;}}
+  for(i=0;i<FRAGMENTS.length;i++)
+    if(!FRAGMENTS[i].taken&&near(FRAGMENTS[i].x,.26)){
+      FRAGMENTS[i].taken=true;save.fragments++;persist();
+      say("Fragmento de memória ("+save.fragments+"/4): a mãe de Vera escondeu a luz para protegê-la.");
+      updateHUD();return;}
+  useAbility();
+}
+function update(dt){
+  state.t+=dt;
+  state.moonPulse=.5+.5*Math.sin(state.t*.55);
+  state.ability=Math.max(0,state.ability-dt);
+  state.echo=Math.max(0,state.echo-dt);
+  state.msgT=Math.max(0,state.msgT-dt);
+  if(state.msgT===0&&state.msg){state.msg="";updateHUD();}
+  var move=0;
+  if(state.keys.left)move-=1;
+  if(state.keys.right)move+=1;
+  if(state.dragMove)move+=state.dragMove;
+  if(state.hero&&!state.ended){
+    state.px=clamp(state.px+move*dt*.42,.18,8.05);
+    if(move)state.dir=move>0?1:-1;
+    state.moving=move?state.moving+dt*9:state.moving;
+  }
+  /* companheiro acompanha, nunca some nem fica preso */
+  var target=state.px-state.dir*.30;
+  companion.x+=(target-companion.x)*Math.min(1,dt*2.6);
+  if(Math.abs(target-companion.x)>.02)companion.dir=target>companion.x?1:-1;
+  companion.bob+=dt*(Math.abs(target-companion.x)>.05?9:1.5);
+  state.camX+=(state.px-state.camX)*Math.min(1,dt*3.2);
+  /* corvo guia do capítulo 1 */
+  state.crows.forEach(function(c){
+    if(c.guide&&state.chapter===0){
+      c.x+=((1.15)-c.x)*dt*.25;c.y=.20+Math.sin(state.t*1.4)*.035;
+    }else{
+      c.x+=c.vx*dt*(1+state.moonPulse*.4);
+      if(c.x>8.6)c.x=-.2;if(c.x<-.2)c.x=8.6;
+      c.y+=Math.sin(state.t*1.8+c.ph)*dt*.012;
+    }
+  });
+  state.ash.forEach(function(a){
+    a.y+=a.s*dt;a.x+=Math.sin(state.t+a.ph)*dt*.008;
+    if(a.y>1.02){a.y=-.02;a.x=Math.random();}
+  });
+  /* avanço por chegada */
+  var ch=state.chapter;
+  var crossed=function(th){return prevPx<th&&state.px>=th;};
+  if(ch===0&&state.px>=1.05){say("O corvo pousa na Árvore-Mãe. As penas guardam as portas.");advance();}
+  else if(ch===2&&crossed(3.5))advance();
+  else if(ch===3&&crossed(4.55)){
+    if(Math.abs(companion.x-state.px)>.75)say("“Não some na névoa!” — o parceiro chama de volta.");
+    else advance();}
+  else if(ch===6&&state.px>=7.25&&state.moonPulse>.82){
+    say("Na pulsação, a sombra não tem reflexo. Vocês passam.");advance();}
+  else if(ch===7&&state.px>=7.78&&!state.ended)showEnding();
+  prevPx=state.px;
+}
+
+/* ---------- desenho ---------- */
+function draw(){
+  var t=state.t,gy=groundY(),pulse=state.moonPulse;
+  var sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#16282c");sky.addColorStop(.38,"#2e4a4c");
+  sky.addColorStop(.68,"#49696a");sky.addColorStop(.86,"#24383a");
+  sky.addColorStop(1,"#0a1416");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  /* lua vermelha pulsante — único ponto quente */
+  var moonX=sx(1.55,.16),moonY=H*.27,moonR=Math.min(W,H)*(.085+.012*pulse);
+  glow(moonX,moonY,moonR*4.6,.34+.30*pulse,true);
+  var mg=ctx.createRadialGradient(moonX-moonR*.3,moonY-moonR*.3,0,moonX,moonY,moonR);
+  mg.addColorStop(0,"#ffb3a3");mg.addColorStop(.55,"#ff6f61");mg.addColorStop(1,"#d63a3a");
+  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(moonX,moonY,moonR,0,6.283);ctx.fill();
+  ctx.fillStyle="rgba(140,30,34,.35)";
+  [[-.3,-.15,.18],[.25,.28,.24],[.42,-.3,.13]].forEach(function(s){
+    ctx.beginPath();ctx.arc(moonX+s[0]*moonR,moonY+s[1]*moonR,s[2]*moonR,0,6.283);ctx.fill();});
+  /* nuvens pesadas */
+  clouds.forEach(function(c){
+    var x=(((c.x+t*c.sp)%1.4)-.2)*W-(state.camX-.45)*W*.03;
+    var y=c.y*H,cw=c.rx*W,ch=cw*.30;
+    var g=ctx.createRadialGradient(x,y,0,x,y,cw/2);
+    g.addColorStop(0,"rgba(16,30,33,"+c.a+")");g.addColorStop(1,"rgba(16,30,33,0)");
+    ctx.save();ctx.translate(x,y);ctx.scale(1,ch/cw);ctx.translate(-x,-y);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,cw/2,0,6.283);ctx.fill();ctx.restore();
+  });
+  /* fundo: árvores mortas, capela, cruzes distantes */
+  deadTrees.forEach(function(tr){
+    if(tr.depth>.6)return;
+    ctx.globalAlpha=.55;deadTree(sx(tr.x,tr.depth),gy,H*.34*tr.s,tr.seed);ctx.globalAlpha=1;
+  });
+  chapel(sx(5.45,.34),gy,H*.30);
+  motherTree(sx(1.75,.55),gy,H*.78,t);
+  motherTree(sx(7.95,.62),gy,H*.92,t);
+  /* lago do espelho vermelho */
+  var lakeX=sx(6.62,.9);
+  ctx.fillStyle="rgba(10,24,27,.92)";
+  ctx.beginPath();ctx.ellipse(lakeX,gy+H*.055,W*.30,H*.052,0,0,6.283);ctx.fill();
+  ctx.fillStyle="rgba(255,90,78,"+(.20+.25*pulse)+")";
+  for(var li=0;li<9;li++){
+    var lw=W*(.02+((li*37)%10)/220);
+    ctx.fillRect(lakeX-lw/2+Math.sin(t*1.6+li)*8,gy+H*(.028+li*.007),lw,2);
+  }
+  /* chão escuro com pontos vermelhos */
+  var gg=ctx.createLinearGradient(0,gy-H*.04,0,H);
+  gg.addColorStop(0,"#12201f");gg.addColorStop(.35,"#081214");gg.addColorStop(1,"#020607");
+  ctx.fillStyle=gg;
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(var gx=0;gx<=W;gx+=Math.max(16,W/30))
+    ctx.lineTo(gx,gy-Math.abs(Math.sin(gx*.008+state.camX*2.2))*H*.018);
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  grassDots.forEach(function(d){
+    var x=sx(d.x,1);if(x<-20||x>W+20)return;
+    var y=gy+d.y*(H-gy)*.96;
+    ctx.strokeStyle=d.red?"rgba(200,52,48,.9)":"rgba(20,42,40,.95)";
+    ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(t*1.8+d.x*9)*2,y-4-d.s*3);ctx.stroke();
+    if(d.red){ctx.fillStyle="#c83430";ctx.beginPath();ctx.arc(x,y-5-d.s*3,1.7,0,6.283);ctx.fill();}
+  });
+  /* cruzes e lápides */
+  crosses.forEach(function(c){
+    var x=sx(c.x,c.depth);if(x<-60||x>W+60)return;
+    var h=H*.085*c.s*(0.5+c.depth*.7);
+    ctx.save();ctx.translate(x,gy+H*.01);ctx.rotate(c.tilt);
+    ctx.fillStyle=c.depth>.7?"#03080b":"rgba(10,24,26,.75)";
+    ctx.fillRect(-h*.07,-h,h*.14,h);
+    ctx.fillRect(-h*.30,-h*.82,h*.60,h*.13);
+    ctx.restore();
+  });
+  deadTrees.forEach(function(tr){
+    if(tr.depth<=.6)return;
+    deadTree(sx(tr.x,tr.depth),gy,H*.42*tr.s,tr.seed);
+  });
+  /* marcas/rastros: Elias ativo ou companheiro ajuda; lua revela */
+  var reveal=state.ability>0||pulse>.86||state.hero==="vera";
+  if(reveal){
+    ctx.fillStyle="rgba(255,92,80,"+(state.ability>0?.9:.45)+")";
+    for(var mi=0;mi<26;mi++){
+      var mx2=.5+mi*.30,my2=gy+H*.035+Math.sin(mi*2.4)*H*.012;
+      var mxx=sx(mx2,1);if(mxx<-20||mxx>W+20)continue;
+      ctx.beginPath();ctx.ellipse(mxx,my2,5,2.2,.4,0,6.283);ctx.fill();
+    }
+  }
+  /* itens das missões */
+  FEATHERS.forEach(function(f){
+    if(f.taken)return;var x=sx(f.x,1),y=gy-H*.10+Math.sin(t*2+f.x*7)*5;
+    glow(x,y,26,.55,true);
+    ctx.save();ctx.translate(x,y);ctx.rotate(.7);
+    ctx.fillStyle="#05090d";ctx.beginPath();ctx.ellipse(0,0,6,17,0,0,6.283);ctx.fill();
+    ctx.strokeStyle="rgba(255,110,96,.8)";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(0,19);ctx.stroke();ctx.restore();
+  });
+  if(state.chapter>=4)BELLS.forEach(function(b,i){
+    var x=sx(b.x,1),active=state.chapter===4&&i===BELL_ORDER[state.bellStep];
+    glow(x,gy-H*.05,active?34:18,active?.75:.3,true);
+    ctx.fillStyle="#0a1418";ctx.beginPath();
+    ctx.arc(x,gy-H*.045,H*.026,Math.PI,0);ctx.lineTo(x+H*.026,gy-H*.01);
+    ctx.lineTo(x-H*.026,gy-H*.01);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(255,130,112,.65)";ctx.lineWidth=1.4;ctx.stroke();
+  });
+  if(state.chapter>=5)DIAMONDS.forEach(function(d){
+    var x=sx(d.x,1),y=gy+H*.035;
+    glow(x,y,30,.65,true);
+    ctx.fillStyle=d.real?"#ffd9d2":"#ff8a7a";
+    ctx.beginPath();ctx.moveTo(x,y-13);ctx.lineTo(x+9,y);ctx.lineTo(x,y+13);
+    ctx.lineTo(x-9,y);ctx.closePath();ctx.fill();
+    if(!d.real){ctx.fillStyle="rgba(255,110,96,.5)";
+      ctx.beginPath();ctx.moveTo(x,y+16);ctx.lineTo(x+7,y+27);ctx.lineTo(x,y+38);
+      ctx.lineTo(x-7,y+27);ctx.closePath();ctx.fill();}
+  });
+  FRAGMENTS.forEach(function(f){
+    if(f.taken)return;var x=sx(f.x,1),y=gy-H*.16+Math.sin(t*1.7+f.x*5)*6;
+    glow(x,y,24,.6,true);
+    ctx.fillStyle="#ffe2da";ctx.beginPath();
+    ctx.moveTo(x,y-9);ctx.lineTo(x+6,y);ctx.lineTo(x,y+9);ctx.lineTo(x-6,y);
+    ctx.closePath();ctx.fill();
+  });
+  /* diamante final no coração da árvore */
+  if(state.chapter>=7){
+    var dx=sx(7.88,1),dy=gy-H*.20+Math.sin(t*2)*5;
+    glow(dx,dy,H*.16,.75+.25*pulse,true);
+    ctx.fillStyle="#fff0ea";ctx.beginPath();
+    ctx.moveTo(dx,dy-H*.045);ctx.lineTo(dx+H*.028,dy);ctx.lineTo(dx,dy+H*.045);
+    ctx.lineTo(dx-H*.028,dy);ctx.closePath();ctx.fill();
+  }
+  /* eco de Vera */
+  if(state.echo>0){
+    var ex=sx(state.hero==="vera"?state.px:companion.x,1);
+    for(var ei=0;ei<3;ei++){
+      ctx.strokeStyle="rgba(255,140,124,"+(.5-ei*.13)+")";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(ex,gy-H*.18,(3.2-state.echo+ei*.35)*H*.14,0,6.283);ctx.stroke();
+    }
+  }
+  /* personagens: escolhido + companheiro */
+  var ph=H*(W<H?.30:.36);
+  var heroX=sx(state.px,1),compX=sx(companion.x,1);
+  ctx.fillStyle="rgba(0,0,0,.5)";
+  ctx.beginPath();ctx.ellipse(heroX,gy+4,ph*.17,7,0,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.ellipse(compX,gy+4,ph*.15,6,0,0,6.283);ctx.fill();
+  if(state.hero==="vera"){
+    drawElias(compX,gy,ph*.97,companion.dir,companion.bob,t);
+    drawVera(heroX,gy,ph,state.dir,state.moving,t);
+  }else{
+    drawVera(compX,gy,ph*.94,companion.dir,companion.bob,t);
+    drawElias(heroX,gy,ph,state.dir,state.moving,t);
+  }
+  /* sombra dos dois (capítulo 7) */
+  if(state.chapter===6){
+    ctx.save();ctx.globalAlpha=.38;
+    drawElias(sx(state.px+.55,1),gy,ph,-state.dir,state.moving,t);
+    drawVera(sx(companion.x+.55,1),gy,ph*.94,-companion.dir,companion.bob,t);
+    ctx.restore();
+  }
+  /* corvos */
+  state.crows.forEach(function(c){
+    var x=sx(c.x,.75),y=c.y*H;
+    if(x<-70||x>W+70)return;
+    drawCrow(x,y,c.s*(H/760+.45),t*10+c.ph,c.guide&&state.chapter===0);
+  });
+  /* névoa em camadas */
+  fogBanks.forEach(function(f){
+    var x=sx(((f.x+t*f.sp)%8.6),f.depth),y=f.y*H;
+    var fw=f.rx*W*1.15,fh=H*.16;
+    var g=ctx.createRadialGradient(x,y,0,x,y,fw/2);
+    g.addColorStop(0,"rgba(190,216,212,"+f.a+")");g.addColorStop(1,"rgba(190,216,212,0)");
+    ctx.save();ctx.translate(x,y);ctx.scale(1,fh/fw);ctx.translate(-x,-y);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,fw/2,0,6.283);ctx.fill();ctx.restore();
+  });
+  /* cinzas */
+  state.ash.forEach(function(a){
+    ctx.fillStyle="rgba(220,235,232,"+(.25+.4*Math.abs(Math.sin(t+a.ph)))+")";
+    ctx.beginPath();ctx.arc(a.x*W,a.y*H,a.r,0,6.283);ctx.fill();
+  });
+  /* vinheta + grão */
+  var vg=ctx.createRadialGradient(W/2,H*.46,Math.min(W,H)*.32,W/2,H*.52,Math.max(W,H)*.8);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.58)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  if(grainTile){ctx.save();ctx.globalAlpha=.11;
+    ctx.translate(-(Math.random()*160|0),-(Math.random()*160|0));ctx.scale(2,2);
+    ctx.fillStyle=ctx.createPattern(grainTile,"repeat");
+    ctx.fillRect(0,0,W/2+160,H/2+160);ctx.restore();}
+}
+
+var raf=0,last=0,slowFrames=0;
+function frame(now){
+  if(!state.running){raf=0;return;}
+  if(last&&now-last>34&&DPR>1){
+    if(++slowFrames>45){slowFrames=0;DPR=Math.max(1,DPR-.3);
+      cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+  }else slowFrames=Math.max(0,slowFrames-2);
+  var dt=Math.min(.1,(now-last)/1000||.016);last=now;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  update(dt);draw();
+  raf=requestAnimationFrame(frame);
+}
+
+/* ---------- UI: escolha, HUD, controles ---------- */
+var elChoice=document.getElementById("sangue-choice");
+var elEnding=document.getElementById("sangue-ending");
+var elObj=document.getElementById("sangue-objective");
+var elHud=document.getElementById("sangue-hud");
+function showChoice(show){if(elChoice)elChoice.style.display=show?"flex":"none";}
+function showEnding(){
+  state.ended=true;
+  if(elEnding)elEnding.style.display="flex";
+}
+function updateHUD(){
+  if(elObj)elObj.textContent=state.msg||
+    (objective().zone+" · "+objective().obj);
+  if(elHud)elHud.textContent="🪶 "+(save.feathers||0)+"/3   ◆ "+(save.fragments||0)+"/4"+
+    (state.hero?"   ·   "+(state.hero==="elias"?"Elias + Vera":"Vera + Elias"):"");
+}
+function choose(hero){
+  state.hero=hero;save.hero=hero;persist();showChoice(false);
+  say(hero==="elias"
+    ?"Você é Elias. Vera caminha com você e ouve o que o chão cala."
+    :"Você é Vera. Elias caminha com você e lê o que a névoa apaga.");
+  updateHUD();
+}
+var btnE=document.getElementById("choose-elias");
+var btnV=document.getElementById("choose-vera");
+if(btnE)btnE.addEventListener("click",function(){choose("elias");});
+if(btnV)btnV.addEventListener("click",function(){choose("vera");});
+function ending(kind){
+  save.ending=kind;persist();
+  if(elEnding)elEnding.style.display="none";
+  say(kind==="lua"
+    ?"A luz volta à lua. Ela clareia de vermelho para prata — e Vera deixa a mãe ir."
+    :"Vocês guardam o diamante. A lua continua vermelha. Começa a Noite Eterna.");
+  updateHUD();
+}
+var endLua=document.getElementById("ending-lua");
+var endGuard=document.getElementById("ending-guardar");
+if(endLua)endLua.addEventListener("click",function(){ending("lua");});
+if(endGuard)endGuard.addEventListener("click",function(){ending("guardar");});
+
+function holdBtn(id,prop){
+  var el=document.getElementById(id);if(!el)return;
+  var on=function(e){e.preventDefault();state.keys[prop]=true;};
+  var off=function(){state.keys[prop]=false;};
+  el.addEventListener("pointerdown",on);
+  el.addEventListener("pointerup",off);
+  el.addEventListener("pointerleave",off);
+  el.addEventListener("pointercancel",off);
+}
+holdBtn("sangue-left","left");holdBtn("sangue-right","right");
+var btnAct=document.getElementById("sangue-action");
+if(btnAct)btnAct.addEventListener("click",interact);
+addEventListener("keydown",function(e){
+  if(!state.running)return;
+  if(e.key==="ArrowLeft"||e.key==="a")state.keys.left=true;
+  if(e.key==="ArrowRight"||e.key==="d")state.keys.right=true;
+  if(e.key===" "||e.key==="e"){e.preventDefault();interact();}
+});
+addEventListener("keyup",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a")state.keys.left=false;
+  if(e.key==="ArrowRight"||e.key==="d")state.keys.right=false;
+});
+var drag=null;
+cv.addEventListener("pointerdown",function(e){
+  drag={x:e.clientX,t0:performance.now(),moved:0};state.dragMove=0;});
+cv.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));
+  state.dragMove=clamp(dx/70,-1,1);
+});
+function endDrag(e){
+  if(!drag)return;
+  if(drag.moved<9&&performance.now()-drag.t0<420)interact();
+  drag=null;state.dragMove=0;
+}
+cv.addEventListener("pointerup",endDrag);
+cv.addEventListener("pointercancel",function(){drag=null;state.dragMove=0;});
+})();
+</script>
+
 </body>
 </html>
