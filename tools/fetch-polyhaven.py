@@ -27,6 +27,10 @@ ASSETS = {
     "old_wood_floor": ("old-wood.webp", 512, "mono_dark"),
     "rock_ground": ("rock-ground.webp", 512, "mono_dark"),
     "grass_ground": ("grass-ground.webp", 768, "violet_night"),
+    # 2026-12-20 (stack): Distrito/Castelo, árvore-raiz, chão da Lua de Sangue
+    "brick_moss_001": ("brick-moss.webp", 640, "warm_dark"),
+    "bark_brown_01": ("bark-brown.webp", 640, "warm_dark"),
+    "cracked_red_ground": ("cracked-red-ground.webp", 640, "red_dark"),
 }
 
 
@@ -61,6 +65,16 @@ def treat(img, mode):
         img = ImageOps.grayscale(img).convert("RGB")
         img = ImageEnhance.Contrast(img).enhance(1.28)
         img = ImageEnhance.Brightness(img).enhance(0.62)
+    elif mode == "warm_dark":
+        # Terras da Aurora / raízes: cor real, noite quente, sem lavar
+        img = ImageEnhance.Color(img).enhance(1.08)
+        img = ImageEnhance.Contrast(img).enhance(1.12)
+        img = ImageEnhance.Brightness(img).enhance(0.72)
+    elif mode == "red_dark":
+        # Lua de Sangue / Vale: vermelho profundo sob névoa verde-petróleo
+        img = ImageEnhance.Color(img).enhance(1.22)
+        img = ImageEnhance.Contrast(img).enhance(1.15)
+        img = ImageEnhance.Brightness(img).enhance(0.66)
     elif mode == "violet_night":
         # Mundo III: grama real sob a noite violeta, sem perder identidade
         gray = ImageOps.grayscale(img)

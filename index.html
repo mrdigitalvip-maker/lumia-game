@@ -83,7 +83,11 @@ h1{font-size:clamp(52px,11vw,96px);letter-spacing:.14em;font-weight:400;line-hei
 #cutscene .ct2 b{display:block;font-size:clamp(26px,6vw,44px);font-weight:400;margin-top:4px}
 #custom{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(4,2,10,.25),rgba(4,2,10,.93) 55%);backdrop-filter:blur(2px);padding:20px}
 #custom.on{display:flex}
-.custom-panel{width:min(520px,94vw);text-align:center;padding-bottom:env(safe-area-inset-bottom)}
+.custom-panel{width:min(520px,94vw);text-align:center;padding-bottom:env(safe-area-inset-bottom);max-height:92vh;overflow-y:auto;scrollbar-width:none}
+.custom-panel::-webkit-scrollbar{display:none}
+.custom-label{letter-spacing:.3em;font-size:11px;color:#ffd9a0;text-transform:uppercase;margin:14px 0 2px}
+#prog{top:calc(64px + env(safe-area-inset-top));left:14px;padding:7px 12px;border-radius:999px;background:rgba(6,3,14,.45);border:1px solid rgba(255,255,255,.18);font-size:12px;letter-spacing:.08em;backdrop-filter:blur(6px)}
+#btn-cam{top:calc(108px + env(safe-area-inset-top));right:14px;width:46px;height:46px;border-radius:14px;background:rgba(10,6,24,.5);border:1px solid rgba(255,255,255,.3);font-size:19px;backdrop-filter:blur(6px)}
 .custom-panel h3{font-size:clamp(24px,5vw,34px);font-weight:400;text-shadow:0 2px 24px #000}
 .custom-panel p{color:#e8ddff;font-style:italic;margin:6px 0 14px}
 #custom-name{width:100%;padding:14px 18px;border-radius:999px;border:1px solid rgba(255,217,160,.6);background:rgba(10,6,24,.7);color:#fff;font-family:inherit;font-size:17px;text-align:center;outline:none}
@@ -99,7 +103,7 @@ h1{font-size:clamp(52px,11vw,96px);letter-spacing:.14em;font-weight:400;line-hei
 <div class="sub">Três luas. Um caminho de volta.</div>
 <button class="btn-play" id="btn-play">▶&nbsp; JOGAR</button>
 <div class="home-row"><button class="pill" id="btn-continue" style="display:none">Continuar</button>
-<button class="pill" id="btn-worlds">Mundos</button><button class="pill" id="btn-pack">♪ Minha trilha</button><button class="pill" id="btn-custom">Personagem</button><button class="pill" id="btn-sound">Som: ligado</button></div>
+<button class="pill" id="btn-worlds">Mundos</button><button class="pill" id="btn-vale3d">🌸 Vale 3D</button><button class="pill" id="btn-pack">♪ Minha trilha</button><button class="pill" id="btn-custom">Personagem</button><button class="pill" id="btn-sound">Som: ligado</button></div>
 </div></section>
 <section class="screen" id="worlds">
 <div class="topbar"><button class="icon-btn" id="btn-home-back" aria-label="Voltar">←</button><h2>MUNDOS</h2></div>
@@ -117,6 +121,7 @@ h1{font-size:clamp(52px,11vw,96px);letter-spacing:.14em;font-weight:400;line-hei
 <button class="hud icon-btn" id="btn-back" aria-label="Voltar aos mundos">←</button>
 <button class="hud icon-btn" id="btn-pause" aria-label="Pausa">❚❚</button>
 <div class="hud" id="objective"></div><div class="hud" id="dots"></div><div class="hud" id="compass">✦ 0</div>
+<div class="hud" id="prog">Nv 1 · ✦ 0</div><button class="hud" id="btn-cam" aria-label="Câmera">📷</button>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <button class="hud" id="btn-jump" aria-label="Pular">↑</button>
 <button class="hud" id="btn-action">Andar →</button>
@@ -127,13 +132,18 @@ h1{font-size:clamp(52px,11vw,96px);letter-spacing:.14em;font-weight:400;line-hei
 <div id="custom"><div class="custom-panel">
 <h3>Quem desce com a luz?</h3><p>Seu nome, seu estilo — e já sai jogando.</p>
 <input id="custom-name" maxlength="18" placeholder="Seu nome" autocomplete="off">
-<div class="chip-row" id="custom-styles"></div>
-<div class="chip-row" id="custom-colors"></div>
+<div class="custom-label">Estilo</div><div class="chip-row" id="custom-styles"></div>
+<div class="custom-label">Luz / detalhe</div><div class="chip-row" id="custom-colors"></div>
+<div class="custom-label">Cabelo</div><div class="chip-row" id="custom-hair"></div>
+<div class="custom-label">Capa</div><div class="chip-row" id="custom-cape"></div>
+<div class="custom-label">Roupa</div><div class="chip-row" id="custom-cloth"></div>
+<div class="custom-label">Acessório</div><div class="chip-row" id="custom-acc"></div>
 <button class="btn-play" id="custom-start">ENTRAR NO MUNDO</button>
 </div></div>
 <div class="screen" id="loading"><div><div class="moon-load"></div>acendendo a luz…</div></div><div id="fade"></div>
 <script src="assets/bg/thumbs.js"></script>
 <script src="assets/music.js"></script>
+<script src="assets/pixi-layer.js" defer></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -153,6 +163,34 @@ aberto:{zones:['Vale das Flores Vermelhas','Lanternas do Vale','Ponte Carmesim',
 let save={};try{save=JSON.parse(localStorage.getItem('lumia-v3')||'{}')}catch(e){}
 const persist=()=>localStorage.setItem('lumia-v3',JSON.stringify(save));
 let soundOn=save.sound!==false;
+/* Progressão: XP, nível, fragmentos, feitos, inventário, título, missão diária.
+   Recompensa imediata em cada estação/segredo/zona/final — loop de continuar. */
+function prog(){if(!save.prog)save.prog={xp:0,frag:0,feats:[],items:[]};return save.prog}
+const TITLES=[[1,'Viajante'],[2,'Acendedor'],[3,'Guardião da Luz'],[5,'Andarilho das Três Luas'],[8,'Farol Vivo'],[12,'Lenda da Aurora']];
+function levelOf(xp){return 1+Math.floor(Math.sqrt(xp/120))}
+function titleOf(lv){let t=TITLES[0][1];for(const[l,n]of TITLES)if(lv>=l)t=n;return t}
+function daily(){const d=new Date().toISOString().slice(0,10);
+ if(!save.daily||save.daily.date!==d)save.daily={date:d,stations:0,secrets:0,claimed:false};return save.daily}
+function addXP(n,frag,reason){const p=prog(),before=levelOf(p.xp);p.xp+=n;p.frag+=(frag||0);persist();
+ const after=levelOf(p.xp);
+ if(after>before){toast('✦ Nível '+after+' — '+titleOf(after)+'!');try{chime(true)}catch(e){}buzz(30)}
+ else if(reason)toast('✦ +'+n+' XP'+(frag?' · +'+frag+' fragmentos':'')+' — '+reason);
+ updateProg()}
+function awardFeat(id,label){const p=prog();if(p.feats.includes(id))return;p.feats.push(id);persist();
+ setTimeout(()=>toast('🏆 Feito: '+label),1400);addXP(30,5)}
+function giveItem(name){const p=prog();if(!p.items.includes(name)){p.items.push(name);persist()}}
+function dailyTick(kind){const d=daily();d[kind]++;persist();
+ if(!d.claimed&&d.stations>=2){d.claimed=true;persist();awardFeat('diaria-'+d.date,'Missão do dia cumprida');addXP(60,10,'missão diária')}}
+function updateProg(){const e=document.querySelector('#prog');if(!e)return;const p=prog();
+ e.textContent='Nv '+levelOf(p.xp)+' · '+titleOf(levelOf(p.xp))+' · ✦ '+p.frag}
+function showProgress(){const p=prog(),lv=levelOf(p.xp),d=daily();
+ const next=120*lv*lv;
+ showChoice('✦ '+titleOf(lv)+' — Nível '+lv,[
+  {t:'XP '+p.xp+' / '+next+' · Fragmentos ✦ '+p.frag,fn:()=>{}},
+  {t:'📅 Missão de hoje: 2 estações ('+Math.min(d.stations,2)+'/2)'+(d.claimed?' ✓':' — prêmio 60 XP'),fn:()=>{}},
+  {t:'🏆 Feitos: '+(p.feats.length?p.feats.length+' desbloqueado(s)':'nenhum ainda — siga a luz'),fn:()=>{}},
+  {t:'🎒 Inventário: '+(p.items.length?p.items.join(' · '):'vazio — complete um mundo'),fn:()=>{}},
+  {t:'▶ Continuar jogando',fn:()=>{}}])}
 const MUS=window.LUMIA_MUSIC;
 MUS.setVolumes(save.musicVol!=null?save.musicVol:.8,save.sfxVol!=null?save.sfxVol:.9);
 MUS.setMuted(!soundOn);
@@ -210,23 +248,32 @@ $('#vol-music').oninput=e=>{save.musicVol=e.target.value/100;persist();MUS.setVo
 $('#vol-sfx').oninput=e=>{save.sfxVol=e.target.value/100;persist();MUS.setVolumes(null,save.sfxVol)};
 $('#btn-home-back').onclick=()=>show('home');
 let customDraft=null;
-function openCustom(){MUS.unlock();MUS.play('entrada');
- customDraft={name:save.custom?.name||'',style:save.custom?.style||'noa',trim:save.custom?.trim||'#ffd9a0'};
+function openCustom(keep){MUS.unlock();MUS.play('entrada');
+ if(!keep||!customDraft)customDraft={name:save.custom?.name||'',style:save.custom?.style||'noa',trim:save.custom?.trim||'#ffd9a0',
+  hair:save.custom?.hair||'',cape:save.custom?.cape||'',cloth:save.custom?.cloth||'',acc:save.custom?.acc||'brilho'};
  $('#custom-name').value=customDraft.name;
  const styles=[['noa','Acendedor'],['elias','Viajante'],['vera','Guardiã'],['lila','Flor da Lua'],['ronin','Ronin']];
  const sr=$('#custom-styles');sr.innerHTML='';
  styles.forEach(([id,t])=>{const b=document.createElement('button');b.className='chip'+(customDraft.style===id?' sel':'');
   b.textContent=t;b.onclick=()=>{customDraft.style=id;openCustomKeep()};sr.appendChild(b)});
- const colors=['#ffd9a0','#ff9a8a','#e2c6ff','#9fe8b0','#8ac6ff'];
- const cr=$('#custom-colors');cr.innerHTML='';
- colors.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(customDraft.trim===c?' sel':'');
-  b.style.background=c;b.setAttribute('aria-label','Cor '+c);
-  b.onclick=()=>{customDraft.trim=c;openCustomKeep()};cr.appendChild(b)});
+ const swatches=(el,colors,key)=>{const cr=$(el);cr.innerHTML='';
+  colors.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(customDraft[key]===c?' sel':'');
+   b.style.background=c;b.setAttribute('aria-label','Cor '+c);
+   b.onclick=()=>{customDraft[key]=customDraft[key]===c?'':c;openCustomKeep()};cr.appendChild(b)})};
+ swatches('#custom-colors',['#ffd9a0','#ff9a8a','#e2c6ff','#9fe8b0','#8ac6ff'],'trim');
+ swatches('#custom-hair',['#2a1c14','#0e0c10','#5a3a22','#8a5a34','#c8b8a0','#7a3049','#3d3654'],'hair');
+ swatches('#custom-cape',['#17141f','#2c121c','#1e1236','#101c1e','#3a2410','#24301c','#40202e'],'cape');
+ swatches('#custom-cloth',['#23202e','#4a1f2c','#342052','#1d2a2e','#2c2118','#26331f','#3c2a18'],'cloth');
+ const accs=[['brilho','✦ Brilho'],['flor','🌸 Flor'],['lenco','🧣 Lenço'],['mochila','🎒 Mochila'],['nenhum','Nenhum']];
+ const ar=$('#custom-acc');ar.innerHTML='';
+ accs.forEach(([id,t])=>{const b=document.createElement('button');b.className='chip'+(customDraft.acc===id?' sel':'');
+  b.textContent=t;b.onclick=()=>{customDraft.acc=id;openCustomKeep()};ar.appendChild(b)});
  $('#custom').classList.add('on')}
-function openCustomKeep(){const n=$('#custom-name').value;openCustom();$('#custom-name').value=n;customDraft.name=n}
-$('#btn-custom').onclick=openCustom;
+function openCustomKeep(){const n=$('#custom-name').value;customDraft.name=n;openCustom(true);$('#custom-name').value=n}
+$('#btn-custom').onclick=()=>openCustom(false);
 $('#custom-start').onclick=()=>{customDraft.name=$('#custom-name').value.trim()||'Viajante';
  save.custom=customDraft;persist();$('#custom').classList.remove('on');
+ awardFeat('primeira-descida','Primeira descida');
  initAudio();enter(save.last&&WORLDS[save.last]?save.last:'catedral')};
 $('#btn-play').onclick=()=>{initAudio();if(!save.custom)openCustom();
  else enter(save.last&&WORLDS[save.last]?save.last:'catedral')};
@@ -274,6 +321,22 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,cur=null,bgImg=null,raf=0,lastT=0,frameMs=16;
 let px=200,vx=0,py=0,vy=0,face=1,walkT=0,camX=0,station=0,hero='noa',bursts=[],birds=[],parts=[],npcs=[],keys={},joyX=0,joyY=0,paused=false,toastT=0,tufts=[],partnerX=120;
 let platforms=[],secrets=[],clouds=[],dust=[],shake=0,squash=0,coyote=0,jumpBuf=0,grounded=true,zoneIdx=-1,wind=0,eventT=8,worldT=0,stepAcc=0,faceBlend=1;
+/* Câmeras (2.5D): cinematográfica (antecipa), perto (zoom/presença),
+   descoberta (ampla, vê o caminho), foto (livre: arrastar + zoom, HUD some).
+   Primeira/terceira pessoa literal é da camada 3D futura (Blender). */
+const CAM_MODES=['cinema','perto','descoberta','foto'];
+const CAM_LABEL={cinema:'Cinematográfica',perto:'Perto',descoberta:'Descoberta',foto:'Foto livre'};
+const CAM_ZOOM={cinema:1,perto:1.38,descoberta:.78,foto:1};
+let camMode=save.camMode&&CAM_MODES.includes(save.camMode)?save.camMode:'cinema';
+let camZoom=CAM_ZOOM[camMode],fotoZoom=1,fotoPanX=0,fotoPanY=0;
+function cycleCam(){camMode=CAM_MODES[(CAM_MODES.indexOf(camMode)+1)%CAM_MODES.length];
+ save.camMode=camMode;persist();buzz(10);
+ if(camMode==='foto'){fotoPanX=0;fotoPanY=0;fotoZoom=1}
+ toast('📷 '+CAM_LABEL[camMode]+(camMode==='foto'?' — arraste e use +/−':''));
+ document.querySelectorAll('#game .hud').forEach(e=>{if(e.id!=='btn-cam')e.style.opacity=camMode==='foto'?.18:''})}
+function camTransform(){ // ponto da tela p/ onde o zoom ancora (herói)
+ const hx=px-camX,hy=groundY()+py-Math.max(104,Math.min(168,H*.235,W*.36))*.55;
+ return{hx,hy,z:camMode==='foto'?fotoZoom:camZoom}}
 function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<700?1.6:1.5);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',resize);resize();
 const groundY=()=>H*cur.ground;
@@ -318,15 +381,29 @@ function showChoice(q,opts){paused=true;const p=$('#panel');p.innerHTML=`<h3>${q
 function exitTo(id){cancelAnimationFrame(raf);stopAudio();show(id);
  document.querySelectorAll('.card').forEach(c=>{if(save[c.dataset.world]?.ending&&!c.querySelector('.done'))c.insertAdjacentHTML('afterbegin','<span class="done">✓ concluído</span>')})}
 $('#btn-back').onclick=()=>exitTo('worlds');
-$('#btn-pause').onclick=()=>{MUS.duck(.5,2.4);showChoice(cur.title,[{t:'▶ Continuar',fn:()=>{}},{t:'🗺 Mundos',fn:()=>exitTo('worlds')},{t:soundOn?'🔇 Silenciar':'🔊 Ligar som',fn:()=>{soundOn=!soundOn;save.sound=soundOn;persist();$('#btn-sound').textContent='Som: '+(soundOn?'ligado':'desligado');if(soundOn){MUS.setMuted(false);MUS.unlock();ambient()}else{MUS.setMuted(true);stopAudio()}}},{t:'⌂ Tela inicial',fn:()=>exitTo('home')}]);};
+$('#btn-cam').onclick=()=>cycleCam();
+let fotoDrag=null;
+cv.addEventListener('pointerdown',e=>{if(camMode==='foto')fotoDrag={x:e.clientX,y:e.clientY,px:fotoPanX,py:fotoPanY}});
+cv.addEventListener('pointermove',e=>{if(fotoDrag&&camMode==='foto'){fotoPanX=fotoDrag.px+(e.clientX-fotoDrag.x);fotoPanY=fotoDrag.py+(e.clientY-fotoDrag.y)}});
+addEventListener('pointerup',()=>fotoDrag=null);
+cv.addEventListener('wheel',e=>{if(camMode==='foto'||camMode==='perto'){e.preventDefault();
+ const f=e.deltaY<0?1.09:.92;
+ if(camMode==='foto')fotoZoom=Math.max(.55,Math.min(2.4,fotoZoom*f));
+ else CAM_ZOOM.perto=Math.max(1.05,Math.min(2.1,CAM_ZOOM.perto*f))}},{passive:false});
+$('#btn-pause').onclick=()=>{MUS.duck(.5,2.4);showChoice(cur.title,[{t:'▶ Continuar',fn:()=>{}},{t:'✦ Progresso',fn:()=>setTimeout(showProgress,60)},{t:'📷 Câmera: '+CAM_LABEL[camMode],fn:()=>cycleCam()},{t:'🗺 Mundos',fn:()=>exitTo('worlds')},{t:soundOn?'🔇 Silenciar':'🔊 Ligar som',fn:()=>{soundOn=!soundOn;save.sound=soundOn;persist();$('#btn-sound').textContent='Som: '+(soundOn?'ligado':'desligado');if(soundOn){MUS.setMuted(false);MUS.unlock();ambient()}else{MUS.setMuted(true);stopAudio()}}},{t:'⌂ Tela inicial',fn:()=>exitTo('home')}]);};
 function nearStation(){return station<cur.stations.length&&Math.abs(cur.stations[station].x-px)<150}
 function interact(){if(paused||!cur)return;
  if(!nearStation()){toast(station<cur.stations.length?(cur.stations[station].x>px?'A luz está à frente →':'← A luz ficou para trás'):'✦');return}
  const st=cur.stations[station];bursts.push({x:st.x,y:groundY()-80,t:0});MUS.sting();chime(station===cur.stations.length-1);
  station++;save[cur.id]={...(save[cur.id]||{}),station};persist();updateHUD();
+ addXP(40,3,st.t);dailyTick('stations');
+ if(station===1)awardFeat('primeira-estacao','Primeira luz acesa');
+ if(station>=cur.stations.length)awardFeat('mundo-'+cur.id,cur.title+' completo');
  if(station>=cur.stations.length)setTimeout(()=>showChoice(cur.end.q,[{t:cur.end.a,fn:()=>finish(cur.end.a)},{t:cur.end.b,fn:()=>finish(cur.end.b)}]),700);
  else{toast('✦');resolveMusic(true)}}
 function finish(choice){save[cur.id]={station:cur.stations.length,ending:choice};persist();updateHUD();toast('✦ '+choice);
+ giveItem({catedral:'✦ Centelha',sangue:'◆ Diamante Perdido',lua:'🌸 Flor da Memória',aberto:'☀ Sol que Desce'}[cur.id]||'✦ Fragmento');
+ addXP(150,25,'final de '+cur.title);
  const allDone=['catedral','sangue','lua'].every(w=>save[w]?.ending);
  MUS.play(cur.id==='aberto'?'finalTerras':allDone?'finalAurora':cur.id==='lua'?'luaPlantar':cur.id==='sangue'?'sangVolta':'catTorre',{fade:3});
  if(!creditsShown){creditsShown=true;
@@ -349,6 +426,9 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(!cur||!$('#game').classList.contains('on'))return;
  if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
  if(e.code==='KeyE'||e.code==='Enter')interact();
+ if(e.code==='KeyC')cycleCam();
+ if(e.code==='Equal'||e.code==='NumpadAdd'){if(camMode==='foto')fotoZoom=Math.min(2.4,fotoZoom*1.12);else if(camMode==='perto')CAM_ZOOM.perto=Math.min(2.1,CAM_ZOOM.perto*1.12)}
+ if(e.code==='Minus'||e.code==='NumpadSubtract'){if(camMode==='foto')fotoZoom=Math.max(.55,fotoZoom*.9);else if(camMode==='perto')CAM_ZOOM.perto=Math.max(1.05,CAM_ZOOM.perto*.9)}
  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();
  if(e.code==='Escape'||e.code==='KeyP'){if(paused){$('#overlay').classList.remove('on');paused=false}else $('#btn-pause').click()}});
 addEventListener('keyup',e=>{keys[e.code]=false;if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&vy<-240)vy=-240});
@@ -372,7 +452,8 @@ ronin:{skin:'#e0b088',hair:'#14100c',cloth:'#2c2118',cloth2:'#57402a',trim:'#ffb
 function limb(x1,y1,x2,y2,x3,y3,w,color){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke()}
 function drawFigure(x,gy,h,type,dir,t,moving,color,air){
- const P=Object.assign({},PAL[type]||PAL.noa,(typeof hero!=='undefined'&&type===hero&&save.custom)?{trim:save.custom.trim}:{}),cloth=color||P.cloth,cloth2=color||P.cloth2;
+ const CU=(typeof hero!=='undefined'&&type===hero&&save.custom)?save.custom:null;
+ const P=Object.assign({},PAL[type]||PAL.noa,CU?{trim:CU.trim||PAL[type].trim,hair:CU.hair||PAL[type].hair,cape:CU.cape||PAL[type].cape,cloth:CU.cloth||PAL[type].cloth}:{}),cloth=color||P.cloth,cloth2=color||P.cloth2;
  const run=Math.min(1,Math.abs(vx||0)/520),sp=moving?7+run*5:0;
  const bob=moving?Math.abs(Math.sin(t*sp))*h*.045:Math.sin(t*1.7)*h*.009;
  const sq=1+(squash||0)*.16,lean=moving?dir*0:0;
@@ -508,6 +589,23 @@ function drawFigure(x,gy,h,type,dir,t,moving,color,air){
   ctx.fillStyle='#0e1418';ctx.beginPath();ctx.ellipse(handX+h*.06,handY-h*.08,h*.028,h*.11,.6,0,6.29);ctx.fill();
   ctx.fillStyle='rgba(255,170,150,.9)';ctx.beginPath();ctx.arc(handX+h*.10,handY-h*.16,2.6,0,6.29);ctx.fill();
  }
+ // acessório da personalização profunda
+ if(CU&&CU.acc&&CU.acc!=='nenhum'){
+  if(CU.acc==='flor'){for(let i=0;i<5;i++){const a=i/5*6.29+t*.4;
+    ctx.fillStyle='#f2b8d8';ctx.beginPath();ctx.arc(hx-hr*.62+Math.cos(a)*hr*.30,hy-hr*.95+Math.sin(a)*hr*.30,hr*.24,0,6.29);ctx.fill()}
+   ctx.fillStyle='#fff2c8';ctx.beginPath();ctx.arc(hx-hr*.62,hy-hr*.95,hr*.17,0,6.29);ctx.fill()}
+  else if(CU.acc==='lenco'){ctx.fillStyle=P.trim;ctx.beginPath();
+   ctx.moveTo(hx-hr*.7,hy+hr*1.15);ctx.quadraticCurveTo(-h*.16-windS,hy+hr*1.5+Math.sin(t*4.2)*3,-h*.26-windS*1.4-(moving?run*h*.1:0),hy+hr*2.1+Math.sin(t*4.8)*4);
+   ctx.quadraticCurveTo(-h*.13-windS*.5,hy+hr*2.25,hx-hr*.15,hy+hr*1.6);ctx.closePath();ctx.fill()}
+  else if(CU.acc==='mochila'){ctx.fillStyle='#4a3520';ctx.beginPath();
+   ctx.roundRect(-h*.30-windS*.4,shY+h*.02,h*.20,h*.34,h*.06);ctx.fill();
+   ctx.fillStyle=P.trim;ctx.fillRect(-h*.30-windS*.4,shY+h*.13,h*.20,h*.045);
+   ctx.fillStyle='rgba(255,240,210,.85)';ctx.beginPath();ctx.arc(-h*.20-windS*.4,shY+h*.26,3,0,6.29);ctx.fill()}
+  else{const bx=hx-hr*.85,by=hy+hr*.75+Math.sin(t*3.1)*3;
+   const bg2=ctx.createRadialGradient(bx,by,0,bx,by,h*.20);
+   bg2.addColorStop(0,'rgba(255,246,215,.95)');bg2.addColorStop(1,'rgba(255,246,215,0)');
+   ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(bx,by,h*.20,0,6.29);ctx.fill();
+   ctx.fillStyle='#fff6da';ctx.beginPath();ctx.arc(bx,by,2.6,0,6.29);ctx.fill()}}
  // rim light cinematográfico
  ctx.strokeStyle='rgba(255,238,205,.5)';ctx.lineWidth=1.8;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(h*.13,shY-h*.02);ctx.quadraticCurveTo(h*.17,hipY-h*.1,h*.12,hipY+h*.08);ctx.stroke();
@@ -524,8 +622,8 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(now-l
  frameMs=frameMs*.95+dt*1000*.05;const t=now/1000;
  if(!paused){
   worldT+=dt;wind=Math.sin(worldT*.23)*.6+Math.sin(worldT*.071)*.4;
-  let input=joyX;
-  if(keys.ArrowLeft||keys.KeyA)input=-.72;if(keys.ArrowRight||keys.KeyD)input=.72;
+  let input=camMode==='foto'?0:joyX;
+  if(camMode!=='foto'){if(keys.ArrowLeft||keys.KeyA)input=-.72;if(keys.ArrowRight||keys.KeyD)input=.72}
   const mag=Math.abs(input),runKey=keys.ShiftLeft||keys.ShiftRight;
   const speed=(runKey||mag>.86)?560:330;
   const accel=grounded?2600:1700,fric=grounded?2400:260;
@@ -559,10 +657,12 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(now-l
   for(const sc of secrets){if(!sc.got&&Math.abs(sc.x-px)<54&&Math.abs((groundY()-sc.h)-(groundY()+py-70))<110){
    sc.got=true;const arr=save[cur.id]?.secrets||[];arr.push(sc.i);
    save[cur.id]={...(save[cur.id]||{}),secrets:arr};persist();MUS.sting();chime(false);buzz(24);
-   bursts.push({x:sc.x,y:groundY()-sc.h,t:0});toast('✦ Luz escondida '+arr.length+'/'+secrets.length);updateHUD()}}
+   bursts.push({x:sc.x,y:groundY()-sc.h,t:0});toast('✦ Luz escondida '+arr.length+'/'+secrets.length);updateHUD();
+   addXP(25,5,'luz escondida');dailyTick('secrets');
+   if(arr.length>=secrets.length)awardFeat('segredos-'+cur.id,'Todas as luzes de '+cur.title)}}
   // zonas descobertas
   const zi=Math.min(cur.zones.length-1,Math.floor(px/cur.length*cur.zones.length));
-  if(zi!==zoneIdx){const first=zoneIdx===-1;zoneIdx=zi;if(!first)toast('✦ '+cur.zones[zi])}
+  if(zi!==zoneIdx){const first=zoneIdx===-1;zoneIdx=zi;if(!first){toast('✦ '+cur.zones[zi]);addXP(10,0,'descoberta')}}
   // NPCs com rotina: anda, para, olha, gesticula
   npcs.forEach(n=>{n.st-=dt;
    if(n.st<=0){n.state=n.state==='walk'?'idle':'walk';n.st=2.5+Math.random()*4.5;
@@ -592,7 +692,14 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(now-l
   if(Math.random()<.12)updateHUD();
  }
  /* DRAW */
+ camZoom+=(CAM_ZOOM[camMode]-camZoom)*Math.min(1,dt*4.5); // troca suave
  const gy=groundY();
+ ctx.save();
+ {const{hx,hy,z}=camTransform();
+  if(Math.abs(z-1)>.003||camMode==='foto'){
+   ctx.translate(W/2+(camMode==='foto'?fotoPanX:0),H*.60+(camMode==='foto'?fotoPanY:0));
+   ctx.scale(z,z);ctx.translate(-hx,-hy)}}
+ ctx.fillStyle='#0b0714';ctx.fillRect(-W,-H,W*3,H*3);
  if(bgImg&&bgImg.complete&&bgImg.naturalWidth){
   const bh=H*1.12,bw=bh*bgImg.naturalWidth/bgImg.naturalHeight;
   const maxOff=Math.max(0,bw-W),off=maxOff*Math.min(1,camX/Math.max(1,cur.length-W));
@@ -719,7 +826,26 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(now-l
  // grão leve
  if(frameMs<24){ctx.fillStyle='rgba(255,255,255,.025)';
   for(let i=0;i<70;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4)}
+ ctx.restore();
 }
-window.__lumiaMusic=MUS;window.__lumia={get px(){return px},get py(){return py},get camX(){return camX},get station(){return station},get hero(){return hero}};
+window.__lumiaMusic=MUS;window.__lumia={get px(){return px},get py(){return py},get camX(){return camX},get station(){return station},get hero(){return hero},
+ get world(){return cur?cur.id:null},get paused(){return paused},get wind(){return wind},get worldT(){return worldT},get frameMs(){return frameMs},
+ get camMode(){return camMode},get camZoom(){return camMode==='foto'?fotoZoom:camZoom},
+ get prog(){return prog()},get level(){return levelOf(prog().xp)},
+ get heroScreenX(){if(!cur)return null;const{hx,hy,z}=camTransform();
+  return Math.abs(z-1)>.003||camMode==='foto'?W/2+(camMode==='foto'?fotoPanX:0)+(hx-hx)*z:px-camX},
+ get heroScreenY(){if(!cur)return null;const{hx,hy,z}=camTransform();const y=groundY()+py-Math.max(104,Math.min(168,H*.235,W*.36))*.62;
+  return Math.abs(z-1)>.003||camMode==='foto'?H*.60+(camMode==='foto'?fotoPanY:0)+(y-hy)*z:y},
+ get objectiveScreenX(){if(!cur||station>=cur.stations.length)return null;const{hx,z}=camTransform();const x=cur.stations[station].x-camX;
+  return Math.abs(z-1)>.003||camMode==='foto'?W/2+(camMode==='foto'?fotoPanX:0)+(x-hx)*z:x},
+ get objectiveScreenY(){if(!cur)return null;const{hy,z}=camTransform();const y=groundY()-84;
+  return Math.abs(z-1)>.003||camMode==='foto'?H*.60+(camMode==='foto'?fotoPanY:0)+(y-hy)*z:y}};
+updateProg();
+window.__lumiaProg={addXP,awardFeat,giveItem,prog,levelOf,titleOf,toast,buzz,
+ get custom(){return save.custom||null},get soundOn(){return soundOn}};
+$('#btn-vale3d').onclick=()=>{initAudio();MUS.play('abVale',{fade:2});
+ if(window.LUMIA_VALE3D)window.LUMIA_VALE3D.open();
+ else{const s=document.createElement('script');s.src='assets/vale3d.js';
+  s.onload=()=>window.LUMIA_VALE3D&&window.LUMIA_VALE3D.open();document.head.appendChild(s)}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

@@ -15,5 +15,11 @@ Regenerar: `python3 tools/fetch-polyhaven.py`
 | `textures/old-wood.webp` | `old_wood_floor` | madeira dos postes (Mundo I) |
 | `textures/rock-ground.webp` | `rock_ground` | chão rochoso (Mundo I) |
 | `textures/grass-ground.webp` | `grass_ground` | grama sob o campo violeta (Mundo III) |
+| `textures/brick-moss.webp` | `brick_moss_001` | tijolo com musgo — Distrito/Castelo (Terras) |
+| `textures/bark-brown.webp` | `bark_brown_01` | casca/raiz da Árvore do Diamante e do Campo |
+| `textures/cracked-red-ground.webp` | `cracked_red_ground` | chão rachado vermelho — Lua de Sangue/Vale |
 
-Total otimizado: ~97 KB (WebP, tom ajustado à direção de arte).
+Total otimizado: ~211 KB (7 texturas WebP, tom ajustado à direção de
+arte; `textures.js` embute data URIs p/ publicação UTF-8, carregado
+sob demanda). Novas 3 baixadas em 2026-12-20 via API, manifesto
+atualizado com slug/origem/peso.

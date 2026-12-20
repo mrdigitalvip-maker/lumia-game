@@ -1,3 +1,37 @@
+## Stack gratuita + nível máximo (2026-12-20)
+
+Stack aprovada sem contas/custo (detalhe em `docs/stack.md`):
+**Three.js** (mundo 3D) + **PixiJS** (2D/2.5D) + **Capacitor**
+(configurado, sem APK) + **Blender** (pipeline pronto, ausente no
+ambiente) + **Poly Haven** CC0 (7 texturas) + **Nakama** (documentado,
+nada plugado). Prova 3D jogável: botão **🌸 Vale 3D** na home — Vale
+das Flores em Three.js (vendor local, lazy-load), câmeras primeira ↔
+terceira ↔ livre/foto, personagem personalizado, missão de 3
+lanternas com XP/prêmio/inventário, FPS medido no HUD e qualidade
+adaptativa (pixelRatio/sombras). Expandir só após 60 FPS no aparelho
+do Bruno e ele aprovar a sensação; Terras da Aurora nasce 3D,
+trilogia ganha camada 3D por mundo preservando arte/história/progresso.
+PixiJS 7.4.2 vendorizado (`assets/vendor/`, MIT): camada GPU de
+atmosfera (partículas, névoa, pétalas, brilho herói/objetivo) sobre
+home/mundos, fallback `?pixi=0`, pausa com o Vale 3D aberto.
+Nível máximo nesta etapa: câmeras 2.5D (cinematográfica/perto-zoom/
+descoberta/foto livre, botão 📷 ou tecla C), personalização profunda
+(nome/estilo/luz/cabelo/capa/roupa/acessório, vale no 2.5D e no 3D),
+progressão (XP/nível/títulos/fragmentos/feitos/inventário/missão
+diária, recompensa imediata; Pausa → ✦ Progresso). Poly Haven: +3
+texturas CC0 (brick_moss_001, bark_brown_01, cracked_red_ground),
+manifesto atualizado, ~211 KB total. Capacitor: `capacitor.config.json`
++ `native/` prontos, **nenhuma APK gerada** (gate: jogo inteiro
+aprovado). Blender: `tools/blender/export_lumia.py` pronto; Blender
+não instalado no ambiente e sem instalação leve — alternativa em uso
+é arte em camadas + PixiJS/Three.js + Poly Haven. Nakama: arquitetura
+em `docs/nakama-online.md`, servidor/custo só na fase online.
+Testes jogando (headless, GPU de software = piso pessimista, não é o
+aparelho): stack 39/40 (mobile 54 FPS, janela 41, desktop 24 com
+Pixi; 60 sem Pixi) e Vale 3D 21/24 — missão/câmeras/XP passam nos 3
+tamanhos, FPS 3D headless 5–10 (61 draw calls/23 mil triângulos:
+leve para GPU real; 60 FPS só se prova no aparelho do Bruno).
+
 ## Motor de trilha + entrada viva (2026-12-20)
 
 Trilha por estados conforme o mapa da playlist do Bruno

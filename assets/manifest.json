@@ -51,6 +51,42 @@
       "final_bytes": 4838,
       "treatment": "violet_night",
       "page": "https://polyhaven.com/a/grass_ground"
+    },
+    {
+      "slug": "brick_moss_001",
+      "file": "assets/textures/brick-moss.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 248015,
+      "final_size_px": 640,
+      "final_bytes": 36916,
+      "treatment": "warm_dark",
+      "page": "https://polyhaven.com/a/brick_moss_001"
+    },
+    {
+      "slug": "bark_brown_01",
+      "file": "assets/textures/bark-brown.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 729893,
+      "final_size_px": 640,
+      "final_bytes": 69750,
+      "treatment": "warm_dark",
+      "page": "https://polyhaven.com/a/bark_brown_01"
+    },
+    {
+      "slug": "cracked_red_ground",
+      "file": "assets/textures/cracked-red-ground.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 720673,
+      "final_size_px": 640,
+      "final_bytes": 10444,
+      "treatment": "red_dark",
+      "page": "https://polyhaven.com/a/cracked_red_ground"
     }
   ]
 }
