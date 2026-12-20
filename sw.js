@@ -1,4 +1,4 @@
-const CACHE = 'lumia-lua-de-sangue-v8-20261220';
+const CACHE = 'lumia-biblia-v9-20261220';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './assets/textures.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

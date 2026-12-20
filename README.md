@@ -90,3 +90,25 @@ paisagem) e no desktop.
 
 Criar o Mundo II e/ou o gameplay — por partes, como o Bruno pedir,
 depois do veredito dele nos Mundos I e III vivos.
+
+## Bíblia LUMIA — camada de jogo (2026-12-20)
+
+- Entrada: **JOGAR** grande, **Continuar** (quando há progresso),
+  **Mundos** e **Configurações** (apagar progresso). Ícone real novo
+  (árvore retorcida + arco de catedral + lua violeta/vermelha +
+  diamante nas raízes) em `icons/icon-192.png`/`icon-512.png`,
+  manifest e favicon embutido.
+- Ao entrar num mundo: pede tela cheia e tela deitada (landscape)
+  quando o navegador permite; sem trava, o mundo se adapta sem cortar.
+- Controles extras Lua de Sangue: Shift corre, Espaço impulso,
+  Q chama a ajuda do companheiro.
+- **Catedral jogável (camada de missões):** Noa, o Acendedor + Cinza;
+  pulso no primeiro poste → seguir até a rosácea → carregar a luz →
+  resistir ao apagão → escolha da Centelha (manter o farol ou
+  libertar), progresso salvo.
+- **Campo Violeta jogável (camada de missões):** Lila + Brilho;
+  abrir as 7 Flores da Lua/memórias tocando o campo → plantar a
+  sétima flor, progresso salvo.
+- **Aurora dos Três Mundos:** ao completar os três finais, a tela
+  inicial mostra a Aurora e os mundos ficam em modo livre.
+- Música por último — ainda não implementada, por ordem da bíblia.
