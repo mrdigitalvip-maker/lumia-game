@@ -1,5 +1,21 @@
 # LUMIA — a descida da última luz
 
+## Reconstrução v3 (2026-12-20, após reprovação física do Bruno)
+
+Bruno reprovou a versão anterior jogando: baixa qualidade, sem fluxo de
+jogo, texto demais, controles quebrados. Reconstruído do zero:
+fundos pintados cinematográficos por mundo (assets/bg/*.js, data URI
+WebP, lazy-load), motor único side-scroller: JOGAR entra direto andando,
+seguir o pilar de luz, botão Interagir acende ao aproximar, escolha
+final, mundo livre. Personagem animado + companheiro vivo (corvo,
+parceiro Elias/Vera, vaga-lume), NPCs andando no Mundo Aberto, névoa,
+pássaros, partículas, primeiro plano balançando. HUD mínimo: objetivo
+curto + pontos de progresso. Sem palco girado, sem parágrafos.
+Controles: joystick + Interagir + pular (mobile), WASD/setas, E, Espaço,
+Shift correr, Esc pausa. Progresso em localStorage `lumia-v3`.
+Online NÃO plugado (decisão do Bruno: app ainda não pronto).
+
+
 Jogo refeito do zero em 2026-12-20, por partes, a pedido do Bruno.
 
 ## Estado atual: trilogia da Última Luz — três mundos vivos
