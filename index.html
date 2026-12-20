@@ -206,7 +206,7 @@
   #sangue-hud{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
     font-size:13px;font-weight:700;color:#ffe2da;background:rgba(6,16,18,.55);
     border:1px solid rgba(255,140,124,.3);border-radius:999px;padding:8px 14px;pointer-events:none}
-  .sangue-controls{bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;
+  .sangue-controls{position:absolute;z-index:4;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;
     display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
   .sangue-controls .group{display:flex;gap:12px;pointer-events:auto}
   .sangue-btn{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,160,144,.45);
@@ -281,6 +281,58 @@
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   }
+
+  /* ===== Ordem mestra 20/12: palco deitado, controles, mundo aberto ===== */
+  :root{--ctl:1}
+  /* Gameplay em tela deitada: em retrato o palco gira 90° sem corte.
+     Menu/seleção continuam em pé. Toque/botões giram junto (hit-test
+     do navegador acompanha a transformação). */
+  .overlay-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+    z-index:2;touch-action:none}
+  .ctl-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .joy-base{position:absolute;left:calc(22px*var(--ctl));bottom:calc(24px*var(--ctl));
+    width:calc(118px*var(--ctl));height:calc(118px*var(--ctl));border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);background:rgba(10,8,20,.34);
+    backdrop-filter:blur(6px);pointer-events:auto;touch-action:none}
+  .joy-knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;
+    transform:translate(-50%,-50%);background:rgba(255,255,255,.34);
+    border:1px solid rgba(255,255,255,.55);pointer-events:none}
+  .ctl-btns{position:absolute;right:calc(18px*var(--ctl));bottom:calc(22px*var(--ctl));
+    display:flex;gap:calc(10px*var(--ctl));align-items:flex-end;pointer-events:auto}
+  .ctl-btn{width:calc(62px*var(--ctl));height:calc(62px*var(--ctl));border-radius:50%;
+    border:1px solid rgba(255,255,255,.4);background:rgba(10,8,20,.5);color:#fff;
+    font-size:calc(22px*var(--ctl));backdrop-filter:blur(8px);cursor:pointer;touch-action:none}
+  .ctl-btn:active{background:rgba(255,180,110,.55)}
+  .ctl-btn.main{width:calc(76px*var(--ctl));height:calc(76px*var(--ctl));
+    font-size:calc(15px*var(--ctl));font-weight:800;letter-spacing:.03em}
+  .ctl-btn.small{width:calc(50px*var(--ctl));height:calc(50px*var(--ctl));font-size:calc(18px*var(--ctl))}
+  .world-hud{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));
+    right:max(16px,env(safe-area-inset-right));font-size:13px;font-weight:700;color:#fff;
+    background:rgba(8,8,16,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;
+    padding:8px 14px;pointer-events:none}
+  /* Mundo Aberto — Terras da Aurora */
+  #screen-aberto{padding:0;background:#1a0f0a}
+  #aurora-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #btn-back-aberto{position:absolute;z-index:5;top:max(16px,env(safe-area-inset-top));
+    left:max(16px,env(safe-area-inset-left));background:rgba(26,12,6,.55);
+    border-color:rgba(255,170,110,.5)}
+  .card.aberto-selected{border-color:rgba(255,150,90,.95);
+    box-shadow:0 22px 54px rgba(0,0,0,.5),0 0 0 1px rgba(255,150,90,.7),0 0 44px rgba(255,90,50,.35)}
+  .card.aberto-selected .check{background:linear-gradient(180deg,#ffd9a8,#ff7a4d);color:#2a0d00}
+  /* Configurações completas */
+  #lumia-settings .box{max-height:92vh;overflow-y:auto;text-align:left}
+  #lumia-settings h3{text-align:center}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:9px 2px;border-bottom:1px solid rgba(255,220,190,.14);font-size:14.5px}
+  .set-row select,.set-row input[type=range]{accent-color:#ffb15e;max-width:150px}
+  .set-row select{background:rgba(255,180,110,.14);color:#ffe9d2;border:1px solid rgba(255,200,150,.45);
+    border-radius:8px;padding:6px 8px;font:inherit;font-size:14px}
+  .set-row .tgl{width:52px;height:30px;border-radius:999px;border:1px solid rgba(255,200,150,.5);
+    background:rgba(255,180,110,.12);position:relative;cursor:pointer;flex:none;padding:0;margin:0}
+  .set-row .tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
+    border-radius:50%;background:#d8ccf2;transition:.2s}
+  .set-row .tgl.on{background:rgba(255,150,80,.55)}
+  .set-row .tgl.on::after{left:25px;background:#fff2df}
 </style>
 </head>
 <body>
@@ -310,6 +362,7 @@
     <div class="home-actions">
       <button id="btn-continue" style="display:none">Continuar</button>
       <button id="btn-worlds-home">Mundos</button>
+      <button id="btn-aberto-home">🌅 Mundo Aberto</button>
       <button id="btn-settings-home">Configurações</button>
     </div>
     <div id="aurora-banner">🌅 <b>Aurora dos Três Mundos</b> — a Centelha, o Diamante e a Flor da Memória estão juntos. Os três mundos ficam abertos em modo livre.</div>
@@ -466,6 +519,29 @@
         <span class="desc">Uma árvore solitária, a lua cheia gigante e um mar de flores roxas sob o céu cinza.</span>
       </span>
     </button>
+    <button class="card" data-world="aberto" role="option" aria-pressed="false">
+      <span class="check">✓</span><span class="badge">Mundo aberto</span>
+      <span class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="g-aberto" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2a65e"/><stop offset=".55" stop-color="#d96f3f"/>
+            <stop offset="1" stop-color="#5c2418"/></linearGradient></defs>
+          <rect width="400" height="170" fill="url(#g-aberto)"/>
+          <circle cx="272" cy="66" r="44" fill="#ffd98a"/>
+          <circle cx="272" cy="66" r="44" fill="none" stroke="#fff3d0" stroke-width="2" opacity=".7"/>
+          <path d="M0,96 L70,58 L130,86 L205,48 L290,84 L400,60 L400,170 L0,170 Z" fill="#4a2c22" opacity=".55"/>
+          <path d="M0,118 L90,88 L180,112 L270,90 L400,116 L400,170 L0,170 Z" fill="#2e1a14" opacity=".8"/>
+          <path d="M0,140 Q200,124 400,140 L400,170 L0,170 Z" fill="#7a1420"/>
+          <g fill="#e63950"><circle cx="30" cy="150" r="4"/><circle cx="80" cy="158" r="5"/><circle cx="140" cy="148" r="4"/><circle cx="205" cy="160" r="5"/><circle cx="265" cy="150" r="4"/><circle cx="325" cy="159" r="5"/><circle cx="375" cy="149" r="4"/><circle cx="110" cy="163" r="4"/><circle cx="240" cy="165" r="4"/><circle cx="350" cy="164" r="4"/></g>
+          <g fill="#120806"><path d="M186,138 L200,104 L214,138 Z"/><path d="M172,106 L200,88 L228,106 Z"/><rect x="196" y="96" width="3" height="26" transform="rotate(24 198 109)"/><rect x="202" y="96" width="3" height="26" transform="rotate(-24 203 109)"/></g>
+        </svg>
+      </span>
+      <span class="body">
+        <span class="num">Terras da Aurora</span>
+        <h3>Mundo Aberto</h3>
+        <span class="desc">Ronin da Última Luz: Vale das Flores Vermelhas, Ponte Carmesim, Castelo da Névoa e Claustro do Outono. Explore, colete, construa e viva no mundo.</span>
+      </span>
+    </button>
   </div>
   <div class="worlds-foot">
     <p class="selected-name" id="selected-name">Selecione um mundo acima</p>
@@ -495,7 +571,7 @@
 </section>
 
 <!-- 4 · MUNDO III VIVO — CAMPO DA LUA VIOLETA -->
-<section class="screen" id="screen-lua" aria-label="Campo da Lua Violeta">
+<section class="screen gameplay" id="screen-lua" aria-label="Campo da Lua Violeta">
   <canvas id="lua-canvas" aria-label="Campo noturno vivo: lua cheia gigante, árvore solitária e flores roxas balançando ao vento"></canvas>
   <button class="icon-btn lua-ui" id="btn-back-lua" title="Voltar" aria-label="Voltar para os mundos">←</button>
   <div class="lua-ui lua-title" aria-hidden="true">
@@ -514,7 +590,7 @@
 </section>
 
 <!-- MUNDO I VIVO — CATEDRAL DA ÚLTIMA LUZ -->
-<section class="screen" id="screen-catedral" aria-label="Catedral da Última Luz">
+<section class="screen gameplay" id="screen-catedral" aria-label="Catedral da Última Luz">
   <canvas id="catedral-canvas" aria-label="Mundo vivo em preto e branco: catedral gótica monumental com rosácea acesa, postes e emaranhado de fios na névoa, cinzas flutuando"></canvas>
   <button class="icon-btn cat-ui" id="btn-back-catedral" title="Voltar" aria-label="Voltar para os mundos">←</button>
   <div class="cat-ui cat-title" aria-hidden="true">
@@ -535,7 +611,7 @@
 
 
 <!-- MUNDO II VIVO — LUA DE SANGUE: O DIAMANTE PERDIDO -->
-<section class="screen" id="screen-sangue" aria-label="Lua de Sangue — O Diamante Perdido">
+<section class="screen gameplay" id="screen-sangue" aria-label="Lua de Sangue — O Diamante Perdido">
   <canvas id="sangue-canvas" aria-label="Mundo vivo: lua vermelha, árvore monumental retorcida, corvos, cemitério e dois personagens em silhueta"></canvas>
   <button class="icon-btn sangue-ui" id="btn-back-sangue" title="Voltar" aria-label="Voltar para os mundos">←</button>
   <div class="sangue-ui sangue-top">
@@ -575,13 +651,20 @@
   </div>
 </section>
 
+<!-- MUNDO ABERTO — TERRAS DA AURORA -->
+<section class="screen gameplay" id="screen-aberto" aria-label="Mundo Aberto — Terras da Aurora">
+  <canvas id="aurora-canvas" aria-label="Terras da Aurora: vale de flores vermelhas, ponte carmesim, castelo na névoa e claustro do outono"></canvas>
+  <button class="icon-btn" id="btn-back-aberto" title="Voltar" aria-label="Voltar para os mundos">←</button>
+</section>
+
 <script>
 (function(){
   "use strict";
   var WORLDS = {
     catedral:{ num:"Mundo I", name:"Catedral da Última Luz" },
     sangue:{ num:"Mundo II",  name:"Lua de Sangue — O Diamante Perdido" },
-    lua:  { num:"Mundo III", name:"Campo da Lua Violeta" }
+    lua:  { num:"Mundo III", name:"Campo da Lua Violeta" },
+    aberto:{ num:"Terras da Aurora", name:"Mundo Aberto" }
   };
   var selected = null;
   var screens = {
@@ -590,7 +673,8 @@
     enter: document.getElementById("screen-enter"),
     lua:   document.getElementById("screen-lua"),
     catedral: document.getElementById("screen-catedral"),
-    sangue: document.getElementById("screen-sangue")
+    sangue: document.getElementById("screen-sangue"),
+    aberto: document.getElementById("screen-aberto")
   };
   var current = "home";
 
@@ -612,7 +696,14 @@
       if (name === "sangue") window.SangueWorld.start();
       else window.SangueWorld.stop();
     }
+    if (window.LumiaPerfControls) window.LumiaPerfControls.setScreen(name);
+    if (window.AbertoWorld){
+      if (name === "aberto") window.AbertoWorld.start();
+      else window.AbertoWorld.stop();
+    }
+    if (window.LumiaMusic) window.LumiaMusic.onShow(name);
   }
+  window.LumiaShow = show;
 
   function tryFullscreen(){
     try{
@@ -647,6 +738,7 @@
       c.classList.toggle("lua-selected", on && id === "lua");
       c.classList.toggle("catedral-selected", on && id === "catedral");
       c.classList.toggle("sangue-selected", on && id === "sangue");
+      c.classList.toggle("aberto-selected", on && id === "aberto");
       c.setAttribute("aria-pressed", on ? "true" : "false");
     });
     btnEnter.disabled = false;
@@ -670,6 +762,7 @@
     if (selected === "lua"){ show("lua"); return; }
     if (selected === "catedral"){ show("catedral"); return; }
     if (selected === "sangue"){ show("sangue"); return; }
+    if (selected === "aberto"){ show("aberto"); return; }
     document.getElementById("enter-num").textContent = WORLDS[selected].num;
     document.getElementById("enter-title").textContent = WORLDS[selected].name;
     show("enter");
@@ -678,6 +771,7 @@
   document.getElementById("btn-back-lua").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-back-catedral").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-back-sangue").addEventListener("click", function(){ show("worlds"); });
+  document.getElementById("btn-back-aberto").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-change-world").addEventListener("click", function(){ show("worlds"); });
   document.getElementById("btn-go-home").addEventListener("click", function(){ show("home"); });
   document.getElementById("btn-fullscreen").addEventListener("click", toggleFullscreen);
@@ -686,7 +780,7 @@
   });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
-      if (current === "enter" || current === "lua" || current === "catedral" || current === "sangue") show("worlds");
+      if (current === "enter" || current === "lua" || current === "catedral" || current === "sangue" || current === "aberto") show("worlds");
       else if (current === "worlds") show("home");
     }
     if (e.key === "Enter" && current === "home") document.getElementById("btn-play").click();
@@ -1627,7 +1721,9 @@
 
     /* pétalas voando */
     var dt = clamp((tms - lastT) / 1000, 0, .05) || .016;
-    for (i = 0; i < petals.length; i++){
+    playUpdate(dt);
+    var petalStep = window.LumiaPerf ? Math.max(1, Math.round(1/LumiaPerf.tier.particleScale)) : 1;
+    for (i = 0; i < petals.length; i += petalStep){
       var p = petals[i];
       if (!reduced){
         p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(t * 1.7 + p.phase) * .0006;
@@ -1644,7 +1740,7 @@
     ctx.globalAlpha = 1;
 
     /* vaga-lumes violeta */
-    for (i = 0; i < fireflies.length; i++){
+    for (i = 0; i < fireflies.length; i += petalStep){
       var ff = fireflies[i];
       var fx2 = (ff.x + Math.sin(t * ff.s + ff.p) * .018) * W + ox(18);
       var fy2 = (ff.y + Math.cos(t * ff.s * .8 + ff.p) * .02) * H + oy(18);
@@ -1660,7 +1756,7 @@
       if (age > 1.5){ bursts.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, .55 * (1 - age / 1.5));
       ctx.strokeStyle = "#c99aff"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(bu.x, bu.y, 14 + age * 195, 0, 6.283); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bu.x, bu.y, Math.max(1, 14 + age * 195), 0, 6.283); ctx.stroke();
       for (var k = 0; k < bu.parts.length; k++){
         var bp = bu.parts[k];
         var px = bu.x + Math.cos(bp.a) * bp.v * age + Math.sin(age * 5 + bp.p) * 9;
@@ -1674,6 +1770,7 @@
     }
     ctx.globalAlpha = 1;
 
+    playDraw(tms/1000);
     /* vinheta + grão de filme (assados na camada) */
     ctx.drawImage(vigLayer, 0, 0, W, H);
     lastT = tms;
@@ -1681,6 +1778,9 @@
 
   function loop(tms){
     if (!running) return;
+    if (window.LumiaPerf && !LumiaPerf.shouldRender(tms)) {
+      raf = requestAnimationFrame(loop); return; }
+    if (window.LumiaPerf) LumiaPerf.frame(tms);
     draw(tms);
     raf = requestAnimationFrame(loop);
   }
@@ -1699,14 +1799,21 @@
     clearTimeout(uiTimer);
     uiTimer = setTimeout(function(){ screenEl.classList.add("ui-faded"); }, 3400);
   }
+  function campoLocal(e){
+    if (window.LumiaStage && LumiaStage.isRotated())
+      return LumiaStage.toStage(e.clientX, e.clientY);
+    return { x:e.clientX, y:e.clientY };
+  }
   cv.addEventListener("pointermove", function(e){
-    pointer.tx = (e.clientX / Math.max(1, W)) * 2 - 1;
-    pointer.ty = (e.clientY / Math.max(1, H)) * 2 - 1;
+    var p = campoLocal(e);
+    pointer.tx = (p.x / Math.max(1, W)) * 2 - 1;
+    pointer.ty = (p.y / Math.max(1, H)) * 2 - 1;
   });
   cv.addEventListener("pointerdown", function(e){
-    pointer.tx = (e.clientX / Math.max(1, W)) * 2 - 1;
-    pointer.ty = (e.clientY / Math.max(1, H)) * 2 - 1;
-    burst(e.clientX, e.clientY);
+    var p = campoLocal(e);
+    pointer.tx = (p.x / Math.max(1, W)) * 2 - 1;
+    pointer.ty = (p.y / Math.max(1, H)) * 2 - 1;
+    burst(p.x, p.y);
   });
   var resizeTimer = 0;
   window.addEventListener("resize", function(){
@@ -1755,6 +1862,477 @@
     },
     frames: function(){ return frameCount; }
   };
+/* ============================================================
+   PARTE B — CAMPO: Lila + Brilho (colar na IIFE do Campo)
+   Enxerga: ctx W H S horizon portrait moon treeBase pointer
+            clamp lerp ellipse glowSprite screenEl cv reduced burst
+   px = fração da tela (0..1); parallax segue px via pointer.tx.
+   level: 0 campo, 1 Colina, 2 Lago, 3 Raízes, 4 Copa.
+   ============================================================ */
+var CAMPO_CH = [
+  { zone:"Margem das Pétalas", obj:"Siga Brilho. Abra a primeira Flor da Lua." },
+  { zone:"Mar Roxo",           obj:"Atravesse o mar de flores lendo o vento." },
+  { zone:"Bifurcação",         obj:"Colina das Estrelas ou Lago de Névoa — você escolhe." },
+  { zone:"A lua enfraquece",   obj:"Falta o outro caminho. Brilho está cansando." },
+  { zone:"Eclipse Violeta",    obj:"Volte à Árvore pelas flores que brilham no escuro." },
+  { zone:"Raízes do Sonho",    obj:"Ordene as memórias. O vento contrário não te vence." },
+  { zone:"A Sétima Flor",      obj:"Suba à Copa e plante a sétima flor." },
+  { zone:"Volta em Flor",      obj:"Volte à Margem. O campo inteiro abriu." }
+];
+var MEMORIES = ["primeira chuva","despedida","promessa","medo","riso","espera","retorno"];
+var MEM_LINES = [
+  "Memória: a primeira chuva sobre o campo, e alguém rindo dela.",
+  "Memória: uma despedida na margem, sem olhar para trás.",
+  "Memória: uma promessa feita olhando a lua violeta.",
+  "Memória: o medo de que o caminho sumisse para sempre.",
+  "Memória: um riso que as flores guardaram por anos.",
+  "Memória: a espera. Longa, quieta, cheia de vaga-lumes.",
+  "Memória: o retorno que nunca aconteceu — até agora."
+];
+/* flores por lugar; a memória vem da contagem (ordem livre sem quebrar) */
+var FLOWER_SPOTS = [
+  { x:.16, level:0, id:"margem" }, { x:.36, level:0, id:"mar" },
+  { x:.33, level:1, id:"colina" }, { x:.68, level:2, id:"lago" },
+  { x:.52, level:0, id:"espera" }, { x:.66, level:3, id:"retorno" }
+];
+var STARS = [.24, .33, .42];
+var campoSave = { v:2, chapter:0, flowers:0, flags:{}, ending:null, free:false };
+try { var _lr = JSON.parse(localStorage.getItem("lumia-campo-v1") || "null");
+  if (_lr && _lr.v === 2) campoSave = _lr;
+  else if (_lr && _lr.ending) { campoSave.ending = _lr.ending; campoSave.free = true;
+    campoSave.chapter = 7; campoSave.flowers = 7; }
+} catch (e) {}
+function campoPersist(){ try { localStorage.setItem("lumia-campo-v1", JSON.stringify(campoSave)); } catch (e) {} }
+
+var play = {
+  px:.08, vel:0, dir:1, walk:0, level:0, chapter:campoSave.chapter || 0,
+  flowers:campoSave.flowers || 0, flags:campoSave.flags || {}, step:0,
+  keys:{}, joy:0, run:false, holdBtn:false, holdT:0, waveT:0, bridgeT:0,
+  msg:"", msgT:0, fade:0, paused:false, safe:{ px:.08, level:0 },
+  impulseCd:0, checkIdx:0, strayT:0, dimT:0, free:!!campoSave.free,
+  brilho:{ x:.14, y:.62, mode:"orbit", t:0, tx:.16, ty:.60, trail:[] }
+};
+var ECLIPSE_CHECKS = [.44, .36, .44, .52, .60];
+function glowV(x, y, r, a){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.drawImage(glowSprite, x - r, y - r, r * 2, r * 2); ctx.restore();
+}
+function campoEl(id){ return document.getElementById(id); }
+var campoObjEl = campoEl("campo-objective");
+var campoHud = document.createElement("div");
+campoHud.style.cssText = "position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));" +
+  "right:max(16px,env(safe-area-inset-right));font-size:13px;font-weight:700;color:#f0e8ff;" +
+  "background:rgba(16,8,36,.55);border:1px solid rgba(190,150,255,.4);border-radius:999px;" +
+  "padding:8px 14px;pointer-events:none";
+screenEl.appendChild(campoHud);
+function campoSay(m){ play.msg = m; play.msgT = 4.2; campoHUD(); }
+function campoHUD(){
+  var ch = CAMPO_CH[Math.min(play.chapter, 7)];
+  if (campoObjEl) campoObjEl.textContent = play.paused ? "Pausado — P para continuar." :
+    (play.msg || (play.free ? "Modo livre — a árvore voltou a sonhar."
+                            : ch.zone + " · " + ch.obj));
+  campoHud.textContent = "🌸 " + play.flowers + "/7";
+}
+function campoAdvance(){
+  if (play.chapter < 7) play.chapter++;
+  play.step = 0; play.safe = { px:play.px, level:play.level };
+  campoSave.chapter = play.chapter; campoSave.flowers = play.flowers;
+  campoSave.flags = play.flags; campoPersist();
+  campoSay(CAMPO_CH[play.chapter].zone + " — " + CAMPO_CH[play.chapter].obj);
+}
+function campoNear(x, d){ return Math.abs(play.px - x) < (d || .045); }
+function campoGroundY(){
+  return play.level === 1 ? horizon + H * .16 :
+         play.level === 2 ? horizon + H * .34 :
+         play.level === 3 ? horizon + H * .36 :
+         play.level === 4 ? horizon - H * .06 : horizon + H * .30;
+}
+function campoGoLevel(level, px){
+  play.level = level; play.px = px; play.vel = 0; play.fade = 1;
+  play.safe = { px:px, level:level };
+}
+function campoRespawn(m){
+  play.px = play.safe.px; play.level = play.safe.level; play.vel = 0; play.fade = 1;
+  play.dimT = 0; play.strayT = 0;
+  campoSay(m || "Brilho te guia de volta. Nada se perdeu.");
+}
+function campoFlowerOpen(spot){
+  play.flags["flor_" + spot.id] = true;
+  play.flowers = Math.min(7, play.flowers + 1);
+  campoSave.flowers = play.flowers; campoSave.flags = play.flags; campoPersist();
+  burst(spot.x * W, campoGroundY() - H * .12);
+  campoSay(MEM_LINES[play.flowers - 1] + "  (" + play.flowers + "/7)");
+  campoCheckBranch();
+}
+function campoCheckBranch(){
+  var f = play.flags;
+  var colinaDone = f.flor_colina && (f.stars || 0) >= 3;
+  var lagoDone = f.flor_lago && f.lagoCross;
+  if (play.chapter === 2 && (colinaDone || lagoDone)) {
+    play.flags.firstBranch = colinaDone ? "colina" : "lago";
+    campoAdvance();
+    campoSay(colinaDone ? "As estrelas reacenderam os vaga-lumes. Falta o Lago."
+                        : "Brilho atravessou a névoa. Falta a Colina.");
+  } else if (play.chapter === 3 && colinaDone && lagoDone && f.flor_espera) {
+    play.chapter = 4; play.checkIdx = 0; campoGoLevel(0, .52);
+    play.safe = { px:.52, level:0 };
+    campoSave.chapter = 4; campoSave.flags = play.flags; campoPersist();
+    campoSay("A lua escurece — eclipse violeta. Siga as flores que brilham.");
+  }
+  campoHUD();
+}
+function campoMarkers(){
+  var c = play.chapter, f = play.flags, m = [];
+  if (play.free) return m;
+  FLOWER_SPOTS.forEach(function(s){
+    if (f["flor_" + s.id]) return;
+    if (s.id === "margem" && play.chapter !== 0) return;
+    if (s.id === "mar" && play.chapter !== 1) return;
+    if ((s.id === "colina" || s.id === "lago") && play.chapter !== 2 && play.chapter !== 3) return;
+    if (s.id === "espera" && play.chapter !== 3) return;
+    if (s.id === "retorno" && (play.chapter !== 5 || play.step < 6)) return;
+    m.push({ x:s.x, level:s.level, label:"Abrir a Flor da Lua", flower:s });
+  });
+  if (c === 2 || c === 3) {
+    if (play.level === 0) {
+      if (!f.flor_colina || (f.stars || 0) < 3)
+        m.push({ x:.33, level:0, label:"Subir à Colina", portal:1, px:.24 });
+      if (!f.flor_lago || !f.lagoCross)
+        m.push({ x:.52, level:0, label:"Entrar no Lago de Névoa", portal:2, px:.50 });
+    } else if (play.level === 1) {
+      STARS.forEach(function(x, i){ if (!f["star" + i])
+        m.push({ x:x, level:1, label:"Recolher luz de estrela", star:i }); });
+      m.push({ x:.18, level:1, label:"Descer ao Mar Roxo", portal:0, px:.33 });
+    } else if (play.level === 2) {
+      m.push({ x:.50, level:2, label:"Voltar ao Mar Roxo", portal:0, px:.52 });
+    }
+  }
+  if (c === 4) m.push({ x:ECLIPSE_CHECKS[play.checkIdx], level:0,
+                        label:"Flor que brilha no escuro" });
+  if (c === 5) {
+    if (play.level === 0) m.push({ x:.60, level:0, label:"Descer às Raízes",
+                                   portal:3, px:.44 });
+    else if (play.level === 3 && play.step < 6)
+      m.push({ x:.44 + play.step * .035, level:3,
+               label:"Memória: " + MEMORIES[play.step], memory:play.step });
+  }
+  if (c === 6) {
+    if (play.level === 3) m.push({ x:.60, level:3, label:"Raiz-escada para a Copa",
+                                   portal:4, px:.56 });
+    else if (play.level === 4) m.push({ x:.60, level:4, label:"Plantar a sétima flor" });
+    else m.push({ x:.60, level:0, label:"Voltar à Árvore", portal:3, px:.60 });
+  }
+  if (c === 7) m.push({ x:.08, level:0, label:"Voltar à Margem" });
+  return m;
+}
+function campoWave(){
+  play.waveT = 6;
+  burst(play.px * W, campoGroundY() - H * .14);
+}
+function campoInteract(){
+  if (play.paused) return;
+  var ms = campoMarkers(), i, m;
+  for (i = 0; i < ms.length; i++) { m = ms[i];
+    if (m.level !== play.level || !campoNear(m.x, .05)) continue;
+    if (m.flower) { campoWave(); campoFlowerOpen(m.flower); return; }
+    if (m.portal !== undefined) { campoGoLevel(m.portal, m.px);
+      campoSay(m.label + "."); return; }
+    if (m.star !== undefined) { play.flags["star" + m.star] = true;
+      play.flags.stars = (play.flags.stars || 0) + 1;
+      campoSave.flags = play.flags; campoPersist();
+      campoSay("Luz de estrela recolhida (" + play.flags.stars + "/3). Um vaga-lume reacende.");
+      campoCheckBranch(); return; }
+    if (m.memory !== undefined) { play.step++; campoWave();
+      campoSay("Memória no lugar: " + MEMORIES[m.memory] + " (" + play.step + "/6).");
+      if (play.step >= 6) campoSay("As memórias se ordenam. A sétima flor espera adiante.");
+      return; }
+    if (play.chapter === 6 && play.level === 4) {
+      var ch = campoEl("campo-choice"); if (ch) ch.style.display = "flex"; return; }
+  }
+  /* ordem errada nas Raízes: tocar flor fora da sequência reseta, sem punir */
+  if (play.chapter === 5 && play.level === 3 && play.step < 6) {
+    for (i = play.step + 1; i < 6; i++)
+      if (campoNear(.44 + i * .035, .02)) {
+        campoSay("Essa memória ainda não é a vez dela. Brilho mostra a próxima.");
+        campoCallBrilho(); return; }
+  }
+  campoWave(); /* sem marcador perto: onda de pétalas é a habilidade */
+}
+var _plantar = campoEl("ending-plantar");
+if (_plantar) _plantar.addEventListener("click", function(){
+  campoSave.ending = "plantar"; campoSave.chapter = 7; campoSave.flowers = 7; play.flowers = 7; campoPersist();
+  var ch = campoEl("campo-choice"); if (ch) ch.style.display = "none";
+  play.chapter = 7; campoGoLevel(0, .60); play.brilho.mode = "swarm";
+  campoSay("A árvore floresce e a lua recupera o violeta. Volte à Margem em flor.");
+  campoHUD();
+});
+function campoCallBrilho(){
+  var m = campoMarkers()[0]; if (!m) return;
+  play.brilho.mode = "point"; play.brilho.t = 0;
+  play.brilho.tx = m.x; play.brilho.ty = campoGroundY() / H - .18;
+  campoSay("Brilho desenha a rota no ar.");
+}
+function playUpdate(dt){
+  if (play.paused || !running) return;
+  play.msgT = Math.max(0, play.msgT - dt);
+  if (play.msgT === 0 && play.msg) { play.msg = ""; campoHUD(); }
+  play.fade = Math.max(0, play.fade - dt * 2.4);
+  play.impulseCd = Math.max(0, play.impulseCd - dt);
+  play.waveT = Math.max(0, play.waveT - dt);
+  play.bridgeT = Math.max(0, play.bridgeT - dt);
+  /* movimento (molde do Sangue) + sombras do Mar + vento das Raízes */
+  var input = (play.keys.right ? 1 : 0) - (play.keys.left ? 1 : 0) + play.joy;
+  input = clamp(input, -1, 1);
+  var speed = (play.run || Math.abs(play.joy) > .85) ? .145 : .09;
+  var inShadow = play.level === 0 && play.chapter >= 1 && play.chapter <= 3 &&
+    ((play.px > .28 && play.px < .33) || (play.px > .40 && play.px < .45));
+  if (inShadow && play.waveT <= 0) speed *= .35;
+  play.vel += (input * speed - play.vel) * Math.min(1, dt * 8);
+  play.px = clamp(play.px + play.vel * dt, .04, .96);
+  if (play.level === 3 && play.chapter === 5) play.px = clamp(play.px - dt * .012, .38, .74);
+  if (input) { play.dir = input > 0 ? 1 : -1;
+    play.walk += dt * 9 * (speed > .1 ? 1.3 : 1); }
+  /* parallax segue Lila (camadas de 1 tela: nunca expõe borda) */
+  pointer.tx = clamp((play.px - .5) * 1.6, -1, 1);
+  pointer.ty = play.level === 4 ? -.55 : play.level === 1 ? -.3 :
+               play.level === 3 ? .4 : 0;
+  /* segurar: ponte de luz (Lago) / manter Brilho aceso (eclipse) */
+  play.holdT = play.holdBtn ? play.holdT + dt : 0;
+  if (play.holdBtn && play.holdT > .35) {
+    if (play.level === 2) play.bridgeT = 5;
+    play.dimT = 0;
+  }
+  /* Lago: atravessar névoa/água sem ponte apaga Brilho -> respawn */
+  if (play.level === 2 && play.px > .55 && play.px < .66 && play.bridgeT <= 0) {
+    play.dimT += dt;
+    if (play.dimT > 2.6) campoRespawn("A névoa fria quase apagou Brilho. Segure a habilidade: ponte de luz.");
+    else if (play.dimT > .4 && play.msgT <= 0)
+      campoSay("Brilho está apagando — segure a habilidade para a ponte de luz!");
+  } else play.dimT = Math.max(0, play.dimT - dt);
+  if (play.level === 2 && play.px >= .66 && !play.flags.lagoCross) {
+    play.flags.lagoCross = true; campoSave.flags = play.flags; campoPersist();
+    campoSay("Você atravessou o Lago de Névoa."); campoCheckBranch();
+  }
+  /* eclipse: checkpoints da trilha luminosa; sair dela respawna */
+  if (play.chapter === 4) {
+    var target = ECLIPSE_CHECKS[play.checkIdx];
+    if (campoNear(target, .045)) {
+      play.checkIdx++; play.safe = { px:play.px, level:0 }; play.strayT = 0;
+      if (play.checkIdx >= ECLIPSE_CHECKS.length) {
+        play.chapter = 5; campoSave.chapter = 5; campoPersist();
+        campoSay("A Árvore. Desça às Raízes do Sonho — Brilho volta a brilhar.");
+        campoHUD();
+      } else campoSay("Flor luminosa. A próxima brilha adiante.");
+    } else if (Math.abs(play.px - target) > .20) {
+      play.strayT += dt;
+      if (play.strayT > 3) campoRespawn("No escuro do eclipse, só a trilha de flores é caminho.");
+    } else play.strayT = 0;
+  }
+  /* capítulos por chegada */
+  if (play.chapter === 0 && play.flags.flor_margem) campoAdvance();
+  else if (play.chapter === 1 && play.flags.flor_mar) campoAdvance();
+  else if (play.chapter === 5 && play.flags.flor_retorno && play.step >= 6) campoAdvance();
+  else if (play.chapter === 7 && !play.free && play.px <= .11) {
+    play.free = true; campoSave.free = true; campoSave.chapter = 7; campoPersist();
+    campoSay("De volta à Margem, com mil vaga-lumes. Fragmento: a Flor da Memória.");
+  }
+  if (play.chapter === 7 && Math.random() < dt * .8)
+    burst(play.px * W + (Math.random() - .5) * W * .3, H * (.3 + Math.random() * .4));
+  /* Brilho: orbita, aponta, apaga no eclipse, enxame na volta */
+  var b = play.brilho, t = performance.now() / 1000;
+  b.t += dt;
+  if (b.mode === "point" && b.t > 3) b.mode = "orbit";
+  var tx, ty;
+  if (b.mode === "point") { tx = b.tx; ty = b.ty; }
+  else { tx = play.px + Math.sin(t * 1.6) * .035 + play.dir * .02;
+         ty = campoGroundY() / H - .20 + Math.cos(t * 2.1) * .025; }
+  b.x += (tx - b.x) * Math.min(1, dt * 3);
+  b.y += (ty - b.y) * Math.min(1, dt * 3);
+  b.trail.push({ x:b.x, y:b.y, a:1 });
+  if (b.trail.length > 22) b.trail.shift();
+  b.trail.forEach(function(p){ p.a -= dt * 1.6; });
+}
+function drawLila(x, gy, h, dir, walk, t){
+  var bob = Math.abs(Math.sin(walk + 1.2)) * h * .010;
+  var sway = Math.sin(t * 1.35 + x * .01) * h * .028; /* mesmo vento das flores */
+  ctx.save(); ctx.translate(x, gy - bob); ctx.scale(dir, 1);
+  ctx.fillStyle = "#0a0618";
+  /* vestido longo em sino, barra ondulando */
+  ctx.beginPath();
+  ctx.moveTo(-h * .045, -h * .84);
+  ctx.quadraticCurveTo(-h * .16 - sway, -h * .42, -h * .21 - sway * 1.5, -h * .01);
+  ctx.quadraticCurveTo(-h * .07, h * .02 + Math.sin(t * 2.2) * h * .008, 0, -h * .005);
+  ctx.quadraticCurveTo(h * .09, h * .02, h * .18, -h * .01);
+  ctx.quadraticCurveTo(h * .10, -h * .44, h * .05, -h * .84);
+  ctx.closePath(); ctx.fill();
+  /* tronco + braço que espalha pétalas */
+  ctx.beginPath();
+  ctx.moveTo(-h * .06, -h * .86); ctx.quadraticCurveTo(0, -h * .93, h * .06, -h * .86);
+  ctx.lineTo(h * .045, -h * .58); ctx.lineTo(-h * .045, -h * .58); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#0a0618"; ctx.lineWidth = h * .034; ctx.lineCap = "round";
+  var raise = play.waveT > 5.2 ? -h * .16 : 0;
+  ctx.beginPath(); ctx.moveTo(h * .045, -h * .82);
+  ctx.quadraticCurveTo(h * .11, -h * .68 + raise, h * .13 + Math.sin(walk + 1) * h * .02, -h * .54 + raise);
+  ctx.stroke();
+  /* cabeça, cabelo preso + flor violeta (único ponto de cor) */
+  ctx.beginPath(); ctx.arc(h * .008, -h * .925, h * .048, 0, 6.283); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(h * .04, -h * .965);
+  ctx.quadraticCurveTo(-h * .07 - sway, -h * .97, -h * .09 - sway, -h * .86);
+  ctx.quadraticCurveTo(-h * .04, -h * .88, -h * .03, -h * .93);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#b478ff";
+  for (var p = 0; p < 5; p++) { var a = p / 5 * 6.283;
+    ctx.beginPath();
+    ctx.ellipse(-h * .045 + Math.cos(a) * h * .020, -h * .955 + Math.sin(a) * h * .020,
+                h * .016, h * .010, a, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = "#f4e8ff";
+  ctx.beginPath(); ctx.arc(-h * .045, -h * .955, h * .009, 0, 6.283); ctx.fill();
+  /* luz de borda violeta */
+  ctx.strokeStyle = "rgba(190,150,255,.42)"; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(h * .05, -h * .86);
+  ctx.quadraticCurveTo(h * .10, -h * .45, h * .17, -h * .05); ctx.stroke();
+  ctx.restore();
+}
+function playDraw(t){
+  var gy = campoGroundY(), h = H * (portrait ? .26 : .28);
+  /* véus dos níveis (sobreposição; arte intacta) */
+  if (play.level === 1) { ctx.fillStyle = "rgba(20,10,44,.20)"; ctx.fillRect(0, 0, W, H); }
+  if (play.level === 2) { ctx.fillStyle = "rgba(190,180,230,.16)"; ctx.fillRect(0, horizon, W, H - horizon);
+    if (play.bridgeT > 0) { /* ponte de luz */
+      var bx1 = .53 * W, bx2 = .68 * W, by = gy + H * .01;
+      glowV((bx1 + bx2) / 2, by, W * .10, .55);
+      ctx.strokeStyle = "rgba(220,195,255," + Math.min(.9, play.bridgeT) + ")";
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx1, by);
+      ctx.quadraticCurveTo((bx1 + bx2) / 2, by - H * .035, bx2, by); ctx.stroke();
+      for (var i = 0; i < 14; i++) { var f = i / 13;
+        glowV(lerp(bx1, bx2, f), by - Math.sin(f * 3.1416) * H * .03 +
+              Math.sin(t * 3 + i) * 3, 16, .8); } } }
+  if (play.level === 3) { ctx.fillStyle = "rgba(8,4,24,.58)"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(6,3,18,.9)"; ctx.lineWidth = H * .022; ctx.lineCap = "round";
+    for (var r = 0; r < 6; r++) { var rx = W * (.36 + r * .07);
+      ctx.beginPath(); ctx.moveTo(rx, horizon - H * .05);
+      ctx.quadraticCurveTo(rx + Math.sin(r * 2.4) * W * .03, gy - H * .18, rx + W * .02, gy);
+      ctx.stroke(); } }
+  if (play.chapter === 4 && !play.free) { /* eclipse */
+    ctx.fillStyle = "rgba(4,2,14,.52)"; ctx.fillRect(0, 0, W, H);
+    ECLIPSE_CHECKS.forEach(function(x, i){
+      if (i < play.checkIdx) return;
+      glowV(x * W, horizon + H * .30 - H * .05, 34, i === play.checkIdx ? .95 : .4); }); }
+  /* marcadores */
+  campoMarkers().forEach(function(m, i){
+    if (m.level !== play.level) return;
+    var x = m.x * W, y = gy - H * .19 + Math.sin(t * 2.4 + i) * 5;
+    glowV(x, y, 30, .65);
+    ctx.save(); ctx.fillStyle = m.flower ? "#d9b8ff" : "#fff";
+    ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x + 7, y);
+    ctx.lineTo(x, y + 10); ctx.lineTo(x - 7, y); ctx.closePath(); ctx.fill();
+    if (Math.abs(play.px - m.x) < .13) {
+      ctx.font = "700 13px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(244,238,255,.96)";
+      ctx.fillText(m.label, clamp(x, 100, W - 100), y - 20);
+    }
+    ctx.restore();
+  });
+  /* Lila + sombra */
+  var lx = play.px * W;
+  ctx.fillStyle = "rgba(0,0,0,.45)";
+  ctx.beginPath(); ctx.ellipse(lx, gy + 4, h * .16, 7, 0, 0, 6.283); ctx.fill();
+  drawLila(lx, gy, h, play.dir, play.walk, t);
+  /* Brilho + trilha (+ enxame na volta) */
+  var b = play.brilho;
+  var dim = play.chapter === 4 ? .45 : (play.dimT > 0 ? .5 : 1);
+  b.trail.forEach(function(p){ if (p.a > 0)
+    glowV(p.x * W, p.y * H, 13, p.a * .35 * dim); });
+  glowV(b.x * W, b.y * H, 34 + Math.sin(t * 3.2) * 7, .9 * dim);
+  ctx.fillStyle = "#1a0f33";
+  ctx.beginPath(); ctx.ellipse(b.x * W, b.y * H, 4.5, 3.2, -.4, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(230,205,255," + dim + ")";
+  ctx.beginPath(); ctx.arc(b.x * W, b.y * H, 2.2, 0, 6.283); ctx.fill();
+  if (b.mode === "swarm" || play.free)
+    for (var s = 0; s < 26; s++) {
+      var sa = t * .7 + s * 2.4, sr = .05 + (s % 5) * .022;
+      glowV((play.px + Math.cos(sa) * sr) * W,
+            (campoGroundY() / H - .16 + Math.sin(sa * 1.3) * .07) * H,
+            15, .5 + .4 * Math.abs(Math.sin(t * 2 + s)));
+    }
+  if (play.fade > 0) { ctx.fillStyle = "rgba(6,3,18," + play.fade + ")";
+    ctx.fillRect(0, 0, W, H); }
+}
+/* controles: joystick + botões (mesmo molde da Parte A) */
+function campoInjectControls(){
+  var wrap = document.createElement("div");
+  wrap.className = "sangue-controls"; wrap.style.zIndex = "4";
+  wrap.innerHTML =
+    '<div class="group"><div id="campo-joy" style="width:104px;height:104px;border-radius:50%;' +
+    'border:1px solid rgba(190,150,255,.45);background:rgba(16,8,36,.45);position:relative;touch-action:none">' +
+    '<div id="campo-knob" style="width:46px;height:46px;border-radius:50%;background:rgba(200,165,255,.35);' +
+    'position:absolute;left:29px;top:29px"></div></div></div>' +
+    '<div class="group">' +
+    '<button class="sangue-btn" id="campo-call" aria-label="Chamar Brilho">✨</button>' +
+    '<button class="sangue-btn" id="campo-ability" aria-label="Onda de pétalas">🌸</button>' +
+    '<button class="sangue-btn" id="campo-action" style="width:auto;border-radius:999px;padding:0 22px;' +
+    'font-size:15px;font-weight:800">Interagir</button></div>';
+  screenEl.appendChild(wrap);
+  var joy = wrap.querySelector("#campo-joy"), knob = wrap.querySelector("#campo-knob"), jid = null;
+  function joyMove(e){ var r = joy.getBoundingClientRect();
+    var rot = window.LumiaStage && LumiaStage.isRotated();
+    var raw = rot ? (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+                  : (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    var dx = clamp(raw, -1, 1);
+    play.joy = Math.abs(dx) < .18 ? 0 : dx;
+    knob.style.left = (29 + dx * 26) + "px"; }
+  joy.addEventListener("pointerdown", function(e){ jid = e.pointerId;
+    joy.setPointerCapture(jid); joyMove(e); e.stopPropagation(); });
+  joy.addEventListener("pointermove", function(e){ if (e.pointerId === jid) joyMove(e); });
+  function joyEnd(){ jid = null; play.joy = 0; knob.style.left = "29px"; }
+  joy.addEventListener("pointerup", joyEnd); joy.addEventListener("pointercancel", joyEnd);
+  wrap.querySelector("#campo-action").addEventListener("click", function(e){
+    e.stopPropagation(); campoInteract(); });
+  wrap.querySelector("#campo-call").addEventListener("click", function(e){
+    e.stopPropagation(); campoCallBrilho(); });
+  var ab = wrap.querySelector("#campo-ability"), abT = 0;
+  ab.addEventListener("pointerdown", function(e){ e.stopPropagation();
+    play.holdBtn = true; abT = performance.now(); });
+  function abEnd(){ play.holdBtn = false;
+    if (performance.now() - abT < 350) campoWave(); }
+  ab.addEventListener("pointerup", abEnd); ab.addEventListener("pointercancel", abEnd);
+}
+campoInjectControls(); campoHUD();
+addEventListener("keydown", function(e){
+  if (!screenEl.classList.contains("active") || !running) return;
+  var k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") play.keys.left = true;
+  if (k === "arrowright" || k === "d") play.keys.right = true;
+  if (e.key === "Shift") play.run = true;
+  if (k === "e" || k === "enter") campoInteract();
+  if (k === "f") play.holdBtn = true;
+  if (k === "q") campoCallBrilho();
+  if (k === "p") { play.paused = !play.paused; campoHUD(); }
+  if (e.key === " " && play.impulseCd <= 0) { e.preventDefault();
+    play.px = clamp(play.px + play.dir * .055, .04, .96); play.impulseCd = 1.2; }
+});
+addEventListener("keyup", function(e){
+  var k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") play.keys.left = false;
+  if (k === "arrowright" || k === "d") play.keys.right = false;
+  if (e.key === "Shift") play.run = false;
+  if (k === "f") { if (play.holdT < .35) campoWave(); play.holdBtn = false; }
+});
+/* toque no canvas: burst visual fica; perto de marcador também interage.
+   (O pointerdown existente chama burst(); some esta linha a ele ou
+   mantenha este listener — os dois coexistem sem contar flor 2x.) */
+cv.addEventListener("pointerdown", function(){
+  var ms = campoMarkers();
+  for (var i = 0; i < ms.length; i++)
+    if (ms[i].level === play.level && campoNear(ms[i].x, .06)) { campoInteract(); break; }
+});
+window.LuaWorld.play = play; /* mover para dentro do objeto LuaWorld se colar antes dele */
+
+
+
 })();
 </script>
 <script>
@@ -1837,6 +2415,7 @@ addEventListener("resize", function(){ if (state.running) resize(); });
 /* ---------- Cena pré-computada (determinística) ---------- */
 var ash=[], fogBanks=[], clouds=[], wires=[], windowsList=[], looseWires=[];
 var grainTile=null, glowSprite=null, stoneTile=null, cloudSprite=null, fogSprite=null, cloudDark=null, cloudLight=null;
+var vigCache=null, vigCacheW=0, vigCacheH=0, grainPat=null;
 /* Texturas reais Poly Haven (CC0) — ver assets/manifest.json.
    Carregam sob demanda ao entrar no mundo; se falhar, fica o procedural. */
 var texStone=null, texWood=null, texRock=null, texTried=false;
@@ -2835,6 +3414,7 @@ function drawWires(time,depthMin,depthMax){
 
 /* ---------- Eventos / lógica viva ---------- */
 function fireEvent(){
+  if (play.lockEvents) return;
   var roll = Math.random();
   if (roll<.22){ state.blackout = 2.2+Math.random()*2.4; state.lastEvent="apagão"; }
   else if (roll<.45){ state.lastEvent="surto"; surge(26); state.chargeTarget = Math.min(1,state.chargeTarget+.25); }
@@ -2863,7 +3443,7 @@ function update(dt){
   state.phase = (state.t % 95)/95;
   /* carga: deriva, falha e se recupera */
   if (state.blackout>0){ state.blackout -= dt; state.chargeTarget = .06; }
-  else if (Math.random()<dt*.25) state.chargeTarget = rr(.38,.92);
+  else if (!play.lockEvents && Math.random()<dt*.25) state.chargeTarget = rr(.38,.92);
   var flicker = (Math.random()-.5)*.05;
   state.charge += ((state.chargeTarget+flicker) - state.charge) * Math.min(1,dt*2.2);
   state.charge = Math.max(.03, Math.min(1, state.charge));
@@ -2918,13 +3498,18 @@ function draw(time){
 
   /* brilho difuso atrás da catedral + sol velado no campo de postes */
   var rp = rosePos();
+  var tierName = window.LumiaPerf ? LumiaPerf.tier.name : "alto";
   glow(rp.x, rp.y, H*.78, .42+.32*cycle+.28*state.charge);
-  glow(rp.x, rp.y+H*.10, H*.40, .30+.25*state.charge);
-  glow(projX(.06,.3), H*.30, H*.40, .36+.24*cycle);
-  glow(projX(.94,.3), H*.36, H*.34, .26+.18*cycle);
+  if (tierName !== "baixo") {
+    glow(rp.x, rp.y+H*.10, H*.40, .30+.25*state.charge);
+    glow(projX(.06,.3), H*.30, H*.40, .36+.24*cycle);
+    glow(projX(.94,.3), H*.36, H*.34, .26+.18*cycle);
+  }
 
   /* nuvens volumosas em camadas (sprite pré-renderizado) */
-  clouds.forEach(function(c){
+  clouds.forEach(function(c, ci){
+    if (tierName === "baixo" && ci % 2) return;
+    if (tierName === "medio" && ci % 4 === 3) return;
     var x = (((c.x + t*c.sp*(0.5+state.wind))%1.45)-.22)*W - (state.camX-.5)*W*.10;
     var y = c.y*H, cw = c.rx*W*1.35, ch = cw*.42;
     ctx.save();
@@ -2933,10 +3518,12 @@ function draw(time){
     ctx.restore();
   });
   /* faixa de tempestade no topo */
+  if (tierName !== "baixo") {
   var storm = ctx.createLinearGradient(0,0,0,H*.30);
   storm.addColorStop(0,"rgba(18,18,24,"+(.42-.14*cycle).toFixed(3)+")");
   storm.addColorStop(1,"rgba(18,18,24,0)");
   ctx.fillStyle = storm; ctx.fillRect(0,0,W,H*.30);
+  }
 
   /* torres/postes distantes na névoa (fundo) */
   drawTower(1.02,.98,.30,.34); drawTower(-.02,.9,.30,.30);
@@ -3080,12 +3667,13 @@ function draw(time){
     ctx.lineTo(cxx-cs*2.1,cyy+cs*1.15); ctx.lineTo(cxx-cs*.4,cyy+cs*.75);
     ctx.closePath(); ctx.fill();
   });
+  playDraw(t);
   /* segurar: luz carregando no dedo */
   if (state.holding>0){
     var hr = H*(.05+Math.min(.12,state.holding*.05));
     glow(state.holdX, state.holdY, hr, .8);
   }
-  drawFog(t,1);
+  if (tierName !== "baixo") drawFog(t,1);
   /* primeiro plano desfocado: silhuetas fora de foco nas bordas */
   ctx.save();
   ctx.globalAlpha = .30;
@@ -3098,14 +3686,19 @@ function draw(time){
   /* escurecimento do ciclo + vinheta + grão */
   if (cycle<.5){ ctx.fillStyle = "rgba(8,8,12,"+((.5-cycle)*.34).toFixed(3)+")";
     ctx.fillRect(0,0,W,H); }
-  var vg = ctx.createRadialGradient(W/2,H*.46,Math.min(W,H)*.34,W/2,H*.52,Math.max(W,H)*.78);
-  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.62)");
-  ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
-  ctx.save(); ctx.globalAlpha = .135;
-  var pat = ctx.createPattern(grainTile,"repeat");
-  ctx.translate(-(Math.random()*160|0), -(Math.random()*160|0));
-  ctx.scale(2,2); ctx.fillStyle = pat; ctx.fillRect(0,0,W/2+160,H/2+160);
-  ctx.restore();
+  if (!vigCache || vigCacheW !== W || vigCacheH !== H) {
+    vigCacheW = W; vigCacheH = H;
+    vigCache = ctx.createRadialGradient(W/2,H*.46,Math.min(W,H)*.34,W/2,H*.52,Math.max(W,H)*.78);
+    vigCache.addColorStop(0,"rgba(0,0,0,0)"); vigCache.addColorStop(1,"rgba(0,0,0,.62)");
+  }
+  ctx.fillStyle = vigCache; ctx.fillRect(0,0,W,H);
+  if (!window.LumiaPerf || LumiaPerf.tier.grain) {
+    ctx.save(); ctx.globalAlpha = .135;
+    if (!grainPat) grainPat = ctx.createPattern(grainTile,"repeat");
+    ctx.translate(-(Math.random()*160|0), -(Math.random()*160|0));
+    ctx.scale(2,2); ctx.fillStyle = grainPat; ctx.fillRect(0,0,W/2+160,H/2+160);
+    ctx.restore();
+  }
 }
 function drawFog(t, depth){
   fogBanks.forEach(function(f){
@@ -3132,28 +3725,38 @@ function drawFog(t, depth){
 var raf=0, last=0, slowFrames=0;
 function frame(now){
   if (!state.running){ raf=0; return; }
+  if (window.LumiaPerf && !LumiaPerf.shouldRender(now)) {
+    raf = requestAnimationFrame(frame); return; }
+  if (window.LumiaPerf) LumiaPerf.frame(now);
   if (last && now-last>34 && DPR>1){
-    if (++slowFrames>45){ slowFrames=0; DPR=Math.max(1,DPR-.3);
+    if (++slowFrames>18){ slowFrames=0; DPR=Math.max(1,DPR-.3);
       cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
       cathStaticKey=""; poleCache={}; towerCache={}; }
   } else slowFrames=Math.max(0,slowFrames-2);
   var dt = Math.min(.1,(now-last)/1000||.016); last = now;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  update(dt); draw(now);
+  update(dt); playUpdate(dt); draw(now);
   raf = requestAnimationFrame(frame);
 }
 
 /* ---------- Interação: explorar, pulsar, carregar ---------- */
 var drag=null;
+function catLocal(e){
+  if (window.LumiaStage && LumiaStage.isRotated())
+    return LumiaStage.toStage(e.clientX, e.clientY);
+  return { x:e.clientX, y:e.clientY };
+}
 cv.addEventListener("pointerdown", function(e){
   cv.setPointerCapture && e.pointerId!==undefined && cv.setPointerCapture(e.pointerId);
-  drag = { x:e.clientX, y:e.clientY, camX:state.camTX, camY:state.camTY,
+  var p = catLocal(e);
+  drag = { x:p.x, y:p.y, camX:state.camTX, camY:state.camTY,
            moved:0, t0:performance.now() };
-  state.holding = .0001; state.holdX = e.clientX; state.holdY = e.clientY;
+  state.holding = .0001; state.holdX = p.x; state.holdY = p.y;
   screenEl.classList.add("ui-faded");
 });
 cv.addEventListener("pointermove", function(e){
-  state.holdX = e.clientX; state.holdY = e.clientY;
+  var p = catLocal(e);
+  state.holdX = p.x; state.holdY = p.y;
   if (!drag){
     /* parallax suave com o mouse sem arrastar */
     if (e.pointerType==="mouse"){
@@ -3161,7 +3764,7 @@ cv.addEventListener("pointermove", function(e){
     }
     return;
   }
-  var dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+  var dx = p.x-drag.x, dy = p.y-drag.y;
   drag.moved = Math.max(drag.moved, Math.abs(dx)+Math.abs(dy));
   if (drag.moved>9){
     state.holding = 0;
@@ -3174,10 +3777,12 @@ function endPointer(e){
   var quick = performance.now()-drag.t0 < 420;
   if (drag.moved<=9 && quick){
     /* toque: pulso de energia até a rosácea */
-    state.pulses.push({ x:e.clientX, y:e.clientY, t:0, sp:1.15 });
+    var pp = catLocal(e);
+    state.pulses.push({ x:pp.x, y:pp.y, t:0, sp:1.15 });
     surge(7);
   } else if (drag.moved<=9 && state.holding>.35){
-    state.pulses.push({ x:e.clientX, y:e.clientY, t:0, sp:.8 });
+    var pp2 = catLocal(e);
+    state.pulses.push({ x:pp2.x, y:pp2.y, t:0, sp:.8 });
     state.flare = Math.min(1,state.flare+.5);
   }
   state.holding = 0; drag = null;
@@ -3185,6 +3790,457 @@ function endPointer(e){
 cv.addEventListener("pointerup", endPointer);
 cv.addEventListener("pointercancel", function(){ state.holding=0; drag=null; });
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+/* ============================================================
+   PARTE A — CATEDRAL: Noa + Cinza (colar na IIFE da Catedral)
+   Enxerga: ctx W H state projX unit baseY cathX rosePos glow
+            clamp rr screenEl cv reduced
+   px = coordenada do panorama projX (0..1). level: 0 chão,
+   1 Galeria/Sino, 2 Cripta, 3 Rosácea.
+   ============================================================ */
+var CAT_CH = [
+  { zone:"Campo de Postes",    obj:"Siga Cinza. Toque no poste e mande um pulso." },
+  { zone:"Rua dos Fios",       obj:"Desligue os trechos vivos na ordem das faíscas." },
+  { zone:"Torre Morta",        obj:"Segure a habilidade e carregue as 3 antenas." },
+  { zone:"Pátio da Catedral",  obj:"Reacenda as janelas em sequência." },
+  { zone:"Bifurcação",         obj:"Galeria ou Cripta — você escolhe a ordem." },
+  { zone:"Apagão",             obj:"Volte ao primeiro poste só com a lanterna e Cinza." },
+  { zone:"A rede quase fecha", obj:"Falta o outro caminho. Termine a rede." },
+  { zone:"Rosácea",            obj:"Entre no coração de luz. A escolha é sua." },
+  { zone:"Volta transformada", obj:"Volte ao Campo de Postes. Veja o que acendeu." }
+];
+var CAT_WIRES = [.24, .30, .36], CAT_ANT = [.74, .78, .82];
+var CAT_WIN = [.44, .50, .56], CAT_CABLES = [.44, .50, .56];
+var CAT_MEM = [
+  "Janela acesa: os guardiões rindo na galeria, séculos atrás.",
+  "Outra: mãos segurando a luz para ela não cair.",
+  "A última: eles não fugiram. Viraram parte da rede."
+];
+var catSave = { v:2, chapter:0, flags:{}, ending:null, free:false };
+try { var _cr = JSON.parse(localStorage.getItem("lumia-catedral-v1") || "null");
+  if (_cr && _cr.v === 2) catSave = _cr;
+  else if (_cr && _cr.ending) { catSave.ending = _cr.ending; catSave.free = true; catSave.chapter = 8; }
+} catch (e) {}
+function catPersist(){ try { localStorage.setItem("lumia-catedral-v1", JSON.stringify(catSave)); } catch (e) {} }
+
+var play = {
+  px:.07, vel:0, dir:1, walk:0, level:0, chapter:catSave.chapter || 0,
+  flags:catSave.flags || {}, step:0, lantern:.35, holdBtn:false, holdT:0,
+  keys:{}, joy:0, run:false, lookX:0, msg:"", msgT:0, fade:0, paused:false,
+  safe:{ px:.07, level:0 }, impulseCd:0, bellHits:0, surgeHits:0,
+  lockEvents:!catSave.free, free:!!catSave.free, checkIdx:0,
+  cinza:{ x:.20, y:.30, mode:"perch", t:0, tx:.20, ty:.30 }
+};
+if (play.free) { play.px = .30; play.safe = { px:.30, level:0 }; }
+var CAT_CHECKS = [.36, .28, .20, .14]; /* apagão: trilha de volta */
+
+function catEl(id){ return document.getElementById(id); }
+var catObjEl = catEl("catedral-objective");
+var catHud = document.createElement("div");
+catHud.style.cssText = "position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));" +
+  "right:max(16px,env(safe-area-inset-right));font-size:13px;font-weight:700;color:#f2f2f6;" +
+  "background:rgba(8,8,14,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;" +
+  "padding:8px 14px;pointer-events:none";
+screenEl.appendChild(catHud);
+function catSay(m){ play.msg = m; play.msgT = 4.2; catHUD(); }
+function catHUD(){
+  var ch = CAT_CH[Math.min(play.chapter, 8)];
+  if (catObjEl) catObjEl.textContent = play.paused ? "Pausado — P para continuar." :
+    (play.msg || (play.free ? "Modo livre — a catedral guarda a sua escolha."
+                            : ch.zone + " · " + ch.obj));
+  catHud.textContent = "⚡ " + Math.min(play.chapter, 8) + "/8" +
+    (catSave.ending ? " · Centelha" : "");
+}
+function catAdvance(){
+  if (play.chapter < 8) play.chapter++;
+  play.step = 0; play.safe = { px:play.px, level:play.level };
+  catSave.chapter = play.chapter; catSave.flags = play.flags; catPersist();
+  catSay(CAT_CH[play.chapter].zone + " — " + CAT_CH[play.chapter].obj);
+}
+function catNear(x, d){ return Math.abs(play.px - x) < (d || .035); }
+function catGroundY(){
+  return play.level === 1 ? H * .78 : play.level === 2 ? H * .92 :
+         play.level === 3 ? H * .86 : baseY() - H * .015;
+}
+function catGoLevel(level, px){
+  play.level = level; play.px = px; play.vel = 0; play.fade = 1;
+  play.safe = { px:px, level:level };
+}
+function catRespawn(m){
+  play.px = play.safe.px; play.level = play.safe.level; play.vel = 0; play.fade = 1;
+  catSay(m || "Cinza chama de volta. Nada se perdeu — tente de novo.");
+}
+/* marcadores atuais: [{x,level,label,hidden}] */
+function catMarkers(){
+  var c = play.chapter, f = play.flags, m = [];
+  if (play.free) return m;
+  if (c === 0) m.push({ x:.14, level:0, label:"Reacender o poste" });
+  else if (c === 1) CAT_WIRES.forEach(function(x, i){
+    if (i >= play.step) m.push({ x:x, level:0, label:"Desligar trecho", dim:i > play.step }); });
+  else if (c === 2) CAT_ANT.forEach(function(x, i){
+    if (i >= play.step) m.push({ x:x, level:0, label:"Carregar antena (segure)", dim:i > play.step }); });
+  else if (c === 3) CAT_WIN.forEach(function(x, i){
+    if (i >= play.step) m.push({ x:x, level:0, label:"Pulso na janela", dim:i > play.step }); });
+  else if (c === 4 || c === 6) {
+    if (play.level === 0) {
+      if (!f.galeria) m.push({ x:.57, level:0, label:"Entrar na Galeria" });
+      if (!f.cripta)  m.push({ x:.43, level:0, label:"Descer à Cripta" });
+    } else if (play.level === 1) {
+      m.push({ x:.56, level:1, label:"Sincronizar o sino (" + play.bellHits + "/3)" });
+      m.push({ x:.40, level:1, label:"Voltar ao Pátio" });
+    } else if (play.level === 2) {
+      CAT_CABLES.forEach(function(x, i){
+        if (i >= play.step) m.push({ x:x, level:2, label:"Religar rota", dim:i > play.step,
+                                     hidden:play.lantern < .6 }); });
+      m.push({ x:.40, level:2, label:"Subir ao Pátio" });
+    }
+  }
+  else if (c === 5) m.push({ x:CAT_CHECKS[play.checkIdx], level:0,
+                             label:play.checkIdx === 3 ? "Reacender o relé" : "Siga Cinza" });
+  else if (c === 7) {
+    if (play.level === 0) m.push({ x:.50, level:0, label:"Entrar na Rosácea" });
+    else m.push({ x:.50, level:3, label:"Pulso no surto (" + play.surgeHits + "/3)" });
+  }
+  else if (c === 8) m.push({ x:.07, level:0, label:"Voltar à entrada" });
+  return m;
+}
+function catPulse(){
+  var x = projX(play.px, 1), y = catGroundY() - H * .16;
+  state.pulses.push({ x:x, y:y, t:0, sp:1.15 }); surge(7);
+}
+function catCompleteBranch(name){
+  play.flags[name] = true; play.step = 0; catGoLevel(0, .50);
+  if (play.chapter === 4) {           /* 1º ramo fecha -> crise do apagão */
+    play.chapter = 5; play.checkIdx = 0; play.safe = { px:.50, level:0 };
+    state.blackout = 3; play.cinza.mode = "flee";
+    catSave.chapter = 5; catSave.flags = play.flags; catPersist();
+    catSay("O sino cala. A luz cai de vez — apagão. Siga Cinza de volta ao poste.");
+  } else {                              /* 2º ramo fecha -> Rosácea */
+    play.chapter = 7; catSave.chapter = 7; catSave.flags = play.flags; catPersist();
+    catSay("A rede fecha. A rosácea pulsa como um coração acordando.");
+  }
+  catHUD();
+}
+function catInteract(){
+  if (play.paused) return;
+  var c = play.chapter, i;
+  if (play.free) { catPulse(); return; }
+  if (c === 0 && catNear(.14, .05)) {
+    catPulse(); state.chargeTarget = .85; play.flags.poste = true; catAdvance(); return; }
+  if (c === 1) for (i = 0; i < 3; i++) if (catNear(CAT_WIRES[i], .04)) {
+    if (i === play.step) { play.step++; catPulse();
+      catSay("Trecho desligado (" + play.step + "/3). As faíscas mostram o próximo.");
+      if (play.step >= 3) catAdvance();
+    } else { play.step = 0; catSay("Ordem errada — o fio estala, mas nada quebra. Ouça as faíscas."); }
+    return; }
+  if (c === 3) for (i = 0; i < 3; i++) if (catNear(CAT_WIN[i], .045)) {
+    if (i === play.step) { play.step++; catPulse(); state.chargeTarget = Math.min(1, .6 + play.step * .15);
+      catSay(CAT_MEM[play.step - 1]); if (play.step >= 3) setTimeout(catAdvance, 1600);
+    } else catSay("Essa janela ainda dorme. Cinza aponta a próxima.");
+    return; }
+  if ((c === 4 || c === 6) && play.level === 0) {
+    if (!play.flags.galeria && catNear(.57, .04)) { catGoLevel(1, .40);
+      catSay("Galeria dos Arcos. O sino toca sem mão — sincronize os pulsos."); return; }
+    if (!play.flags.cripta && catNear(.43, .04)) { catGoLevel(2, .40);
+      catSay("Cripta dos Cabos. Segure para carregar a lanterna e ver as rotas."); return; }
+  }
+  if ((c === 4 || c === 6) && play.level === 1) {
+    if (catNear(.40, .03)) { catGoLevel(0, .57); return; }
+    if (catNear(.56, .05)) {                       /* sino: pulso no ritmo */
+      var ph = (state.t % 2.4) / 2.4;
+      if (ph < .22 || ph > .9) { play.bellHits++; state.bell = 1; catPulse();
+        var rp = rosePos(); state.ripples.push({ x:rp.x, y:rp.y, r:H * .05, a:.5 });
+        catSay("Badalada em sincronia (" + play.bellHits + "/3).");
+        if (play.bellHits >= 3) { play.bellHits = 0; catCompleteBranch("galeria"); }
+      } else catSay("Fora do ritmo. Espere o anel fechar e pulse.");
+      return; }
+  }
+  if ((c === 4 || c === 6) && play.level === 2) {
+    if (catNear(.40, .025)) { catGoLevel(0, .43); return; }
+    for (i = 0; i < 3; i++) if (catNear(CAT_CABLES[i], .045)) {
+      if (play.lantern < .6) { catSay("Escuro demais. Segure a habilidade e carregue a lanterna."); return; }
+      if (i === play.step) { play.step++; catPulse(); play.lantern = .35;
+        catSay("Rota religada (" + play.step + "/3), sem sobrecarga.");
+        if (play.step >= 3) catCompleteBranch("cripta");
+      } else { play.step = 0; catRespawn("Sobrecarga! Cinza te puxa de volta. As rotas brilham na ordem certa."); }
+      return; }
+  }
+  if (c === 5 && play.checkIdx === 3 && catNear(.14, .05)) {
+    catPulse(); state.blackout = 0; state.chargeTarget = .9; play.chapter = 6;
+    play.safe = { px:.14, level:0 }; catSave.chapter = 6; catPersist();
+    catSay("O relé acende. A rua respira de novo — volte ao Pátio e termine a rede.");
+    catHUD(); return; }
+  if (c === 7 && play.level === 0 && catNear(.50, .05)) {
+    catGoLevel(3, .50); catSay("O coração de luz. Três pulsos, no ritmo da rosácea."); return; }
+  if (c === 7 && play.level === 3 && catNear(.50, .07)) {
+    var ph2 = (state.t % 2.0) / 2.0;
+    if (ph2 < .25 || ph2 > .88) { play.surgeHits++; catPulse(); state.flare = 1;
+      catSay("O surto recua (" + play.surgeHits + "/3).");
+      if (play.surgeHits >= 3) { var ch = catEl("catedral-choice");
+        if (ch) ch.style.display = "flex"; }
+    } else catSay("O surto empurra de volta. Pulse quando a rosácea abrir.");
+    return; }
+  catPulse(); /* sem marcador perto: pulso é a habilidade */
+}
+function catEnding(kind){
+  catSave.ending = kind; catSave.chapter = 8; catPersist();
+  var ch = catEl("catedral-choice"); if (ch) ch.style.display = "none";
+  play.chapter = 8; catGoLevel(0, .50);
+  state.chargeTarget = kind === "farol" ? 1 : .55;
+  catSay(kind === "farol" ? "Farol aceso. Volte pelo campo — as janelas te acompanham."
+                          : "A Centelha sobe. Volte pelo campo — a catedral descansa.");
+  catHUD();
+}
+var _ef = catEl("ending-farol"), _el = catEl("ending-libertar");
+if (_ef) _ef.addEventListener("click", function(){ catEnding("farol"); });
+if (_el) _el.addEventListener("click", function(){ catEnding("libertar"); });
+function catCallCinza(){
+  var m = catMarkers()[0]; if (!m) return;
+  play.cinza.mode = "point"; play.cinza.t = 0;
+  play.cinza.tx = m.x; play.cinza.ty = m.level === 0 ? .26 : .30;
+  catSay("Cinza voa na frente e aponta o caminho.");
+}
+
+function playUpdate(dt){
+  if (play.paused) return;
+  play.msgT = Math.max(0, play.msgT - dt);
+  if (play.msgT === 0 && play.msg) { play.msg = ""; catHUD(); }
+  play.fade = Math.max(0, play.fade - dt * 2.4);
+  play.impulseCd = Math.max(0, play.impulseCd - dt);
+  play.lookX *= Math.max(0, 1 - dt * .9);
+  /* movimento com peso (molde do Sangue: px, dir, walk) */
+  var input = (play.keys.right ? 1 : 0) - (play.keys.left ? 1 : 0) + play.joy;
+  input = clamp(input, -1, 1);
+  var speed = (play.run || Math.abs(play.joy) > .85) ? .075 : .045;
+  play.vel += (input * speed - play.vel) * Math.min(1, dt * 8);
+  play.px = clamp(play.px + play.vel * dt, .03, .97);
+  if (input) { play.dir = input > 0 ? 1 : -1;
+    play.walk += dt * 9 * (speed > .05 ? 1.35 : 1); }
+  /* câmera segue Noa no panorama (fórmula §2.2 do .md) */
+  var pano = panoCache || W * 2.2;
+  state.camTX = clamp(.5 + (play.px - .5) * pano / Math.max(1, pano - W) + play.lookX, 0, 1);
+  state.camTY = play.level === 1 ? .25 : play.level === 2 ? -.15 :
+                play.level === 3 ? .35 : 0;
+  /* lanterna: segurar carrega (reusa state.holding do toque no canvas) */
+  var holding = play.holdBtn || state.holding > .05;
+  play.holdT = holding ? play.holdT + dt : 0;
+  play.lantern = clamp(play.lantern + (holding ? dt * .55 : -dt * .06), .18, 1);
+  /* antenas da Torre: segurar perto carrega; rajada pausa */
+  if (play.chapter === 2 && holding && catNear(CAT_ANT[play.step], .05)) {
+    if (state.gust > .55) { if (play.msgT <= 0) catSay("Rajada forte — a antena balança. Espere o vento passar."); }
+    else if (play.holdT > 1.1) { play.step++; play.holdT = 0; catPulse();
+      state.chargeTarget = Math.min(1, .55 + play.step * .18);
+      catSay("Antena alinhada (" + play.step + "/3). Energia volta para a catedral.");
+      if (play.step >= 3) catAdvance(); }
+  }
+  /* crise do apagão: escuro travado + checkpoints + fio vivo */
+  if (play.chapter === 5) {
+    state.blackout = Math.max(state.blackout, 2); state.chargeTarget = .05;
+    if (play.checkIdx < 3 && catNear(CAT_CHECKS[play.checkIdx], .04)) {
+      play.checkIdx++; play.safe = { px:play.px, level:0 };
+      catSay("Cinza pousa adiante, chamando. Continue pela lanterna.");
+    }
+    if (play.px > .62) catRespawn("Fio vivo na névoa! Cinza te chama de volta ao ponto seguro.");
+  }
+  /* volta transformada fecha na entrada -> modo livre */
+  if (play.chapter === 8 && !play.free && play.px <= .09) {
+    play.free = true; play.lockEvents = false;
+    catSave.free = true; catSave.chapter = 8; catPersist();
+    catSay("De volta à entrada. Fragmento: a Centelha. O mundo é seu — modo livre.");
+  }
+  /* Cinza: pousa, aponta, segue, foge do surto, ombro no final */
+  var cz = play.cinza, m0 = catMarkers()[0];
+  cz.t += dt;
+  if (cz.mode === "point" && cz.t > 3.2) cz.mode = "follow";
+  if (play.chapter === 8 || play.free) cz.mode = "shoulder";
+  var tx, ty;
+  if (cz.mode === "point") { tx = cz.tx; ty = cz.ty + Math.sin(state.t * 3) * .02; }
+  else if (cz.mode === "shoulder") { tx = play.px; ty = (catGroundY() - H * .245) / H; }
+  else if (cz.mode === "flee") { tx = .72; ty = .16; if (cz.t > 4) cz.mode = "follow"; }
+  else if (Math.abs(play.vel) > .01) { tx = play.px - play.dir * .06; ty = .30 + Math.sin(state.t * 2.2) * .03; }
+  else { tx = play.px + .07; ty = .34; } /* pousado num fio perto */
+  cz.x += (tx - cz.x) * Math.min(1, dt * 2.2);
+  cz.y += (ty - cz.y) * Math.min(1, dt * 2.2);
+  if (Math.abs(cz.x - play.px) > .55) { cz.x = play.px - play.dir * .08; cz.y = .30; }
+}
+function drawNoa(x, gy, h, dir, walk, t){
+  var bob = Math.abs(Math.sin(walk)) * h * .012;
+  var sway = Math.sin(t * 1.8 + walk * .6) * h * .02 + state.wind * h * .05;
+  ctx.save(); ctx.translate(x, gy - bob); ctx.scale(dir, 1);
+  ctx.fillStyle = "#050507";
+  /* capa curta ao vento */
+  ctx.beginPath();
+  ctx.moveTo(-h * .05, -h * .84);
+  ctx.quadraticCurveTo(-h * .20 - sway, -h * .55, -h * .19 - sway * 1.7, -h * .34);
+  ctx.quadraticCurveTo(-h * .08, -h * .40, -h * .03, -h * .36);
+  ctx.lineTo(h * .05, -h * .36);
+  ctx.quadraticCurveTo(h * .08, -h * .60, h * .05, -h * .84);
+  ctx.closePath(); ctx.fill();
+  /* pernas andando */
+  var leg = Math.sin(walk) * h * .075;
+  ctx.strokeStyle = "#050507"; ctx.lineWidth = h * .045; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, -h * .38); ctx.lineTo(leg, -h * .02);
+  ctx.moveTo(0, -h * .38); ctx.lineTo(-leg, -h * .02); ctx.stroke();
+  /* tronco + braço da lanterna */
+  ctx.beginPath();
+  ctx.moveTo(-h * .07, -h * .86); ctx.quadraticCurveTo(0, -h * .93, h * .07, -h * .86);
+  ctx.lineTo(h * .055, -h * .52); ctx.lineTo(-h * .055, -h * .52); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = h * .036;
+  ctx.beginPath(); ctx.moveTo(h * .05, -h * .82);
+  ctx.quadraticCurveTo(h * .13, -h * .70, h * .16, -h * .58); ctx.stroke();
+  /* capuz pontudo + rosto em sombra */
+  ctx.beginPath();
+  ctx.moveTo(-h * .065, -h * .86);
+  ctx.quadraticCurveTo(-h * .09, -h * 1.02, h * .01, -h * 1.10);
+  ctx.quadraticCurveTo(h * .075, -h * 1.03, h * .07, -h * .86);
+  ctx.quadraticCurveTo(0, -h * .90, -h * .065, -h * .86);
+  ctx.closePath(); ctx.fill();
+  /* lanterna antiga: gaiola + luz branco-elétrica */
+  var lx = h * .17, ly = -h * .52 + Math.sin(walk * 1.0) * h * .008;
+  glow(lx, ly, h * (.22 + play.lantern * .5), .25 + play.lantern * .65); /* coords locais: ctx já transformado */
+  ctx.strokeStyle = "#0a0a0e"; ctx.lineWidth = Math.max(1.2, h * .012);
+  ctx.strokeRect(lx - h * .032, ly - h * .045, h * .064, h * .09);
+  ctx.beginPath(); ctx.moveTo(lx - h * .032, ly - h * .045);
+  ctx.quadraticCurveTo(lx, ly - h * .085, lx + h * .032, ly - h * .045); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,250," + (.55 + play.lantern * .45) + ")";
+  ctx.beginPath(); ctx.arc(lx, ly, h * .020, 0, 6.283); ctx.fill();
+  /* luz de borda da rosácea */
+  ctx.strokeStyle = "rgba(240,242,255,.42)"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(h * .07, -h * .98);
+  ctx.quadraticCurveTo(h * .08, -h * .6, h * .05, -h * .38); ctx.stroke();
+  ctx.restore();
+}
+function drawCinza(x, y, s, flap, perched){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = "#040406";
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.6, -.15, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(12, -3, 4.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(15, -4); ctx.lineTo(23, -2); ctx.lineTo(15, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-11, 1); ctx.lineTo(-24, 8); ctx.lineTo(-20, -1); ctx.lineTo(-13, -2); ctx.closePath(); ctx.fill();
+  if (!perched) {
+    var w = Math.sin(flap) * 13;
+    ctx.beginPath(); ctx.moveTo(-2, -2);
+    ctx.quadraticCurveTo(-8, -16 - w, -24, -20 - w); ctx.quadraticCurveTo(-12, -6, -4, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(3, -2);
+    ctx.quadraticCurveTo(8, -15 - w, 22, -19 - w); ctx.quadraticCurveTo(12, -5, 5, 2); ctx.closePath(); ctx.fill();
+  } else { /* asa dobrada + cabeça inclinada */
+    ctx.beginPath(); ctx.moveTo(-2, -3);
+    ctx.quadraticCurveTo(-14, -6, -20, 3); ctx.quadraticCurveTo(-8, 2, 2, 2); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(13.5, -3.8, 1.1, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+function playDraw(t){
+  var gy = catGroundY(), h = H * (W < H ? .24 : .26);
+  /* véu dos níveis (sobreposição, arte intacta) */
+  if (play.level === 1) { ctx.fillStyle = "rgba(10,10,16,.38)"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(5,5,8,.85)"; ctx.lineWidth = H * .03;
+    for (var a = 0; a < 5; a++) { var ax = W * (.12 + a * .19);
+      ctx.beginPath(); ctx.moveTo(ax, gy); ctx.lineTo(ax, gy - H * .42);
+      ctx.quadraticCurveTo(ax + W * .07, gy - H * .58, ax + W * .14, gy - H * .42);
+      ctx.lineTo(ax + W * .14, gy); ctx.stroke(); } }
+  if (play.level === 2) { ctx.fillStyle = "rgba(2,2,6,.62)"; ctx.fillRect(0, 0, W, H); }
+  if (play.level === 3) { var rp = rosePos();
+    glow(rp.x, rp.y, H * .55, .8); }
+  if (play.chapter === 5 && !play.free) { /* apagão: só a lanterna */
+    ctx.fillStyle = "rgba(0,0,4,.55)"; ctx.fillRect(0, 0, W, H); }
+  /* marcadores + seta de borda */
+  var ms = catMarkers();
+  ms.forEach(function(m, i){
+    if (m.level !== play.level || m.hidden) return;
+    var x = projX(m.x, 1), y = gy - H * .20 + Math.sin(t * 2.4 + i) * 5;
+    var a = m.dim ? .35 : .9;
+    glow(x, y, 30, a * .7);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x + 7, y);
+    ctx.lineTo(x, y + 10); ctx.lineTo(x - 7, y); ctx.closePath(); ctx.fill();
+    if (i === 0 && Math.abs(play.px - m.x) < .12) {
+      ctx.font = "700 13px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.fillText(m.label, clamp(x, 90, W - 90), y - 20);
+    }
+    ctx.restore();
+    if (i === 0 && (x < 24 || x > W - 24)) { /* objetivo fora de quadro */
+      var ex = x < 24 ? 26 : W - 26, dirS = x < 24 ? -1 : 1;
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath();
+      ctx.moveTo(ex + dirS * 12, H * .5); ctx.lineTo(ex - dirS * 6, H * .5 - 10);
+      ctx.lineTo(ex - dirS * 6, H * .5 + 10); ctx.closePath(); ctx.fill();
+    }
+  });
+  /* Noa + sombra + Cinza */
+  var nx = projX(play.px, 1);
+  ctx.fillStyle = "rgba(0,0,0,.5)";
+  ctx.beginPath(); ctx.ellipse(nx, gy + 4, h * .17, 7, 0, 0, 6.283); ctx.fill();
+  drawNoa(nx, gy, h, play.dir, play.walk, t);
+  var cz = play.cinza;
+  drawCinza(projX(cz.x, 1), cz.y * H, (H / 760 + .45) * .9,
+            t * 10, cz.mode === "perch" || cz.mode === "shoulder");
+  if (play.fade > 0) { ctx.fillStyle = "rgba(0,0,0," + play.fade + ")";
+    ctx.fillRect(0, 0, W, H); }
+}
+/* controles: joystick + botões injetados (classes do Sangue reusadas) */
+function catInjectControls(){
+  var wrap = document.createElement("div");
+  wrap.className = "sangue-controls"; wrap.style.zIndex = "4";
+  wrap.innerHTML =
+    '<div class="group"><div id="cat-joy" style="width:104px;height:104px;border-radius:50%;' +
+    'border:1px solid rgba(255,255,255,.35);background:rgba(8,8,14,.45);position:relative;touch-action:none">' +
+    '<div id="cat-knob" style="width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.28);' +
+    'position:absolute;left:29px;top:29px"></div></div></div>' +
+    '<div class="group">' +
+    '<button class="sangue-btn" id="cat-call" aria-label="Chamar Cinza">🐦‍⬛</button>' +
+    '<button class="sangue-btn" id="cat-ability" aria-label="Pulso de luz">⚡</button>' +
+    '<button class="sangue-btn" id="cat-action" style="width:auto;border-radius:999px;padding:0 22px;' +
+    'font-size:15px;font-weight:800">Interagir</button></div>';
+  screenEl.appendChild(wrap);
+  var joy = wrap.querySelector("#cat-joy"), knob = wrap.querySelector("#cat-knob"), jid = null;
+  function joyMove(e){ var r = joy.getBoundingClientRect();
+    var rot = window.LumiaStage && LumiaStage.isRotated();
+    var raw = rot ? (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+                  : (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    var dx = clamp(raw, -1, 1);
+    play.joy = Math.abs(dx) < .18 ? 0 : dx;
+    knob.style.left = (29 + dx * 26) + "px"; }
+  joy.addEventListener("pointerdown", function(e){ jid = e.pointerId;
+    joy.setPointerCapture(jid); joyMove(e); e.stopPropagation(); });
+  joy.addEventListener("pointermove", function(e){ if (e.pointerId === jid) joyMove(e); });
+  function joyEnd(){ jid = null; play.joy = 0; knob.style.left = "29px"; }
+  joy.addEventListener("pointerup", joyEnd); joy.addEventListener("pointercancel", joyEnd);
+  wrap.querySelector("#cat-action").addEventListener("click", function(e){
+    e.stopPropagation(); catInteract(); });
+  wrap.querySelector("#cat-call").addEventListener("click", function(e){
+    e.stopPropagation(); catCallCinza(); });
+  var ab = wrap.querySelector("#cat-ability"), abT = 0;
+  ab.addEventListener("pointerdown", function(e){ e.stopPropagation();
+    play.holdBtn = true; abT = performance.now(); });
+  function abEnd(){ play.holdBtn = false;
+    if (performance.now() - abT < 350) catPulse(); }
+  ab.addEventListener("pointerup", abEnd); ab.addEventListener("pointercancel", abEnd);
+}
+catInjectControls(); catHUD();
+addEventListener("keydown", function(e){
+  if (!screenEl.classList.contains("active") || !state.running) return;
+  var k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") play.keys.left = true;
+  if (k === "arrowright" || k === "d") play.keys.right = true;
+  if (e.key === "Shift") play.run = true;
+  if (k === "e" || k === "enter") catInteract();
+  if (k === "f") play.holdBtn = true;
+  if (k === "q") catCallCinza();
+  if (k === "p") { play.paused = !play.paused; catHUD(); }
+  if (e.key === " " && play.impulseCd <= 0) { e.preventDefault();
+    play.px = clamp(play.px + play.dir * .035, .03, .97); play.impulseCd = 1.2; }
+});
+addEventListener("keyup", function(e){
+  var k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") play.keys.left = false;
+  if (k === "arrowright" || k === "d") play.keys.right = false;
+  if (e.key === "Shift") play.run = false;
+  if (k === "f") { if (play.holdT < .35) catPulse(); play.holdBtn = false; }
+});
+window.CatedralWorld.play = play;
+
+
+
 })();
 
 </script>
@@ -3570,13 +4626,27 @@ function update(dt){
 }
 
 /* ---------- desenho ---------- */
+var sangueSkyCache=null,sangueSkyH=0,treeSpriteCache={};
+function treeSprite(h,seed,mother){
+  var key=(mother?'m':'d')+seed+'_'+Math.round(h/24);
+  var sp=treeSpriteCache[key];
+  if(sp)return sp;
+  var w=Math.ceil(h*1.5),hh=Math.ceil(h*1.25);
+  sp=document.createElement('canvas');sp.width=w;sp.height=hh;
+  var mainCtx=ctx;ctx=sp.getContext('2d');
+  if(mother)motherTree(w/2,hh,h,0);else deadTree(w/2,hh,h,seed);
+  ctx=mainCtx;
+  treeSpriteCache[key]={cv:sp,w:w,h:hh};
+  return treeSpriteCache[key];
+}
 function draw(){
   var t=state.t,gy=groundY(),pulse=state.moonPulse;
-  var sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,"#16282c");sky.addColorStop(.38,"#2e4a4c");
-  sky.addColorStop(.68,"#49696a");sky.addColorStop(.86,"#24383a");
-  sky.addColorStop(1,"#0a1416");
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  if(!sangueSkyCache||sangueSkyH!==H){sangueSkyH=H;
+    sangueSkyCache=ctx.createLinearGradient(0,0,0,H);
+    sangueSkyCache.addColorStop(0,"#16282c");sangueSkyCache.addColorStop(.38,"#2e4a4c");
+    sangueSkyCache.addColorStop(.68,"#49696a");sangueSkyCache.addColorStop(.86,"#24383a");
+    sangueSkyCache.addColorStop(1,"#0a1416");}
+  ctx.fillStyle=sangueSkyCache;ctx.fillRect(0,0,W,H);
   /* lua vermelha pulsante — único ponto quente */
   var moonX=sx(1.55,.16),moonY=H*.27,moonR=Math.min(W,H)*(.085+.012*pulse);
   glow(moonX,moonY,moonR*4.6,.34+.30*pulse,true);
@@ -3598,11 +4668,14 @@ function draw(){
   /* fundo: árvores mortas, capela, cruzes distantes */
   deadTrees.forEach(function(tr){
     if(tr.depth>.6)return;
-    ctx.globalAlpha=.55;deadTree(sx(tr.x,tr.depth),gy,H*.34*tr.s,tr.seed);ctx.globalAlpha=1;
+    ctx.globalAlpha=.55;var tsp=treeSprite(H*.34*tr.s,tr.seed,false);
+    ctx.drawImage(tsp.cv,sx(tr.x,tr.depth)-tsp.w/2,gy-tsp.h);ctx.globalAlpha=1;
   });
   chapel(sx(5.45,.34),gy,H*.30);
-  motherTree(sx(1.75,.55),gy,H*.78,t);
-  motherTree(sx(7.95,.62),gy,H*.92,t);
+  var mt1=treeSprite(H*.78,777,true);
+  ctx.drawImage(mt1.cv,sx(1.75,.55)-mt1.w/2,gy-mt1.h);
+  var mt2=treeSprite(H*.92,777,true);
+  ctx.drawImage(mt2.cv,sx(7.95,.62)-mt2.w/2,gy-mt2.h);
   /* lago do espelho vermelho */
   var lakeX=sx(6.62,.9);
   ctx.fillStyle="rgba(10,24,27,.92)";
@@ -3640,7 +4713,8 @@ function draw(){
   });
   deadTrees.forEach(function(tr){
     if(tr.depth<=.6)return;
-    deadTree(sx(tr.x,tr.depth),gy,H*.42*tr.s,tr.seed);
+    var tsp2=treeSprite(H*.42*tr.s,tr.seed,false);
+    ctx.drawImage(tsp2.cv,sx(tr.x,tr.depth)-tsp2.w/2,gy-tsp2.h);
   });
   /* marcas/rastros: Elias ativo ou companheiro ajuda; lua revela */
   var reveal=state.ability>0||pulse>.86||state.hero==="vera";
@@ -3755,8 +4829,11 @@ function draw(){
 var raf=0,last=0,slowFrames=0;
 function frame(now){
   if(!state.running){raf=0;return;}
+  if(window.LumiaPerf&&!LumiaPerf.shouldRender(now)){
+    raf=requestAnimationFrame(frame);return;}
+  if(window.LumiaPerf)LumiaPerf.frame(now);
   if(last&&now-last>34&&DPR>1){
-    if(++slowFrames>45){slowFrames=0;DPR=Math.max(1,DPR-.3);
+    if(++slowFrames>18){slowFrames=0;DPR=Math.max(1,DPR-.3);
       cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
   }else slowFrames=Math.max(0,slowFrames-2);
   var dt=Math.min(.1,(now-last)/1000||.016);last=now;
@@ -3829,10 +4906,14 @@ addEventListener("keyup",function(e){
 });
 var drag=null;
 cv.addEventListener("pointerdown",function(e){
-  drag={x:e.clientX,t0:performance.now(),moved:0};state.dragMove=0;});
+  var sx0=(window.LumiaStage&&LumiaStage.isRotated())
+    ?LumiaStage.toStage(e.clientX,e.clientY).x:e.clientX;
+  drag={x:sx0,t0:performance.now(),moved:0};state.dragMove=0;});
 cv.addEventListener("pointermove",function(e){
   if(!drag)return;
-  var dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));
+  var cur=(window.LumiaStage&&LumiaStage.isRotated())
+    ?LumiaStage.toStage(e.clientX,e.clientY).x:e.clientX;
+  var dx=cur-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));
   state.dragMove=clamp(dx/70,-1,1);
 });
 function endDrag(e){
@@ -3849,9 +4930,9 @@ cv.addEventListener("pointercancel",function(){drag=null;state.dragMove=0;});
 <div id="lumia-settings" role="dialog" aria-label="Configurações">
   <div class="box">
     <h3>Configurações</h3>
-    <p>Qualidade adaptativa automática conforme o aparelho. Ao entrar num mundo, o LUMIA pede tela cheia e tela deitada quando o navegador permite. Música entra por último, depois dos mundos.</p>
+    <div id="settings-form-slot"></div>
     <p id="settings-note"></p>
-    <button id="settings-reset">Apagar progresso dos três mundos</button>
+    <button id="settings-reset">Apagar progresso (trilogia + mundo aberto)</button>
     <button id="settings-close">Fechar</button>
   </div>
 </div>
@@ -3888,6 +4969,14 @@ if(btnContinue){
     },350);
   });
 }
+var btnAberto=el("btn-aberto-home");
+if(btnAberto)btnAberto.addEventListener("click",function(){
+  el("btn-play").click();
+  setTimeout(function(){
+    var card=document.querySelector('.card[data-world="aberto"]');
+    if(card){card.click();el("btn-enter").click();}
+  },350);
+});
 var btnWorlds=el("btn-worlds-home");
 if(btnWorlds)btnWorlds.addEventListener("click",function(){el("btn-play").click();});
 var settings=el("lumia-settings");
@@ -3895,11 +4984,6 @@ var btnSettings=el("btn-settings-home");
 if(btnSettings&&settings){
   btnSettings.addEventListener("click",function(){settings.style.display="flex";});
   el("settings-close").addEventListener("click",function(){settings.style.display="none";});
-  el("settings-reset").addEventListener("click",function(){
-    ["lumia-sangue-v1","lumia-catedral-v1","lumia-campo-v1"].forEach(function(k){
-      try{localStorage.removeItem(k);}catch(e){}});
-    el("settings-note").textContent="Progresso apagado. Reabra o jogo para começar do zero.";
-  });
 }
 var aurora=el("aurora-banner");
 if(aurora&&sangueSave&&sangueSave.ending&&catSave.ending&&campoSave.ending){
@@ -3934,80 +5018,1879 @@ addEventListener("keyup",function(e){
   if(st&&e.key==="Shift")st.run=false;
 });
 
-/* ---------- missões: Catedral (Noa + Cinza, a Centelha) ---------- */
-var catObj=el("catedral-objective");
-var catChoice=el("catedral-choice");
-var catStep=catSave.ending?5:(catSave.step||0);
-var CAT=[
- "Noa, o Acendedor — toque para mandar um pulso pelos fios e reacender o primeiro poste.",
- "Cinza, o corvo, voa para a catedral. Arraste e siga até a rosácea.",
- "Segure para carregar a lanterna até a luz ficar cheia.",
- "Se o apagão cair, toque para reacender. Não deixe a última luz morrer.",
- "A rosácea pulsa. A Centelha espera a sua escolha."
-];
-function catSay(){if(catObj)catObj.textContent=CAT[Math.min(catStep,4)];}
-function catAdvance(){
-  catStep++;catSave.step=catStep;lsSet("lumia-catedral-v1",catSave);catSay();
-  if(catStep===4&&catChoice)catChoice.style.display="flex";
-}
-if(catObj){
-  catSay();
-  setInterval(function(){
-    var scr=el("screen-catedral");
-    if(!scr||!scr.classList.contains("active"))return;
-    var st=window.CatedralWorld&&window.CatedralWorld.state;
-    if(!st)return;
-    if(catStep===0&&st.flare>.45)catAdvance();
-    else if(catStep===1&&st.camX>.55)catAdvance();
-    else if(catStep===2&&st.charge>.93)catAdvance();
-    else if(catStep===3&&st.charge>.8&&st.blackout<=0)catAdvance();
-  },400);
-  var farol=el("ending-farol"),libertar=el("ending-libertar");
-  function catEnding(kind){
-    catSave.ending=kind;catSave.step=5;lsSet("lumia-catedral-v1",catSave);
-    if(catChoice)catChoice.style.display="none";
-    if(catObj)catObj.textContent=kind==="farol"
-      ?"A catedral vira farol. Noa volta pelo campo de postes com as janelas acesas atrás dele. Fragmento: a Centelha."
-      :"A Centelha sobe para o céu e a catedral descansa em paz. Fragmento: a Centelha.";
-  }
-  if(farol)farol.addEventListener("click",function(){catEnding("farol");});
-  if(libertar)libertar.addEventListener("click",function(){catEnding("libertar");});
-}
+})();
+</script>
 
-/* ---------- missões: Campo Violeta (Lila + Brilho, 7 Flores da Lua) ---------- */
-var campoObj=el("campo-objective");
-var campoChoice=el("campo-choice");
-var flowers=campoSave.flowers||0;
-var MEMORIES=["primeira chuva","despedida","promessa","medo","riso","espera","retorno"];
-function campoSay(){
-  if(!campoObj)return;
-  campoObj.textContent=campoSave.ending
-    ?"A árvore floresceu e a lua recuperou o violeta. Fragmento: a Flor da Memória."
-    :"Lila e Brilho — toque no campo para abrir as Flores da Lua ("+flowers+"/7)"+
-     (flowers>0?" · memória: "+MEMORIES[flowers-1]:"");
-}
-if(campoObj){
-  campoSay();
-  var luaCv=el("lua-canvas"),lastTap=0;
-  if(luaCv)luaCv.addEventListener("pointerdown",function(){
-    var now=Date.now();
-    if(campoSave.ending||now-lastTap<900)return;
-    lastTap=now;
-    if(flowers<7){
-      flowers++;campoSave.flowers=flowers;lsSet("lumia-campo-v1",campoSave);
-      campoSay();
-      if(flowers>=7&&campoChoice)campoChoice.style.display="flex";
+
+<script>
+/* ===== Ordem mestra: performance/controles/palco (frente perf) ===== */
+/* ============================================================================
+   LUMIA — performance + controles (referência colável, sem dependências)
+   Frente: performance/controles · 2026-12-20
+   ----------------------------------------------------------------------------
+   COMO COLAR (resumo; detalhe e âncoras em performance-controles.md):
+     1. Cole este arquivo inteiro num <script> logo antes de </body>
+        (depois do último script atual do index.html). O CSS é injetado
+        pelo próprio JS — não precisa mexer no <style> se não quiser.
+     2. Logo depois, um segundo <script> com a inicialização:
+
+          LumiaPerfControls.init({
+            gameplay: { lua:'screen-lua', catedral:'screen-catedral',
+                        sangue:'screen-sangue' },
+            onPause: function(){}, // abrir pausa / voltar
+            onMap:   function(){}, // abrir mapa
+            onTierChange: function(tier){} // chamar resize() do mundo ativo
+          });
+
+     3. Em show() (index.html ~linha 590), depois de trocar a tela:
+          LumiaPerfControls.setScreen(name);   // name: home|worlds|lua|...
+        Isso gira o palco só no gameplay, move os controles para dentro da
+        tela ativa e liga/desliga o input. Menu continua em pé, sempre.
+     4. Em cada loop rAF do mundo (Campo ~1682, Catedral ~3140, Sangue ~3756):
+          if (!LumiaPerf.shouldRender(now)) { raf = requestAnimationFrame(loop); return; }
+          LumiaPerf.frame(now);              // alimenta medidor + adaptativo
+          LumiaInput.poll();                 // gamepad (opcional, barato)
+          ... update(dt) lendo LumiaInput.state ...
+          LumiaInput.endFrame();             // limpa "pressed" e deltas
+     5. No resize() de cada mundo, troque o cálculo de DPR por:
+          DPR = LumiaPerf.dprFor(W, H);
+        e multiplique contagens de partículas por LumiaPerf.tier.particleScale,
+        pule o grão quando !LumiaPerf.tier.grain, névoa por tier.fogScale.
+
+   API pública:
+     window.LumiaSettings  — configurações persistidas (+ mount() da UI)
+     window.LumiaPerf      — FPS, tiers Alto/Médio/Baixo, HUD, pool, gradientes
+     window.LumiaStage     — tela deitada: fullscreen+lock ou palco girado 90°
+     window.LumiaInput     — joystick/botões/teclado/mouse/gamepad, API única
+     window.LumiaPerfControls — init()/setScreen() que amarra tudo
+
+   Regras que este código respeita (ordem mestra):
+     - rAF sempre livre: nada de setTimeout para "travar em 60". O alvo 60
+       apenas pula renders intermediários numa tela de 120 Hz usando o
+       timestamp do próprio rAF; o alvo 120 renderiza em todo rAF.
+     - Qualidade adaptativa corta resolução interna/partículas/grão/névoa
+       ANTES de derrubar a fluidez; sobe de volta com histerese (sem oscilar).
+     - prefers-reduced-motion é respeitado e pode ser forçado nas configurações.
+     - Sem overflow, sem controle invertido no palco girado, menu em pé.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.LumiaPerfControls) return; // colar duas vezes não quebra nada
+
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var nowMs = function () { return performance.now(); };
+
+  /* ==========================================================================
+     1) CONFIGURAÇÕES PERSISTIDAS
+     ========================================================================== */
+  var SETTINGS_KEY = 'lumia-settings-v1';
+  var PROGRESS_KEYS = ['lumia-sangue-v1', 'lumia-catedral-v1', 'lumia-campo-v1', 'lumia-aurora-v1'];
+  var mediaReduced = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  var DEFAULTS = {
+    quality: 'auto',      // 'auto' | 'alto' | 'medio' | 'baixo'
+    fpsTarget: 60,        // 60 | 120
+    landscape: true,      // tela deitada no gameplay
+    vibration: true,
+    reduceMotion: null,   // null = seguir o sistema; true/false = forçar
+    controlScale: 1,      // 0.8 .. 1.4
+    musicVolume: 0.8,     // 0..1 (música entra por último; valor já guardado)
+    sfxVolume: 0.9,       // 0..1
+    showFps: false        // HUD de FPS (diagnóstico)
+  };
+
+  function loadSettings() {
+    var out = {}, k;
+    for (k in DEFAULTS) out[k] = DEFAULTS[k];
+    try {
+      var raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (raw) for (k in DEFAULTS) if (k in raw) out[k] = raw[k];
+    } catch (e) { /* localStorage indisponível: segue com padrões */ }
+    out.fpsTarget = out.fpsTarget === 120 ? 120 : 60;
+    out.controlScale = clamp(+out.controlScale || 1, 0.8, 1.4);
+    out.musicVolume = clamp(+out.musicVolume, 0, 1);
+    out.sfxVolume = clamp(+out.sfxVolume, 0, 1);
+    return out;
+  }
+
+  var settings = loadSettings();
+  var settingsListeners = [];
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+  function emitSettings(changedKey) {
+    settingsListeners.slice().forEach(function (fn) {
+      try { fn(settings, changedKey); } catch (e) {}
+    });
+  }
+
+  var LumiaSettings = {
+    get: function (key) { return key ? settings[key] : settings; },
+    set: function (key, value) {
+      if (!(key in DEFAULTS)) return;
+      settings[key] = value;
+      saveSettings();
+      applySettingsSideEffects(key);
+      emitSettings(key);
+    },
+    onChange: function (fn) {
+      settingsListeners.push(fn);
+      return function () {
+        var i = settingsListeners.indexOf(fn);
+        if (i >= 0) settingsListeners.splice(i, 1);
+      };
+    },
+    /* Movimento reduzido efetivo: configuração manda; senão, o sistema. */
+    reducedMotion: function () {
+      if (settings.reduceMotion !== null && settings.reduceMotion !== undefined)
+        return !!settings.reduceMotion;
+      return !!(mediaReduced && mediaReduced.matches);
+    },
+    vibrate: function (pattern) {
+      if (!settings.vibration || LumiaSettings.reducedMotion()) return false;
+      if (!navigator.vibrate) return false;
+      try { return navigator.vibrate(pattern || 18); } catch (e) { return false; }
+    },
+    /* Apaga o progresso dos três mundos. NÃO apaga as configurações.
+       Retorna as chaves removidas. O estado em memória dos mundos só zera
+       ao reabrir/recarregar — avise o jogador (a UI abaixo já avisa). */
+    resetProgress: function () {
+      PROGRESS_KEYS.forEach(function (k) {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+      emitSettings('__progressReset');
+      return PROGRESS_KEYS.slice();
+    },
+    mount: mountSettingsUI // definido na seção 6
+  };
+  if (mediaReduced && mediaReduced.addEventListener)
+    mediaReduced.addEventListener('change', function () {
+      applySettingsSideEffects('reduceMotion');
+      emitSettings('reduceMotion');
+    });
+
+  function applySettingsSideEffects(key) {
+    document.documentElement.classList.toggle(
+      'lumia-reduced-motion', LumiaSettings.reducedMotion());
+    document.documentElement.style.setProperty(
+      '--lumia-ctl-scale', String(settings.controlScale));
+    if (!key || key === 'quality' || key === 'fpsTarget') LumiaPerf.applySettings();
+    if (!key || key === 'showFps') LumiaPerf.setHudVisible(!!settings.showFps);
+    if (!key || key === 'landscape') LumiaStage.refresh();
+  }
+
+  /* ==========================================================================
+     2) PERFORMANCE: medidor FPS + qualidade adaptativa
+     ========================================================================== */
+  /* Tiers: o que cada um corta. dprCap é teto da resolução interna;
+     particleScale multiplica contagens; grain/fogScale cortam os passes
+     de tela cheia mais caros (grão por pattern + névoa grande). */
+  var TIERS = {
+    alto:  { name: 'alto',  label: 'Alto',  dprCap: 2,    particleScale: 1,    grain: true,  fogScale: 1,   cloudScale: 1 },
+    medio: { name: 'medio', label: 'Médio', dprCap: 1.5,  particleScale: 0.65, grain: true,  fogScale: 0.7, cloudScale: 0.75 },
+    baixo: { name: 'baixo', label: 'Baixo', dprCap: 1,    particleScale: 0.4,  grain: false, fogScale: 0.45, cloudScale: 0.5 }
+  };
+  var TIER_ORDER = ['baixo', 'medio', 'alto'];
+
+  var perf = {
+    tier: TIERS.alto,
+    fps: 0,            // média da janela
+    frameMs: 0,        // média de ms/frame da janela
+    p95Ms: 0,          // p95 de ms/frame (engasgos aparecem aqui)
+    low1Fps: 0,        // "1% low" aproximado a partir do p99
+    _deltas: [],       // janela móvel (ms)
+    _last: 0,
+    _windowStart: 0,
+    _slowWindows: 0,
+    _fastWindows: 0,
+    _cooldownUntil: 0,
+    _lastRender: 0,
+    _tierListeners: [],
+    _hud: null,
+    _hudTimer: 0
+  };
+
+  function setTier(name, reason) {
+    if (!TIERS[name] || perf.tier.name === name) return;
+    perf.tier = TIERS[name];
+    perf._cooldownUntil = nowMs() + 4000; // não oscila: 4 s entre trocas
+    perf._slowWindows = 0; perf._fastWindows = 0;
+    perf._tierListeners.slice().forEach(function (fn) {
+      try { fn(perf.tier, reason || 'auto'); } catch (e) {}
+    });
+    updateHud();
+  }
+
+  var LumiaPerf = {
+    TIERS: TIERS,
+    get tier() { return perf.tier; },
+    get fps() { return perf.fps; },
+    get frameMs() { return perf.frameMs; },
+    get p95Ms() { return perf.p95Ms; },
+    get low1Fps() { return perf.low1Fps; },
+
+    onTierChange: function (fn) {
+      perf._tierListeners.push(fn);
+      return function () {
+        var i = perf._tierListeners.indexOf(fn);
+        if (i >= 0) perf._tierListeners.splice(i, 1);
+      };
+    },
+
+    /* DPR interno para um canvas de W×H (CSS px). Nunca passa do DPR real
+       do aparelho, respeita o teto do tier e um orçamento de pixels
+       (~4,2 Mpx no Alto ≈ 2560×1640; menos nos tiers abaixo) para desktop
+       4K não explodir o fill-rate. */
+    dprFor: function (w, h) {
+      var real = window.devicePixelRatio || 1;
+      var dpr = Math.min(real, perf.tier.dprCap);
+      var budget = perf.tier.name === 'alto' ? 4200000
+                 : perf.tier.name === 'medio' ? 2600000 : 1500000;
+      var px = Math.max(1, w * h);
+      if (px * dpr * dpr > budget) dpr = Math.max(0.75, Math.sqrt(budget / px));
+      return Math.round(dpr * 100) / 100;
+    },
+
+    /* Contagem de partículas já escalada pelo tier (mínimo garantido). */
+    count: function (base, min) {
+      return Math.max(min == null ? 4 : min,
+        Math.round(base * perf.tier.particleScale));
+    },
+
+    /* Portão de render do alvo de FPS. Chamar no topo do loop rAF.
+       - alvo 120: renderiza em todo rAF (tela 60 Hz continua 60, tela
+         120 Hz vai a 120 — quem manda é o aparelho).
+       - alvo 60 numa tela 120 Hz: renderiza em ~metade dos rAFs usando o
+         timestamp do rAF (sem setTimeout, sem drift, update pode rodar
+         sempre se o mundo quiser; o desenho é que pula).
+       Tolerância de 1,5 ms evita perder um frame por jitter do vsync. */
+    shouldRender: function (now) {
+      if (settings.fpsTarget >= 120) { perf._lastRender = now; return true; }
+      var interval = 1000 / 60;
+      if (!perf._lastRender || now - perf._lastRender >= interval - 1.5) {
+        /* Avança pelo múltiplo inteiro: mantém fase estável a 120 Hz. */
+        perf._lastRender = perf._lastRender
+          ? perf._lastRender + Math.max(1, Math.round((now - perf._lastRender) / interval)) * interval
+          : now;
+        if (now - perf._lastRender > interval) perf._lastRender = now;
+        return true;
+      }
+      return false;
+    },
+
+    /* Alimentar com o timestamp de cada frame RENDERIZADO. Calcula a
+       janela (500 ms) e, no modo automático, sobe/desce de tier:
+       - desce se a média passar de 1,18× o orçamento por 2 janelas seguidas
+         (engasgo isolado — troca de tela, GC — não derruba a qualidade);
+       - sobe só com folga grande (< 0,68×) por 6 janelas + cooldown,
+         para não ficar alternando e rebuildando camadas sem parar.
+       Em movimento reduzido os mundos desenham 1 frame: nada a adaptar. */
+    frame: function (now) {
+      if (perf._last) {
+        var d = now - perf._last;
+        if (d > 0 && d < 250) { // ignora pausa/aba oculta/primeiro frame
+          perf._deltas.push(d);
+          if (perf._deltas.length > 240) perf._deltas.shift();
+        }
+      }
+      perf._last = now;
+      if (!perf._windowStart) perf._windowStart = now;
+      if (now - perf._windowStart < 500 || perf._deltas.length < 10) return;
+      perf._windowStart = now;
+
+      var sorted = perf._deltas.slice().sort(function (a, b) { return a - b; });
+      var sum = 0, i;
+      for (i = 0; i < sorted.length; i++) sum += sorted[i];
+      perf.frameMs = sum / sorted.length;
+      perf.fps = 1000 / perf.frameMs;
+      perf.p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+      var p99 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))];
+      perf.low1Fps = p99 > 0 ? 1000 / p99 : perf.fps;
+      updateHud();
+
+      if (settings.quality !== 'auto' || LumiaSettings.reducedMotion()) return;
+      if (now < perf._cooldownUntil) return;
+      var budget = 1000 / settings.fpsTarget;
+      var idx = TIER_ORDER.indexOf(perf.tier.name);
+      if (perf.frameMs > budget * 1.18 && idx > 0) {
+        perf._fastWindows = 0;
+        if (++perf._slowWindows >= 2) setTier(TIER_ORDER[idx - 1], 'auto-down');
+      } else if (perf.frameMs < budget * 0.68 && idx < TIER_ORDER.length - 1) {
+        perf._slowWindows = 0;
+        if (++perf._fastWindows >= 6) setTier(TIER_ORDER[idx + 1], 'auto-up');
+      } else {
+        perf._slowWindows = 0; perf._fastWindows = 0;
+      }
+    },
+
+    /* Zerar o medidor ao trocar de mundo (não carrega o custo do anterior). */
+    resetMeter: function () {
+      perf._deltas.length = 0;
+      perf._last = 0; perf._windowStart = 0;
+      perf._slowWindows = 0; perf._fastWindows = 0;
+      perf._lastRender = 0;
+    },
+
+    applySettings: function () {
+      if (settings.quality !== 'auto' && TIERS[settings.quality])
+        setTier(settings.quality, 'manual');
+      /* No automático mantém o tier atual e deixa o medidor decidir. */
+      updateHud();
+    },
+
+    /* ---- HUD de FPS opcional (Configurações > Mostrar FPS) ---- */
+    setHudVisible: function (visible) {
+      if (visible && !perf._hud) {
+        var el = document.createElement('div');
+        el.className = 'lumia-fps-hud';
+        el.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(el);
+        perf._hud = el;
+      }
+      if (perf._hud) perf._hud.style.display = visible ? 'block' : 'none';
+      if (visible) updateHud();
+    },
+
+    /* ---- Pool simples de partículas/objetos (evita GC por frame) ---- */
+    makePool: function (factory, max) {
+      var free = [], live = [];
+      return {
+        live: live,
+        spawn: function (init) {
+          if (max && live.length >= max) return null;
+          var o = free.pop() || factory();
+          if (init) init(o);
+          live.push(o);
+          return o;
+        },
+        /* update(o, dt) retorna false para reciclar o objeto. */
+        step: function (dt, update) {
+          for (var i = live.length - 1; i >= 0; i--) {
+            if (update(live[i], dt) === false) {
+              free.push(live[i]);
+              live.splice(i, 1);
+            }
+          }
+        },
+        clear: function () { while (live.length) free.push(live.pop()); }
+      };
+    },
+
+    /* ---- Cache de gradientes ----
+       Gradiente criado por frame é alocação + pintura nova. Cacheie os que
+       só dependem de tamanho/cor: a chave deve incluir tudo que muda
+       (ex.: 'ceu-' + W + 'x' + H + '-' + cicloArredondado). Limpa sozinho
+       quando passa de 64 entradas (resize gera chaves novas). */
+    _gradCache: {},
+    gradient: function (key, create) {
+      var g = this._gradCache[key];
+      if (!g) {
+        if (Object.keys(this._gradCache).length > 64) this._gradCache = {};
+        g = this._gradCache[key] = create();
+      }
+      return g;
     }
+  };
+
+  function updateHud() {
+    if (!perf._hud || perf._hud.style.display === 'none') return;
+    var t = nowMs();
+    if (t - perf._hudTimer < 250) return; // HUD não pode custar frame
+    perf._hudTimer = t;
+    perf._hud.textContent =
+      Math.round(perf.fps) + ' FPS · ' + perf.frameMs.toFixed(1) + ' ms' +
+      ' · p95 ' + perf.p95Ms.toFixed(1) +
+      ' · ' + perf.tier.label + ' · alvo ' + settings.fpsTarget +
+      (LumiaStage.isRotated() ? ' · palco girado' : '');
+  }
+
+  /* ==========================================================================
+     3) CSS (injetado; ou copie para o <style> do index.html e apague a
+        injeção — o conteúdo é o mesmo)
+     ========================================================================== */
+  var CSS = [
+    ':root{--lumia-ctl-scale:1}',
+    'html.lumia-reduced-motion *,html.lumia-reduced-motion *::before,',
+    'html.lumia-reduced-motion *::after{animation-duration:.01ms!important;',
+    'animation-iteration-count:1!important;transition-duration:.01ms!important}',
+    /* --- palco girado: a tela de gameplay vira paisagem em portrait --- */
+    /* width/height trocados + rotate(90deg) em torno do centro: a caixa */
+    /* girada cobre exatamente a viewport, sem corte e sem overflow.     */
+    '.screen.lumia-rotated{inset:auto!important;left:50%!important;top:50%!important;',
+    'width:100dvh!important;height:100dvw!important;',
+    'transform:translate(-50%,-50%) rotate(90deg)!important;transition:none!important;',
+    /* safe-area remapeada p/ 90°: topo do palco = direita do aparelho etc. */
+    '--safe-t:env(safe-area-inset-right,0px);--safe-r:env(safe-area-inset-bottom,0px);',
+    '--safe-b:env(safe-area-inset-left,0px);--safe-l:env(safe-area-inset-top,0px)}',
+    '.screen.lumia-rotated-neg{transform:translate(-50%,-50%) rotate(-90deg)!important;',
+    '--safe-t:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-top,0px);',
+    '--safe-b:env(safe-area-inset-right,0px);--safe-l:env(safe-area-inset-bottom,0px)}',
+    '.screen{--safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);',
+    '--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px)}',
+    /* --- HUD FPS --- */
+    '.lumia-fps-hud{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));',
+    'left:50%;transform:translateX(-50%);z-index:999;pointer-events:none;',
+    'font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#ffe9d2;',
+    'background:rgba(8,4,24,.72);border:1px solid rgba(255,200,150,.4);',
+    'border-radius:999px;padding:5px 12px;white-space:nowrap}',
+    /* --- controles --- */
+    '.lumia-controls{position:absolute;inset:0;z-index:6;pointer-events:none;',
+    'touch-action:none;-webkit-user-select:none;user-select:none}',
+    '.lumia-controls.hidden{display:none}',
+    '.lumia-joy{position:absolute;pointer-events:auto;touch-action:none;',
+    'left:calc(18px + var(--safe-l,0px));bottom:calc(18px + var(--safe-b,0px));',
+    'width:calc(124px * var(--lumia-ctl-scale));height:calc(124px * var(--lumia-ctl-scale));',
+    'border-radius:50%;border:1.5px solid rgba(255,255,255,.35);',
+    'background:radial-gradient(circle,rgba(255,255,255,.06) 0 58%,rgba(10,6,28,.38) 72%);',
+    'backdrop-filter:none}',
+    '.lumia-joy.run{border-color:rgba(255,200,107,.9)}',
+    '.lumia-joy-knob{position:absolute;left:50%;top:50%;border-radius:50%;',
+    'width:calc(54px * var(--lumia-ctl-scale));height:calc(54px * var(--lumia-ctl-scale));',
+    'transform:translate(-50%,-50%);pointer-events:none;',
+    'background:radial-gradient(circle at 38% 32%,rgba(255,244,220,.95),rgba(255,180,110,.85) 60%,rgba(255,140,90,.75));',
+    'box-shadow:0 6px 20px rgba(0,0,0,.45)}',
+    '.lumia-btns{position:absolute;pointer-events:none;',
+    'right:calc(18px + var(--safe-r,0px));bottom:calc(18px + var(--safe-b,0px));',
+    'width:calc(196px * var(--lumia-ctl-scale));height:calc(196px * var(--lumia-ctl-scale))}',
+    '.lumia-btn{position:absolute;pointer-events:auto;touch-action:none;cursor:pointer;',
+    'display:grid;place-items:center;border-radius:50%;color:#fff6ea;',
+    'border:1.5px solid rgba(255,255,255,.38);background:rgba(12,8,32,.5);',
+    'font:700 calc(13px * var(--lumia-ctl-scale))/1.15 inherit;text-align:center;',
+    '-webkit-tap-highlight-color:transparent}',
+    '.lumia-btn.held{background:rgba(255,170,90,.55);border-color:rgba(255,210,160,.95);',
+    'transform:scale(.94)}',
+    '.lumia-btn-action{right:0;bottom:calc(34px * var(--lumia-ctl-scale));',
+    'width:calc(84px * var(--lumia-ctl-scale));height:calc(84px * var(--lumia-ctl-scale));',
+    'font-size:calc(15px * var(--lumia-ctl-scale))}',
+    '.lumia-btn-ability{right:calc(92px * var(--lumia-ctl-scale));bottom:0;',
+    'width:calc(68px * var(--lumia-ctl-scale));height:calc(68px * var(--lumia-ctl-scale))}',
+    '.lumia-btn-dash{right:calc(18px * var(--lumia-ctl-scale));bottom:calc(126px * var(--lumia-ctl-scale));',
+    'width:calc(62px * var(--lumia-ctl-scale));height:calc(62px * var(--lumia-ctl-scale))}',
+    '.lumia-btn-companion{right:calc(104px * var(--lumia-ctl-scale));bottom:calc(84px * var(--lumia-ctl-scale));',
+    'width:calc(58px * var(--lumia-ctl-scale));height:calc(58px * var(--lumia-ctl-scale))}',
+    '.lumia-btn-pause{position:absolute;pointer-events:auto;',
+    'top:calc(14px + var(--safe-t,0px));right:calc(14px + var(--safe-r,0px));',
+    'width:calc(46px * var(--lumia-ctl-scale));height:calc(46px * var(--lumia-ctl-scale))}',
+    /* --- configurações --- */
+    '.lumia-settings-form{text-align:left;display:grid;gap:14px;margin:6px 0 4px}',
+    '.lumia-settings-form label{display:flex;align-items:center;justify-content:space-between;',
+    'gap:14px;font-size:15px;color:#f4ecff}',
+    '.lumia-settings-form select{background:rgba(255,180,110,.14);color:#ffe9d2;',
+    'border:1px solid rgba(255,200,150,.45);border-radius:10px;padding:9px 10px;font:inherit}',
+    '.lumia-settings-form input[type=range]{width:150px;accent-color:#ffb15e}',
+    '.lumia-settings-form input[type=checkbox]{width:22px;height:22px;accent-color:#ffb15e}',
+    '.lumia-settings-form .lumia-danger{border-color:rgba(255,120,110,.6)!important;',
+    'background:rgba(255,90,80,.14)!important}'
+  ].join('\n');
+
+  function injectCss() {
+    if (document.getElementById('lumia-perf-controls-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lumia-perf-controls-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ==========================================================================
+     4) PALCO QUE GIRA (tela deitada)
+     --------------------------------------------------------------------------
+     Ordem de tentativa ao entrar num mundo (precisa de gesto do usuário —
+     o clique em "Entrar" serve):
+       1. fullscreen + screen.orientation.lock('landscape')
+          (Android Chrome: funciona; o aparelho gira de verdade);
+       2. se o lock falhar/não existir (iOS Safari, iframe sem permissão,
+          desktop) e a viewport estiver em portrait: palco girado via CSS;
+       3. se já estiver em landscape: nada a fazer.
+     Menu (home/worlds/enter) NUNCA gira: só as telas registradas como
+     gameplay e só enquanto ativas. Ao sair, desfaz rotação e tenta
+     orientation.unlock() (fullscreen fica — sair dele é botão do jogador;
+     se quiser sair junto, chame LumiaStage.exitFullscreen()).
+
+     Coordenadas: botões/joystick DENTRO do palco girado recebem toque
+     normalmente (o navegador faz o hit-test da caixa girada). O que precisa
+     de remapeamento é a MATEMÁTICA com clientX/clientY (canvas, vetor do
+     joystick): use LumiaStage.toStage(e.clientX, e.clientY) e
+     LumiaStage.delta(dx, dy). O LumiaInput já faz isso por dentro.
+     ========================================================================== */
+  var stage = {
+    screens: {},        // nome -> elemento
+    activeName: null,
+    rotated: false,
+    direction: 1,       // +1 = rotate(90deg); -1 = rotate(-90deg)
+    lockState: 'off',   // 'locked' | 'rotated' | 'landscape' | 'off'
+    listeners: []
+  };
+
+  function isPortrait() { return window.innerHeight > window.innerWidth; }
+
+  function emitStage() {
+    var info = {
+      name: stage.activeName, rotated: stage.rotated,
+      lockState: stage.lockState, size: LumiaStage.size()
+    };
+    stage.listeners.slice().forEach(function (fn) {
+      try { fn(info); } catch (e) {}
+    });
+    /* Os mundos já escutam resize: avisar uma vez, no próximo frame,
+       quando o layout girado já assentou e clientWidth é o novo. */
+    requestAnimationFrame(function () {
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    });
+    updateHud();
+  }
+
+  function applyRotation() {
+    var shouldRotate = !!stage.activeName && settings.landscape &&
+      isPortrait() && stage.lockState !== 'locked';
+    var changed = shouldRotate !== stage.rotated;
+    stage.rotated = shouldRotate;
+    Object.keys(stage.screens).forEach(function (name) {
+      var el = stage.screens[name];
+      var on = shouldRotate && name === stage.activeName;
+      el.classList.toggle('lumia-rotated', on);
+      el.classList.toggle('lumia-rotated-neg', on && stage.direction < 0);
+    });
+    if (shouldRotate && stage.lockState !== 'locked') stage.lockState = 'rotated';
+    if (!shouldRotate && stage.lockState === 'rotated')
+      stage.lockState = stage.activeName ? 'landscape' : 'off';
+    if (changed) emitStage();
+    return changed;
+  }
+
+  var LumiaStage = {
+    register: function (name, el) {
+      if (el) stage.screens[name] = el;
+    },
+    /* Chamar a cada troca de tela. name fora do gameplay = menu em pé. */
+    setActive: function (name) {
+      stage.activeName = stage.screens[name] ? name : null;
+      if (!stage.activeName) {
+        stage.lockState = 'off';
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (e) {}
+        }
+      }
+      applyRotation();
+    },
+    refresh: function () { applyRotation(); },
+    isRotated: function () { return stage.rotated; },
+    lockState: function () { return stage.lockState; },
+    onChange: function (fn) {
+      stage.listeners.push(fn);
+      return function () {
+        var i = stage.listeners.indexOf(fn);
+        if (i >= 0) stage.listeners.splice(i, 1);
+      };
+    },
+    /* Tamanho útil do palco em CSS px (já trocado quando girado).
+       É o que o canvas enxerga via clientWidth/clientHeight. */
+    size: function () {
+      var el = stage.activeName && stage.screens[stage.activeName];
+      if (el && el.clientWidth) return { w: el.clientWidth, h: el.clientHeight };
+      return stage.rotated
+        ? { w: window.innerHeight, h: window.innerWidth }
+        : { w: window.innerWidth, h: window.innerHeight };
+    },
+    /* clientX/clientY (viewport) -> coordenadas do palco (canvas/HUD).
+       rotate(90deg):  palcoX = H/2 + (clientY - vh/2)   [H = altura do palco]
+                       palcoY = W/2 - (clientX - vw/2)
+       rotate(-90deg): sinais trocados. Sem rotação: identidade. */
+    toStage: function (clientX, clientY) {
+      if (!stage.rotated) return { x: clientX, y: clientY };
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var dx = clientX - vw / 2, dy = clientY - vh / 2;
+      if (stage.direction > 0) return { x: vh / 2 + dy, y: vw / 2 - dx };
+      return { x: vh / 2 - dy, y: vw / 2 + dx };
+    },
+    /* Delta de arrasto (client) -> delta no palco. É isto que evita o
+       "controle invertido": arrastar para a direita NA MÃO vira o eixo
+       certo no mundo girado. */
+    delta: function (dx, dy) {
+      if (!stage.rotated) return { x: dx, y: dy };
+      return stage.direction > 0 ? { x: dy, y: -dx } : { x: -dy, y: dx };
+    },
+    setDirection: function (dir) {
+      stage.direction = dir < 0 ? -1 : 1;
+      stage.rotated = false; // força reaplicar classes
+      applyRotation();
+    },
+
+    /* Tenta fullscreen + trava paisagem; cai para o palco girado.
+       Deve ser chamado dentro do gesto (clique em Entrar/Jogar).
+       Resolve com 'locked' | 'rotated' | 'landscape' | 'off'. */
+    enterLandscape: function () {
+      if (!settings.landscape) { applyRotation(); return Promise.resolve('off'); }
+      var el = document.documentElement;
+      var fs = Promise.resolve();
+      try {
+        if (!document.fullscreenElement && el.requestFullscreen)
+          fs = el.requestFullscreen({ navigationUI: 'hide' })
+            .catch(function () { return el.requestFullscreen(); })
+            .catch(function () {});
+      } catch (e) { fs = Promise.resolve(); }
+      return fs.then(function () {
+        /* orientation.lock só depois do fullscreen assentar — chamar os
+           dois juntos (como o tryFullscreen atual, linha ~617) faz o lock
+           rejeitar na maioria dos Androids. */
+        if (screen.orientation && screen.orientation.lock) {
+          return screen.orientation.lock('landscape')
+            .then(function () { stage.lockState = 'locked'; })
+            .catch(function () { /* segue para o fallback girado */ });
+        }
+      }).then(function () {
+        if (stage.lockState !== 'locked')
+          stage.lockState = isPortrait() ? 'rotated' : 'landscape';
+        applyRotation();
+        return stage.lockState;
+      });
+    },
+    exitFullscreen: function () {
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      if (document.fullscreenElement && document.exitFullscreen)
+        document.exitFullscreen().catch(function () {});
+      stage.lockState = 'off';
+      applyRotation();
+    }
+  };
+
+  /* Girar o aparelho / sair do fullscreen / barra do navegador some:
+     reavalia. visualViewport cobre o resize "mole" do mobile. */
+  ['resize', 'orientationchange', 'fullscreenchange'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (stage.lockState === 'locked' && !document.fullscreenElement)
+        stage.lockState = isPortrait() ? 'rotated' : 'landscape';
+      applyRotation();
+    });
   });
-  var plantar=el("ending-plantar");
-  if(plantar)plantar.addEventListener("click",function(){
-    campoSave.ending="plantar";lsSet("lumia-campo-v1",campoSave);
-    if(campoChoice)campoChoice.style.display="none";
-    campoSay();
+  if (window.visualViewport)
+    window.visualViewport.addEventListener('resize', applyRotation);
+
+  /* ==========================================================================
+     5) INPUT ÚNICO — joystick, botões, teclado, mouse, gamepad
+     --------------------------------------------------------------------------
+     O mundo lê UMA estrutura, não importa a origem:
+       var inp = LumiaInput.state;
+       inp.axis.x / inp.axis.y     -1..1 (y para baixo, como a tela)
+       inp.axis.magnitude          0..1 (já com deadzone)
+       inp.moveX                   atalho: axis.x (mundos laterais)
+       inp.run                     joystick no fim OU Shift
+       inp.actionHeld / actionPressed      E ou botão Ação
+       inp.abilityHeld / abilityPressed    Q (segurar) ou botão Habilidade
+       inp.companionPressed                F ou botão Companheiro
+       inp.dashPressed                     Espaço ou botão Impulso
+       inp.pausePressed / mapPressed       Esc/P · M
+       inp.camera.dx / dy / dragging       arrastar (mouse ou dedo fora dos
+                                           controles), já remapeado no palco
+       inp.zoomDelta                       roda do mouse / pinça de 2 dedos
+       inp.usingTouch                      true após primeiro toque
+     "Pressed" dura 1 frame: o mundo chama LumiaInput.endFrame() no fim do
+     update. Pausa/mapa também disparam callbacks (onPause/onMap do init),
+     porque nem todo mundo tem loop rodando quando o jogador pausa.
+     ========================================================================== */
+  var inputState = {
+    axis: { x: 0, y: 0, magnitude: 0, angle: 0 },
+    moveX: 0, run: false,
+    actionHeld: false, actionPressed: false,
+    abilityHeld: false, abilityPressed: false,
+    companionPressed: false, dashPressed: false,
+    pausePressed: false, mapPressed: false,
+    camera: { dx: 0, dy: 0, dragging: false },
+    zoomDelta: 0,
+    usingTouch: false,
+    enabled: false
+  };
+  var input = {
+    el: null, joyEl: null, knobEl: null,
+    keys: {},           // códigos físicos (KeyW, ArrowLeft...) — layout-proof
+    joyPointer: null, joyVec: { x: 0, y: 0 }, joyRun: false,
+    camPointers: {},    // pointerId -> {x,y} (client)
+    pinchDist: 0,
+    callbacks: { onPause: null, onMap: null },
+    showTouchControls: 'auto' // 'auto' | 'always' | 'never'
+  };
+  var DEADZONE = 0.12, RUN_ON = 0.92, RUN_OFF = 0.86;
+
+  function press(name) {
+    if (name === 'action') inputState.actionPressed = true;
+    if (name === 'ability') inputState.abilityPressed = true;
+    if (name === 'companion') inputState.companionPressed = true;
+    if (name === 'dash') inputState.dashPressed = true;
+    if (name === 'pause') {
+      inputState.pausePressed = true;
+      if (input.callbacks.onPause) input.callbacks.onPause();
+    }
+    if (name === 'map') {
+      inputState.mapPressed = true;
+      if (input.callbacks.onMap) input.callbacks.onMap();
+    }
+  }
+
+  function recomputeAxis() {
+    var x = 0, y = 0;
+    if (input.keys.KeyA || input.keys.ArrowLeft) x -= 1;
+    if (input.keys.KeyD || input.keys.ArrowRight) x += 1;
+    if (input.keys.KeyW || input.keys.ArrowUp) y -= 1;
+    if (input.keys.KeyS || input.keys.ArrowDown) y += 1;
+    if (x || y) { var m = Math.hypot(x, y); x /= m; y /= m; }
+    /* Joystick manda quando está fora da deadzone (toque > teclado). */
+    if (input.joyVec.x || input.joyVec.y) { x = input.joyVec.x; y = input.joyVec.y; }
+    var mag = Math.min(1, Math.hypot(x, y));
+    inputState.axis.x = x; inputState.axis.y = y;
+    inputState.axis.magnitude = mag;
+    inputState.axis.angle = mag > 0.001 ? Math.atan2(y, x) : 0;
+    inputState.moveX = x;
+    inputState.run = !!(input.keys.ShiftLeft || input.keys.ShiftRight || input.joyRun);
+  }
+
+  function buildControls() {
+    if (input.el) return input.el;
+    var root = document.createElement('div');
+    root.className = 'lumia-controls hidden';
+    root.innerHTML =
+      '<div class="lumia-joy" role="application" aria-label="Joystick de movimento">' +
+        '<div class="lumia-joy-knob"></div></div>' +
+      '<div class="lumia-btns">' +
+        '<button type="button" class="lumia-btn lumia-btn-companion" data-btn="companion" aria-label="Companheiro">Cinza</button>' +
+        '<button type="button" class="lumia-btn lumia-btn-dash" data-btn="dash" aria-label="Impulso">Impulso</button>' +
+        '<button type="button" class="lumia-btn lumia-btn-ability" data-btn="ability" aria-label="Habilidade (segurar)">Habilidade</button>' +
+        '<button type="button" class="lumia-btn lumia-btn-action" data-btn="action" aria-label="Ação">Ação</button>' +
+      '</div>' +
+      '<button type="button" class="lumia-btn lumia-btn-pause" data-btn="pause" aria-label="Pausa">❚❚</button>';
+    input.el = root;
+    input.joyEl = root.querySelector('.lumia-joy');
+    input.knobEl = root.querySelector('.lumia-joy-knob');
+    bindJoystick();
+    Array.prototype.forEach.call(root.querySelectorAll('[data-btn]'), bindButton);
+    root.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    return root;
+  }
+
+  function bindButton(btn) {
+    var name = btn.getAttribute('data-btn');
+    var setHeld = function (on) {
+      btn.classList.toggle('held', on);
+      if (name === 'action') inputState.actionHeld = on;
+      if (name === 'ability') inputState.abilityHeld = on;
+    };
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      inputState.usingTouch = inputState.usingTouch || e.pointerType !== 'mouse';
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      setHeld(true); press(name);
+      LumiaSettings.vibrate(name === 'action' ? 14 : 10);
+      refreshControlsVisibility();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      btn.addEventListener(ev, function () { setHeld(false); });
+    });
+  }
+
+  function bindJoystick() {
+    var joy = input.joyEl;
+    function update(e) {
+      /* Centro do joystick em coordenadas do PALCO (offsetLeft/Top são
+         locais, imunes à rotação); toque convertido por toStage(). */
+      var cx = joy.offsetLeft + joy.offsetWidth / 2;
+      var cy = joy.offsetTop + joy.offsetHeight / 2;
+      var p = LumiaStage.toStage(e.clientX, e.clientY);
+      /* offsetLeft é relativo ao offsetParent (a tela); toStage devolve
+         coordenadas da tela — mesmo referencial. */
+      var dx = p.x - cx, dy = p.y - cy;
+      var radius = joy.offsetWidth / 2;
+      var dist = Math.hypot(dx, dy);
+      var clamped = Math.min(dist, radius);
+      var ux = dist > 0.001 ? dx / dist : 0, uy = dist > 0.001 ? dy / dist : 0;
+      var mag = clamped / radius; // 0..1
+      input.knobEl.style.transform =
+        'translate(calc(-50% + ' + (ux * clamped * 0.62) + 'px),' +
+        'calc(-50% + ' + (uy * clamped * 0.62) + 'px))';
+      if (mag < DEADZONE) { input.joyVec.x = 0; input.joyVec.y = 0; }
+      else {
+        var scaled = (mag - DEADZONE) / (1 - DEADZONE);
+        input.joyVec.x = ux * scaled; input.joyVec.y = uy * scaled;
+      }
+      /* Correr no fim do curso, com histerese para não piscar. */
+      if (!input.joyRun && mag >= RUN_ON) input.joyRun = true;
+      if (input.joyRun && mag < RUN_OFF) input.joyRun = false;
+      joy.classList.toggle('run', input.joyRun);
+      recomputeAxis();
+    }
+    function release() {
+      input.joyPointer = null;
+      input.joyVec.x = 0; input.joyVec.y = 0; input.joyRun = false;
+      joy.classList.remove('run');
+      input.knobEl.style.transform = 'translate(-50%,-50%)';
+      recomputeAxis();
+    }
+    joy.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      inputState.usingTouch = inputState.usingTouch || e.pointerType !== 'mouse';
+      input.joyPointer = e.pointerId;
+      try { joy.setPointerCapture(e.pointerId); } catch (err) {}
+      refreshControlsVisibility(); // antes do update: offset* exige layout
+      update(e);
+    });
+    joy.addEventListener('pointermove', function (e) {
+      if (e.pointerId === input.joyPointer) update(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      joy.addEventListener(ev, function (e) {
+        if (e.pointerId === input.joyPointer) release();
+      });
+    });
+  }
+
+  function refreshControlsVisibility() {
+    if (!input.el) return;
+    var show = inputState.enabled &&
+      (input.showTouchControls === 'always' ||
+       (input.showTouchControls === 'auto' &&
+        (inputState.usingTouch || 'ontouchstart' in window ||
+         (navigator.maxTouchPoints || 0) > 0 && !window.matchMedia('(pointer:fine)').matches)));
+    input.el.classList.toggle('hidden', !show);
+  }
+
+  /* ---- teclado: e.code (posição física) — WASD funciona em AZERTY etc.
+     Só age com input habilitado (gameplay); no menu, Esc/Enter continuam
+     sendo do index.html. Espaço/setas não rolam a página no gameplay. ---- */
+  window.addEventListener('keydown', function (e) {
+    if (!inputState.enabled) return;
+    if (e.repeat) { input.keys[e.code] = true; return; }
+    input.keys[e.code] = true;
+    switch (e.code) {
+      case 'KeyE': inputState.actionHeld = true; press('action'); break;
+      case 'KeyQ': inputState.abilityHeld = true; press('ability'); break;
+      case 'KeyF': case 'KeyC': press('companion'); break;
+      case 'Space': press('dash'); e.preventDefault(); break;
+      case 'KeyM': press('map'); break;
+      case 'Escape': case 'KeyP': press('pause'); break;
+      case 'ArrowLeft': case 'ArrowRight': case 'ArrowUp': case 'ArrowDown':
+        e.preventDefault(); break;
+    }
+    recomputeAxis();
+  });
+  window.addEventListener('keyup', function (e) {
+    input.keys[e.code] = false;
+    if (e.code === 'KeyE') inputState.actionHeld = false;
+    if (e.code === 'KeyQ') inputState.abilityHeld = false;
+    recomputeAxis();
+  });
+  window.addEventListener('blur', function () {
+    input.keys = {};
+    inputState.actionHeld = inputState.abilityHeld = false;
+    recomputeAxis();
+  });
+
+  /* ---- câmera: arrastar fora dos controles + roda/pinça ----
+     Escuta na tela ativa (capture) sem bloquear o toque do mundo:
+     não chama preventDefault no arrasto — o canvas continua recebendo
+     pointerdown/move para pulso/burst; o mundo decide se usa a câmera. */
+  var camHost = null;
+  function bindCamera(host) {
+    if (camHost === host) return;
+    camHost = host;
+    if (!host || host.__lumiaCamBound) return;
+    host.__lumiaCamBound = true;
+    host.addEventListener('pointerdown', function (e) {
+      if (!inputState.enabled) return;
+      if (e.target.closest && e.target.closest('.lumia-controls,button')) return;
+      input.camPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      inputState.camera.dragging = true;
+      if (e.pointerType !== 'mouse') {
+        inputState.usingTouch = true; refreshControlsVisibility();
+      }
+      var pts = Object.values(input.camPointers);
+      if (pts.length === 2)
+        input.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    });
+    host.addEventListener('pointermove', function (e) {
+      var prev = input.camPointers[e.pointerId];
+      if (!prev || !inputState.enabled) return;
+      var d = LumiaStage.delta(e.clientX - prev.x, e.clientY - prev.y);
+      inputState.camera.dx += d.x;
+      inputState.camera.dy += d.y;
+      input.camPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pts = Object.values(input.camPointers);
+      if (pts.length === 2) {
+        var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (input.pinchDist) inputState.zoomDelta += (dist - input.pinchDist) / 120;
+        input.pinchDist = dist;
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      host.addEventListener(ev, function (e) {
+        delete input.camPointers[e.pointerId];
+        if (!Object.keys(input.camPointers).length) {
+          inputState.camera.dragging = false; input.pinchDist = 0;
+        }
+      });
+    });
+    host.addEventListener('wheel', function (e) {
+      if (!inputState.enabled) return;
+      inputState.zoomDelta += clamp(-e.deltaY / 240, -1, 1);
+    }, { passive: true });
+  }
+
+  var LumiaInput = {
+    state: inputState,
+    /* Monta (ou move) o overlay para dentro da tela ativa — dentro é
+       essencial: só assim ele gira junto com o palco. */
+    mountIn: function (hostEl) {
+      buildControls();
+      if (hostEl && input.el.parentNode !== hostEl) hostEl.appendChild(input.el);
+      bindCamera(hostEl);
+      refreshControlsVisibility();
+      return input.el;
+    },
+    setEnabled: function (on) {
+      inputState.enabled = !!on;
+      if (!on) {
+        input.keys = {}; input.joyVec.x = input.joyVec.y = 0;
+        input.joyRun = false;
+        inputState.actionHeld = inputState.abilityHeld = false;
+        inputState.camera.dragging = false;
+        input.camPointers = {};
+        recomputeAxis();
+      }
+      refreshControlsVisibility();
+    },
+    setShowTouchControls: function (mode) {
+      input.showTouchControls = mode; refreshControlsVisibility();
+    },
+    setCallbacks: function (cb) {
+      if (cb.onPause) input.callbacks.onPause = cb.onPause;
+      if (cb.onMap) input.callbacks.onMap = cb.onMap;
+    },
+    setCompanionLabel: function (label) {
+      buildControls();
+      var b = input.el.querySelector('.lumia-btn-companion');
+      if (b) { b.textContent = label; b.setAttribute('aria-label', 'Companheiro: ' + label); }
+    },
+    /* Gamepad básico (poll por frame; sem custo se não houver controle):
+       analógico esquerdo = eixo, A=ação, B/X=impulso, Y=companheiro,
+       LB/RB segurar = habilidade, Start=pausa, Select=mapa, RT=correr. */
+    poll: function () {
+      if (!inputState.enabled || !navigator.getGamepads) return;
+      var pads = navigator.getGamepads(), pad = null, i;
+      for (i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+      if (!pad) return;
+      var ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+      if (Math.hypot(ax, ay) > DEADZONE) {
+        input.joyVec.x = ax; input.joyVec.y = ay;
+        input.joyRun = Math.hypot(ax, ay) >= RUN_ON ||
+          !!(pad.buttons[7] && pad.buttons[7].pressed);
+        recomputeAxis();
+      }
+      var btn = function (n) { return !!(pad.buttons[n] && pad.buttons[n].pressed); };
+      var edge = function (n, name) {
+        var key = '__gp' + n, on = btn(n);
+        if (on && !input[key]) press(name);
+        input[key] = on;
+        return on;
+      };
+      inputState.actionHeld = inputState.actionHeld || btn(0);
+      edge(0, 'action'); edge(1, 'dash'); edge(2, 'dash');
+      edge(3, 'companion'); edge(9, 'pause'); edge(8, 'map');
+      inputState.abilityHeld = inputState.abilityHeld || btn(4) || btn(5);
+      if (btn(4) || btn(5)) edge(4, 'ability');
+    },
+    /* Fim do frame do mundo: limpa bordas e deltas acumulados. */
+    endFrame: function () {
+      inputState.actionPressed = inputState.abilityPressed = false;
+      inputState.companionPressed = inputState.dashPressed = false;
+      inputState.pausePressed = inputState.mapPressed = false;
+      inputState.camera.dx = 0; inputState.camera.dy = 0;
+      inputState.zoomDelta = 0;
+    }
+  };
+
+  /* ==========================================================================
+     6) UI DE CONFIGURAÇÕES — monte dentro de #lumia-settings .box
+        LumiaSettings.mount(document.querySelector('#lumia-settings .box'))
+        (substitui o texto/botões atuais; mantém Fechar se você quiser —
+         passe { keepClose: '#settings-close' } ou monte num contêiner vazio)
+     ========================================================================== */
+  function mountSettingsUI(container, opts) {
+    opts = opts || {};
+    if (!container) return null;
+    var form = document.createElement('div');
+    form.className = 'lumia-settings-form';
+    form.innerHTML =
+      '<label>Qualidade <select data-set="quality">' +
+        '<option value="auto">Automática (60–120 FPS)</option>' +
+        '<option value="alto">Alta</option>' +
+        '<option value="medio">Média</option>' +
+        '<option value="baixo">Baixa (aparelho fraco)</option></select></label>' +
+      '<label>FPS alvo <select data-set="fpsTarget">' +
+        '<option value="60">60 (economiza bateria)</option>' +
+        '<option value="120">120 (tela rápida)</option></select></label>' +
+      '<label>Tela deitada no jogo <input type="checkbox" data-set="landscape"></label>' +
+      '<label>Vibração <input type="checkbox" data-set="vibration"></label>' +
+      '<label>Reduzir movimento <select data-set="reduceMotion">' +
+        '<option value="auto">Seguir o aparelho</option>' +
+        '<option value="on">Ligado</option>' +
+        '<option value="off">Desligado</option></select></label>' +
+      '<label>Mostrar FPS <input type="checkbox" data-set="showFps"></label>' +
+      '<label>Tamanho dos controles <input type="range" min="0.8" max="1.4" step="0.05" data-set="controlScale"></label>' +
+      '<label>Música <input type="range" min="0" max="1" step="0.05" data-set="musicVolume"></label>' +
+      '<label>Efeitos <input type="range" min="0" max="1" step="0.05" data-set="sfxVolume"></label>' +
+      '<p data-role="note" style="font-size:13px;color:#d8ccf2;min-height:18px"></p>' +
+      '<button type="button" class="lumia-danger" data-role="reset">Apagar progresso (trilogia + mundo aberto)</button>';
+    container.appendChild(form);
+
+    function sync() {
+      Array.prototype.forEach.call(form.querySelectorAll('[data-set]'), function (el) {
+        var key = el.getAttribute('data-set'), v = settings[key];
+        if (el.type === 'checkbox') el.checked = !!v;
+        else if (key === 'reduceMotion')
+          el.value = v === null || v === undefined ? 'auto' : (v ? 'on' : 'off');
+        else el.value = String(v);
+      });
+    }
+    form.addEventListener('change', function (e) {
+      var el = e.target, key = el.getAttribute && el.getAttribute('data-set');
+      if (!key) return;
+      var v;
+      if (el.type === 'checkbox') v = el.checked;
+      else if (key === 'fpsTarget') v = +el.value === 120 ? 120 : 60;
+      else if (key === 'reduceMotion')
+        v = el.value === 'auto' ? null : el.value === 'on';
+      else if (el.type === 'range') v = +el.value;
+      else v = el.value;
+      LumiaSettings.set(key, v);
+      if (key === 'vibration' && v) LumiaSettings.vibrate(24);
+    });
+    /* Slider responde arrastando, não só ao soltar. */
+    form.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.type === 'range' && el.getAttribute('data-set'))
+        LumiaSettings.set(el.getAttribute('data-set'), +el.value);
+    });
+
+    /* Apagar progresso: dois toques (sem confirm() feio, sem acidente). */
+    var resetBtn = form.querySelector('[data-role="reset"]');
+    var note = form.querySelector('[data-role="note"]');
+    var armed = false, armTimer = 0;
+    resetBtn.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        resetBtn.textContent = 'Tem certeza? Toque de novo para apagar';
+        armTimer = setTimeout(function () {
+          armed = false;
+          resetBtn.textContent = 'Apagar progresso (trilogia + mundo aberto)';
+        }, 4000);
+        return;
+      }
+      clearTimeout(armTimer); armed = false;
+      LumiaSettings.resetProgress();
+      resetBtn.textContent = 'Apagar progresso (trilogia + mundo aberto)';
+      note.textContent = 'Progresso apagado. Feche e reabra o jogo para começar do zero.';
+      if (opts.onResetProgress) opts.onResetProgress();
+    });
+
+    var off = LumiaSettings.onChange(sync);
+    sync();
+    return { el: form, sync: sync, destroy: function () { off(); form.remove(); } };
+  }
+
+  /* ==========================================================================
+     7) AMARRAÇÃO — init() + setScreen()
+     ========================================================================== */
+  var companionLabels = { lua: 'Brilho', catedral: 'Cinza', sangue: 'Parceiro' };
+  var currentScreen = null;
+
+  var LumiaPerfControls = {
+    init: function (opts) {
+      opts = opts || {};
+      injectCss();
+      var gameplay = opts.gameplay || {
+        lua: 'screen-lua', catedral: 'screen-catedral', sangue: 'screen-sangue'
+      };
+      Object.keys(gameplay).forEach(function (name) {
+        var el = typeof gameplay[name] === 'string'
+          ? document.getElementById(gameplay[name]) : gameplay[name];
+        LumiaStage.register(name, el);
+      });
+      if (opts.companionLabels) companionLabels = opts.companionLabels;
+      LumiaInput.setCallbacks({
+        onPause: opts.onPause, onMap: opts.onMap
+      });
+      if (opts.showTouchControls)
+        LumiaInput.setShowTouchControls(opts.showTouchControls);
+      if (opts.onTierChange) LumiaPerf.onTierChange(opts.onTierChange);
+      if (opts.onStageChange) LumiaStage.onChange(opts.onStageChange);
+      if (opts.settingsContainer)
+        LumiaSettings.mount(opts.settingsContainer, opts);
+      /* Aba oculta = pausa automática (não perde missão nem queima bateria).
+         O rAF já para sozinho; isto avisa o mundo para congelar timers. */
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && currentScreen && opts.onAutoPause)
+          opts.onAutoPause();
+        LumiaPerf.resetMeter();
+      });
+      applySettingsSideEffects(null);
+      return LumiaPerfControls;
+    },
+
+    /* Chamar dentro de show(name) do index.html, após ativar a tela.
+       Menu: palco em pé + input desligado. Gameplay: controles dentro da
+       tela, input ligado, palco gira se portrait. NÃO chama fullscreen
+       aqui (precisa do gesto): quem chama é o clique em Entrar, via
+       LumiaStage.enterLandscape() — ou passe { landscape: true } quando
+       setScreen for chamado de dentro do clique. */
+    setScreen: function (name, opts) {
+      opts = opts || {};
+      currentScreen = name;
+      LumiaStage.setActive(name);
+      var host = document.getElementById(
+        { lua: 'screen-lua', catedral: 'screen-catedral', sangue: 'screen-sangue', aberto: 'screen-aberto' }[name] || '');
+      var inGame = !!host;
+      if (inGame) {
+        LumiaInput.mountIn(host);
+        LumiaInput.setCompanionLabel(companionLabels[name] || 'Companheiro');
+        if (opts.landscape) LumiaStage.enterLandscape();
+      }
+      LumiaInput.setEnabled(inGame);
+      LumiaPerf.resetMeter();
+      return inGame;
+    },
+    currentScreen: function () { return currentScreen; }
+  };
+
+  window.LumiaSettings = LumiaSettings;
+  window.LumiaPerf = LumiaPerf;
+  window.LumiaStage = LumiaStage;
+  window.LumiaInput = LumiaInput;
+  window.LumiaPerfControls = LumiaPerfControls;
+})();
+
+</script>
+<script>
+/* ===== Ordem mestra: Mundo Aberto — Terras da Aurora (frente mundo aberto)
+   Local jogavel completo; online real aguarda conta Cloudflare/Supabase
+   do Bruno (ver frentes/mundo-aberto.md). NPCs rotulados, nunca fingir. */
+/* LUMIA — Terras da Aurora (mundo aberto) · protótipo colável, canvas 2D, zero dependências.
+   Uso: canvas#lumia-aurora + este script
+   ou LumiaAurora.mount(canvas,{net:'local'|'ws',wsUrl:'wss://...',supabaseClient:client}).
+   Online honesto: padrão = LocalLoopback (NPCs viajantes ROTULADOS [NPC], nenhum jogador real).
+   Jogadores reais só com WebSocketAdapter/SupabaseAdapter + conta/servidor do dono (ver mundo-aberto.md). */
+(function(global){'use strict';
+var clamp=function(v,a,b){return v<a?a:v>b?b:v},lerp=function(a,b,t){return a+(b-a)*t};
+var smooth=function(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function hex(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function mix(a,b,t){return[Math.round(lerp(a[0],b[0],t)),Math.round(lerp(a[1],b[1],t)),Math.round(lerp(a[2],b[2],t))]}
+function css(c,a){return a==null?'rgb('+c[0]+','+c[1]+','+c[2]+')':'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'}
+var WORLD_W=6400,SAVE_KEY='lumia-aurora-v1';
+var REGIONS=[
+ {id:'vale',name:'Vale das Flores Vermelhas',x0:0,x1:1600,ground:'#4a3428',path:'#8a6a4a',accent:'#e63b2e',weather:['limpo','petalas','vento','nevoa']},
+ {id:'ponte',name:'Ponte das Áceres · Distrito Carmesim',x0:1600,x1:3200,ground:'#5a3a2a',path:'#7a5238',accent:'#d94f30',weather:['limpo','vento','chuva','petalas']},
+ {id:'castelo',name:'Castelo da Névoa',x0:3200,x1:4800,ground:'#2c362c',path:'#6a6f66',accent:'#9fb4a8',weather:['nevoa','nevoa','chuva','limpo']},
+ {id:'claustro',name:'Claustro do Outono',x0:4800,x1:6400,ground:'#4c4238',path:'#7d7264',accent:'#d9a441',weather:['vento','chuva','limpo','nevoa']}];
+function regionAt(x){for(var i=0;i<4;i++)if(x<REGIONS[i].x1)return REGIONS[i];return REGIONS[3]}
+/* ---------- ciclo de luz: madrugada→amanhecer→manhã→tarde dourada→pôr do sol→noite ---------- */
+var LIGHT_KEYS=[ // t, fase, céuTopo, céuBase, véu(rgba), escuridão 0..1
+ [0.00,'madrugada','#0b1026','#1d2440',[8,10,28,.55],1],[0.20,'madrugada','#141a38','#33355c',[10,12,34,.42],.85],
+ [0.27,'amanhecer','#5a6aa8','#f2a56b',[60,40,60,.18],.45],[0.36,'manhã','#7fb2d9','#f6d9a8',[255,240,210,.05],.08],
+ [0.55,'tarde','#6fa8cf','#f9cf92',[255,225,180,.07],.05],[0.68,'tarde dourada','#7a6aa8','#ff9a4d',[255,150,70,.16],.22],
+ [0.76,'pôr do sol','#4a3a6e','#ff6b35',[120,50,70,.26],.5],[0.84,'noite','#10142e','#2a2a4e',[8,10,30,.48],.9],
+ [1.00,'madrugada','#0b1026','#1d2440',[8,10,28,.55],1]];
+function lightAt(t){t=((t%1)+1)%1;var i=0;while(i<LIGHT_KEYS.length-2&&t>LIGHT_KEYS[i+1][0])i++;
+ var a=LIGHT_KEYS[i],b=LIGHT_KEYS[i+1],f=clamp((t-a[0])/Math.max(1e-6,b[0]-a[0]),0,1);
+ return{phase:f<.5?a[1]:b[1],top:mix(hex(a[2]),hex(b[2]),f),bot:mix(hex(a[3]),hex(b[3]),f),
+  veil:[lerp(a[4][0],b[4][0],f),lerp(a[4][1],b[4][1],f),lerp(a[4][2],b[4][2],f),lerp(a[4][3],b[4][3],f)],
+  dark:lerp(a[5],b[5],f),sunA:clamp(Math.sin((t-.24)/.56*Math.PI),0,1),t:t}}
+/* ---------- silhuetas reutilizáveis (parallax) ---------- */
+function ridge(c,x,y,w,h,col,seed,jag){var r=rng(seed);c.fillStyle=col;c.beginPath();c.moveTo(x,y);
+ for(var i=0;i<=8;i++)c.lineTo(x+w*i/8,y-h*(.45+r()*jag));c.lineTo(x+w,y);c.closePath();c.fill()}
+function roof(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.moveTo(x-w*.62,y);c.quadraticCurveTo(x,y-h*1.25,x+w*.62,y);
+ c.quadraticCurveTo(x,y-h*.35,x-w*.62,y);c.fill();c.fillRect(x-w*.34,y,w*.68,h*.9)}
+function tree(c,x,y,s,trunk,leaf,seed){var r=rng(seed);c.strokeStyle=trunk;c.lineWidth=5*s;c.beginPath();
+ c.moveTo(x,y);c.quadraticCurveTo(x+14*s,y-70*s,x+34*s,y-118*s);c.stroke();c.lineWidth=3*s;
+ c.beginPath();c.moveTo(x+10*s,y-52*s);c.quadraticCurveTo(x-30*s,y-86*s,x-52*s,y-104*s);c.stroke();
+ c.fillStyle=leaf;for(var i=0;i<9;i++){var a=r()*6.28,d=r()*58*s;c.beginPath();
+  c.ellipse(x+18*s+Math.cos(a)*d,y-122*s+Math.sin(a)*d*.45,(30+r()*30)*s,(17+r()*15)*s,0,0,6.29);c.fill()}}
+function arch(c,x,y,w,h,col,pointed){c.strokeStyle=col;c.lineWidth=Math.max(7,w*.11);c.beginPath();
+ c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-h*.55);
+ if(pointed){c.quadraticCurveTo(x-w/2,y-h*.92,x,y-h);c.quadraticCurveTo(x+w/2,y-h*.92,x+w/2,y-h*.55)}
+ else c.arc(x,y-h*.55,w/2,Math.PI,0);
+ c.lineTo(x+w/2,y);c.stroke()}
+function tower(c,x,y,w,h,col,spire){c.fillStyle=col;c.fillRect(x-w/2,y-h,w,h);
+ for(var i=0;i<4;i++)c.fillRect(x-w/2+i*w/3.2,y-h-12,w/5,14);
+ if(spire){c.beginPath();c.moveTo(x-w*.62,y-h-8);c.lineTo(x,y-h-spire);c.lineTo(x+w*.62,y-h-8);c.fill()}}
+function lantern(c,x,y,s,glow){c.strokeStyle='#241a12';c.lineWidth=3*s;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-46*s);c.stroke();
+ c.fillStyle=glow;c.fillRect(x-6*s,y-58*s,12*s,14*s);c.fillStyle='#241a12';c.fillRect(x-9*s,y-62*s,18*s,4*s)}
+/* Cada drawX recebe v={W,H,cam,t,light,alpha}; desenha só o fundo/parallax da região (culling no chamador). */
+function haze(c,W,y,h,a,col){var g=c.createLinearGradient(0,y,0,y+h);
+ g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.55,'rgba('+col+','+a+')');
+ g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(0,y,W,h)}
+function canopy(c,x,y,s,cols,seed,n){var r=rng(seed);
+ for(var i=0;i<(n||26);i++){var a=r()*6.28,d=Math.pow(r(),.6)*86*s;
+  c.fillStyle=cols[i%cols.length];c.beginPath();
+  c.ellipse(x+Math.cos(a)*d,y+Math.sin(a)*d*.42,(16+r()*30)*s,(10+r()*16)*s,r()*.6,0,6.29);c.fill()}}
+function bigTree(c,x,y,s,trunk,cols,seed){var r=rng(seed);c.strokeStyle=trunk;c.lineCap='round';
+ c.lineWidth=13*s;c.beginPath();c.moveTo(x,y);
+ c.quadraticCurveTo(x+10*s,y-90*s,x+38*s,y-150*s);c.stroke();
+ c.lineWidth=7*s;c.beginPath();c.moveTo(x+16*s,y-78*s);
+ c.quadraticCurveTo(x-44*s,y-112*s,x-86*s,y-128*s);c.stroke();
+ c.beginPath();c.moveTo(x+30*s,y-128*s);
+ c.quadraticCurveTo(x+86*s,y-150*s,x+124*s,y-140*s);c.stroke();
+ canopy(c,x+16*s,y-152*s,s,cols,seed+1,34)}
+function drawVale(c,v){var W=v.W,H=v.H,gy=H*.66,bx=(REGIONS[0].x0+800-(v.cam+v.W/2))*.32;c.save();c.globalAlpha=v.alpha;
+ var sunX=bx+W*.72,sunY=H*(.62-v.light.sunA*.34),sunR=Math.min(W,H)*.23;
+ var g=c.createRadialGradient(sunX,sunY,sunR*.2,sunX,sunY,sunR*2.9);
+ g.addColorStop(0,'rgba(255,196,96,'+(.9-v.light.dark*.55)+')');g.addColorStop(1,'rgba(255,120,40,0)');
+ c.fillStyle=g;c.fillRect(sunX-sunR*2.9,sunY-sunR*2.9,sunR*5.8,sunR*5.8);
+ var sg=c.createLinearGradient(0,sunY-sunR,0,sunY+sunR);
+ sg.addColorStop(0,v.light.dark>.6?'#f2ecd8':'#ffe6a8');
+ sg.addColorStop(.55,v.light.dark>.6?'#d8d2bc':'#ffb84d');
+ sg.addColorStop(1,'#ff7a3c');
+ c.fillStyle=sg;c.beginPath();c.arc(sunX,sunY,sunR,0,6.29);c.fill();
+ c.save();c.beginPath();c.arc(sunX,sunY,sunR,0,6.29);c.clip();
+ c.fillStyle='rgba(255,120,50,.20)';
+ for(var i=0;i<5;i++)c.fillRect(sunX-sunR,sunY-sunR*.55+i*sunR*.30,sunR*2,sunR*.055);
+ c.restore();
+ ridge(c,bx-W*.12,gy,W*1.3,H*.46,'rgba(122,96,104,.42)',11,.5);
+ haze(c,W,gy-H*.30,H*.20,.20,'255,190,140');
+ ridge(c,bx-W*.06,gy,W*1.24,H*.34,'rgba(84,66,72,.62)',12,.55);
+ haze(c,W,gy-H*.20,H*.16,.16,'255,180,130');
+ ridge(c,bx,gy,W*1.16,H*.20,'rgba(52,52,50,.88)',13,.5);
+ /* templo na margem + muralha/fortaleza ao fundo */
+ roof(c,bx+W*.16,gy-H*.10,120,72,'rgba(26,24,30,.94)');
+ c.fillStyle='rgba(255,205,130,'+(.35+v.light.dark*.6)+')';
+ c.fillRect(bx+W*.16-16,gy-H*.10+18,9,16);c.fillRect(bx+W*.16+8,gy-H*.10+18,9,16);
+ for(i=0;i<6;i++)roof(c,bx+W*(.56+i*.068),gy-H*.035,58,38,'rgba(30,28,34,.95)');
+ c.fillStyle='rgba(30,28,34,.9)';c.fillRect(bx+W*.53,gy-H*.035+16,W*.42,10);
+ bigTree(c,bx+W*.045,gy,1.05,'#241a12',['rgba(96,44,34,.85)','rgba(128,54,38,.8)','rgba(70,36,30,.9)'],21);
+ bigTree(c,bx+W*.955,gy,.9,'#241a12',['rgba(140,58,38,.8)','rgba(104,44,34,.85)','rgba(160,72,44,.7)'],22);
+ haze(c,W,gy-H*.09,H*.12,.14,'255,200,150');
+ c.restore()}
+function drawPonte(c,v){var W=v.W,H=v.H,gy=H*.66,bx=(REGIONS[1].x0+800-(v.cam+v.W/2))*.32;c.save();c.globalAlpha=v.alpha;
+ ridge(c,bx-W*.1,gy,W*1.25,H*.3,'rgba(122,78,74,.4)',31,.45);
+ haze(c,W,gy-H*.24,H*.18,.18,'255,205,170');
+ for(var i=0;i<4;i++){var hx=bx+W*(.05+i*.14);
+  roof(c,hx,gy-H*.085,128,78,'rgba(52,34,30,.92)');
+  c.fillStyle='rgba(255,214,150,'+(.4+v.light.dark*.55)+')';
+  for(var k=0;k<3;k++)c.fillRect(hx-30+k*24,gy-H*.085+22,11,17)}
+ var cols=['rgba(214,72,48,.88)','rgba(238,110,72,.82)','rgba(186,52,42,.9)','rgba(246,150,110,.7)'];
+ for(i=0;i<7;i++)bigTree(c,bx+W*(.01+i*.165),gy,1.12,'#2c1a10',cols,40+i*3);
+ bigTree(c,bx+W*.5,gy,1.5,'#241408',cols,47);
+ /* copa fechada no topo, como na referencia */
+ canopy(c,bx+W*.22,H*.02,1.5,cols,91,30);
+ canopy(c,bx+W*.72,H*.0,1.6,cols,92,30);
+ c.fillStyle='rgba(255,222,180,'+(.30-v.light.dark*.2)+')';
+ for(i=0;i<5;i++){c.beginPath();var lx=bx+W*(.15+i*.18);c.moveTo(lx,0);c.lineTo(lx+70,0);c.lineTo(lx-60,gy);c.lineTo(lx-130,gy);c.fill()}
+ haze(c,W,gy-H*.12,H*.14,.13,'255,210,180');
+ c.restore()}
+function drawCastelo(c,v){var W=v.W,H=v.H,gy=H*.66,bx=(REGIONS[2].x0+800-(v.cam+v.W/2))*.32,cx=bx+W*.52;c.save();c.globalAlpha=v.alpha;
+ ridge(c,bx-W*.1,gy,W*1.25,H*.26,'rgba(52,64,60,.55)',51,.4);
+ bigTree(c,bx+W*.07,gy,1.1,'#161e18',['rgba(34,48,40,.9)','rgba(44,60,48,.85)'],52);
+ bigTree(c,bx+W*.93,gy,1.2,'#161e18',['rgba(30,44,38,.9)','rgba(40,56,46,.85)'],53);
+ var col='rgba(36,40,44,.97)';
+ tower(c,cx-W*.135,gy,82,H*.42,col,H*.06);tower(c,cx+W*.135,gy,82,H*.42,col,H*.06);
+ tower(c,cx,gy,168,H*.52,col,H*.15);
+ c.fillStyle='rgba(24,26,30,.97)';c.fillRect(cx-88,gy-H*.30,176,H*.30);
+ /* janelas ogivais acesas */
+ c.fillStyle='rgba(255,214,140,'+(.3+v.light.dark*.7)+')';
+ [[-10,-.46],[10,-.46],[0,-.34],[-58,-.26],[58,-.26],[-58,-.13],[58,-.13]].forEach(function(p){
+  c.beginPath();var wx=cx+p[0],wy=gy+H*p[1];
+  c.moveTo(wx-5,wy+16);c.lineTo(wx-5,wy);c.quadraticCurveTo(wx,wy-9,wx+5,wy);
+  c.lineTo(wx+5,wy+16);c.closePath();c.fill()});
+ c.fillStyle='rgba(10,12,14,.98)';
+ c.beginPath();c.moveTo(cx-17,gy);c.lineTo(cx-17,gy-H*.11);
+ c.quadraticCurveTo(cx,gy-H*.17,cx+17,gy-H*.11);c.lineTo(cx+17,gy);c.closePath();c.fill();
+ haze(c,W,gy-H*.34,H*.30,.30,'205,215,208');
+ /* arco de pedra com hera emoldurando (primeiro plano) */
+ arch(c,bx+W*.16,gy+H*.06,240,H*.52,'rgba(26,28,26,.97)',false);
+ arch(c,bx+W*.88,gy+H*.06,240,H*.52,'rgba(26,28,26,.97)',false);
+ var r=rng(60);
+ c.fillStyle='rgba(58,92,56,.85)';
+ for(var i=0;i<70;i++){var ax=(i%2?bx+W*.88:bx+W*.16)+(r()-.5)*230;
+  c.beginPath();c.ellipse(ax,gy-H*.42+r()*H*.44,8,4.5,r()*3,0,6.29);c.fill()}
+ haze(c,W,gy-H*.10,H*.14,.22,'205,215,208');
+ c.restore()}
+function drawClaustro(c,v){var W=v.W,H=v.H,gy=H*.66,bx=(REGIONS[3].x0+800-(v.cam+v.W/2))*.32;c.save();c.globalAlpha=v.alpha;
+ ridge(c,bx-W*.1,gy,W*1.25,H*.22,'rgba(104,90,76,.45)',71,.4);
+ haze(c,W,gy-H*.2,H*.16,.16,'225,210,190');
+ tower(c,bx+W*.15,gy,72,H*.38,'rgba(54,48,46,.94)',H*.27);
+ tower(c,bx+W*.235,gy,48,H*.28,'rgba(60,54,50,.92)',H*.17);
+ roof(c,bx+W*.19,gy-H*.13,170,66,'rgba(52,46,44,.92)');
+ c.fillStyle='rgba(255,220,160,'+(.35+v.light.dark*.6)+')';
+ c.fillRect(bx+W*.15-5,gy-H*.30,10,18);c.fillRect(bx+W*.235-4,gy-H*.22,8,14);
+ var cols=['rgba(196,128,48,.85)','rgba(222,160,70,.8)','rgba(168,104,40,.9)'];
+ for(var i=0;i<6;i++)bigTree(c,bx+W*(.36+i*.115),gy,.95,'#2e2114',cols,80+i*3);
+ /* colunata gotica em primeiro plano */
+ for(i=0;i<5;i++){var ax=bx+W*(.30+i*.175);
+  arch(c,ax,gy+H*.05,168,H*.52,'rgba(70,58,46,.97)',true);
+  c.fillStyle='rgba(84,70,54,.97)';
+  c.fillRect(ax-88,gy-H*.30,15,H*.35);c.fillRect(ax+73,gy-H*.30,15,H*.35);
+  c.fillRect(ax-94,gy-H*.33,27,10);c.fillRect(ax+67,gy-H*.33,27,10)}
+ haze(c,W,gy-H*.12,H*.14,.12,'230,215,195');
+ c.restore()}
+var DRAW={vale:drawVale,ponte:drawPonte,castelo:drawCastelo,claustro:drawClaustro};
+/* ---------- ronin personalizável ---------- */
+var CAPES=['#17181c','#7a1f24','#1f3a5f','#2e4a34','#5b3a6e','#8a5a1f','#e8e2d4'];
+var HATS=['#2a2118','#17181c','#8a6a3a','#7a1f24','#3a4a5a'];
+var KATANAS=['#cfd8e2','#ffd76b','#7fd4ff','#ff7a6b','#b79cff'];
+function drawRonin(c,x,y,s,p,anim,face,label){c.save();c.translate(x,y);c.scale(face*s,s);
+ var bob=Math.abs(Math.sin(anim))*3,sw=Math.sin(anim)*7;
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,2,20,5,0,0,6.29);c.fill();
+ c.strokeStyle='#101014';c.lineWidth=6;c.lineCap='round';               // pernas
+ c.beginPath();c.moveTo(-3,-34+bob*.4);c.lineTo(-6+sw,-2);c.moveTo(4,-34+bob*.4);c.lineTo(7-sw,-2);c.stroke();
+ c.fillStyle=p.cape;c.beginPath();                                     // capa longa ao vento
+ c.moveTo(-11,-78+bob);c.quadraticCurveTo(-30,-44,-24+Math.sin(anim*.7)*4,-4);
+ c.lineTo(13,-6);c.quadraticCurveTo(15,-46,10,-78+bob);c.closePath();c.fill();
+ c.strokeStyle=p.katana;c.lineWidth=3.4;                               // duas lâminas nas costas
+ c.beginPath();c.moveTo(-6,-84+bob);c.lineTo(14,-52);c.moveTo(2,-88+bob);c.lineTo(20,-58);c.stroke();
+ c.strokeStyle='#101014';c.lineWidth=5;c.beginPath();c.moveTo(8,-70+bob);c.lineTo(15,-44+sw*.5);c.stroke(); // braço
+ c.fillStyle='#d9b48f';c.beginPath();c.arc(1,-86+bob,8,0,6.29);c.fill(); // rosto sob o chapéu
+ c.fillStyle=p.hat;c.beginPath();c.moveTo(-24,-90+bob);c.lineTo(2,-108+bob);c.lineTo(27,-90+bob);
+ c.quadraticCurveTo(1,-83+bob,-24,-90+bob);c.fill();                    // chapéu cônico
+ c.restore();
+ if(label){c.save();c.font='600 12px system-ui';c.textAlign='center';
+  c.fillStyle='rgba(0,0,0,.55)';var w=c.measureText(label).width+12;
+  c.beginPath();c.roundRect(x-w/2,y-128*s,w,18,9);c.fill();c.fillStyle='#fff';c.fillText(label,x,y-115*s);c.restore()}}
+/* ---------- NPCs, coleta, lotes, contratos (2+/região) + Temporada 1 ---------- */
+var NPCS=[
+ {id:'mira',name:'Mira, a pescadora',region:'vale',x:420,py:.45,cape:'#2e4a34',lines:['O sol parou sobre o Vale. As flores brilham como brasa à noite.','Pesca comigo? O rio reflete o céu inteiro.']},
+ {id:'tome',name:'Tomé, guarda-lanternas',region:'vale',x:1180,py:.3,cape:'#8a5a1f',lines:['Lanterna acesa, estrada viva.','Se for ao Distrito, leve flores — lá valem ouro.']},
+ {id:'sana',name:'Sana, artesã',region:'ponte',x:2050,py:.4,cape:'#7a1f24',lines:['A Ponte das Áceres reabriu. O mercado voltou a respirar.','Preciso de madeira boa para as oficinas.']},
+ {id:'ivo',name:'Ivo, mensageiro',region:'ponte',x:2720,py:.55,cape:'#1f3a5f',lines:['Entrega rápida entre lojas, é comigo.','Ouvi sinos no castelo. Sem mão nenhuma tocando.']},
+ {id:'vera',name:'Vera, exploradora',region:'castelo',x:3560,py:.4,cape:'#3a4a5a',lines:['Não siga a névoa quando ela imitar a sua voz.','Mapeei metade das salas. A cripta continua fechada.']},
+ {id:'corvo',name:'O Corvo Velho',region:'castelo',x:4380,py:.3,cape:'#17181c',lines:['Os sinos contam quem entra.','Pedra daqui guarda memória. Traga-me algumas.']},
+ {id:'lia',name:'Lia, arquivista',region:'claustro',x:5220,py:.42,cape:'#5b3a6e',lines:['Os registros dizem: o sol é um portal preso entre dia e noite.','Folhas douradas marcam as páginas certas.']},
+ {id:'reno',name:'Mestre Reno',region:'claustro',x:5920,py:.35,cape:'#e8e2d4',lines:['Treine o estilo, não a pressa.','Quando os quatro faróis acenderem juntos, o sol desce.']}];
+var NODE_TYPES={vale:{item:'flor',label:'Flor vermelha',col:'#e63b2e'},ponte:{item:'madeira',label:'Madeira de ácer',col:'#a8643c'},
+ castelo:{item:'pedra',label:'Pedra de memória',col:'#9fb4a8'},claustro:{item:'folha',label:'Folha dourada',col:'#d9a441'}};
+var QUESTS=[ // need: coletar item; reward: itens/título. Aceitar/entregar falando com o NPC (E).
+ {id:'q-vale-1',region:'vale',giver:'mira',title:'Brasas do rio',need:{flor:5},reward:{flor:2},text:'Colha 5 flores vermelhas sem apagar o brilho.'},
+ {id:'q-vale-2',region:'vale',giver:'tome',title:'Estrada acesa',need:{madeira:4},reward:{pedra:2},text:'Traga 4 madeiras para reparar as lanternas da estrada.'},
+ {id:'q-ponte-1',region:'ponte',giver:'sana',title:'Oficina viva',need:{madeira:6},reward:{flor:3},text:'A oficina precisa de 6 madeiras de ácer.'},
+ {id:'q-ponte-2',region:'ponte',giver:'ivo',title:'Entrega carmesim',need:{flor:4},reward:{madeira:4},text:'Leve 4 flores do Vale para as lojas do Distrito.'},
+ {id:'q-castelo-1',region:'castelo',giver:'vera',title:'Mapa da névoa',need:{pedra:5},reward:{folha:2},text:'Colete 5 pedras de memória ao redor do castelo.'},
+ {id:'q-castelo-2',region:'castelo',giver:'corvo',title:'Silenciar os sinos',need:{pedra:8},reward:{flor:5},text:'8 pedras para calar os sinos que tocam sem mão.'},
+ {id:'q-claustro-1',region:'claustro',giver:'lia',title:'Páginas douradas',need:{folha:6},reward:{pedra:3},text:'Junte 6 folhas douradas dos registros.'},
+ {id:'q-claustro-2',region:'claustro',giver:'reno',title:'Ritual dos faróis',need:{folha:4,pedra:4},reward:{madeira:6},text:'Prepare o ritual: 4 folhas e 4 pedras.'}];
+var SEASON={name:'Temporada 1 · O Sol que Não Desce',steps:[
+ {id:'s1',text:'Chegue ao Vale e fale com Mira',check:function(s){return s.flags.talked_mira}},
+ {id:'s2',text:'Reabra o Distrito: fale com Sana na Ponte',check:function(s){return s.flags.talked_sana}},
+ {id:'s3',text:'Investigue o Castelo da Névoa à noite ou na névoa',check:function(s){return s.flags.castelo_noite}},
+ {id:'s4',text:'Estude os registros com Lia no Claustro',check:function(s){return s.flags.talked_lia}},
+ {id:'s5',text:'Acenda um farol em cada região (Q escolhe, E constrói no lote)',check:function(s){return s.flags.farois>=4}}]};
+var LOTS=[];REGIONS.forEach(function(r,i){[260,800,1340].forEach(function(off,j){
+ LOTS.push({id:r.id+'-lote-'+j,region:r.id,x:r.x0+off,py:.28+j*.24})})});
+var BUILD_TYPES={casa:{label:'Casa',cost:{madeira:6,pedra:3}},jardim:{label:'Jardim',cost:{flor:4,madeira:2}},
+ farol:{label:'Farol',cost:{pedra:6,madeira:3}},loja:{label:'Loja',cost:{madeira:8,flor:2}}};
+var BUILD_ORDER=['casa','jardim','farol','loja'];
+/* ---------- camada de rede: interface NetAdapter ----------
+   connect(profile) · sendState(state) · onRemotePlayer(cb) · onChat(cb) · sendChat(text)
+   joinClan(name)/leaveClan() · isRealOnline · label (honesto, mostrado no HUD) · disconnect() */
+function LocalLoopback(){var cbs=[],chatCbs=[],trav=[],names=['Aiko','Bento','Cira','Dario','Elin'];
+ for(var i=0;i<5;i++)trav.push({id:'npc-'+i,name:names[i]+' [NPC]',isNPC:true,x:300+i*1250,py:.3+(i%3)*.2,
+  dir:i%2?1:-1,cape:CAPES[i%CAPES.length],hat:HATS[i%HATS.length],katana:KATANAS[i%KATANAS.length],anim:Math.random()*6,wait:0});
+ var timer=null;
+ return{isRealOnline:false,label:'Local · NPCs viajantes (sem jogadores reais)',
+  connect:function(){timer=setInterval(function(){trav.forEach(function(t){
+    if(t.wait>0){t.wait-=.2;return} t.x+=t.dir*46*.2;t.anim+=.55;
+    if(t.x<120||t.x>WORLD_W-120||Math.random()<.02){t.dir*=-1;t.wait=2+Math.random()*4}
+    cbs.forEach(function(cb){cb(t)})})},200)},
+  sendState:function(){}, // loopback: nada sai do aparelho
+  onRemotePlayer:function(cb){cbs.push(cb)},onChat:function(cb){chatCbs.push(cb)},
+  sendChat:function(text){var t=trav[Math.floor(Math.random()*trav.length)];
+   setTimeout(function(){chatCbs.forEach(function(cb){cb({from:t.name,isNPC:true,
+    text:['Boa estrada, viajante.','O sol ainda não desceu hoje…','Viu as flores brilhando ontem à noite?'][Math.floor(Math.random()*3)]})})},700)},
+  joinClan:function(name){return{name:name,local:true,note:'clã local — vira real só com servidor'}},
+  leaveClan:function(){},disconnect:function(){clearInterval(timer)},travelers:trav}}
+function WebSocketAdapter(url){var ws=null,cbs=[],chatCbs=[],last=0; // protocolo: JSON {type:'state'|'chat'|'clan',...}
+ return{isRealOnline:true,label:'Online · WebSocket',
+  connect:function(profile){ws=new WebSocket(url);ws.onopen=function(){ws.send(JSON.stringify({type:'join',profile:profile}))};
+   ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.type==='state')cbs.forEach(function(cb){cb(m.player)});
+    if(m.type==='chat')chatCbs.forEach(function(cb){cb(m)})}},
+  sendState:function(s){var now=Date.now();if(!ws||ws.readyState!==1||now-last<200)return;last=now; // 5 Hz
+   ws.send(JSON.stringify({type:'state',player:s}))},
+  onRemotePlayer:function(cb){cbs.push(cb)},onChat:function(cb){chatCbs.push(cb)},
+  sendChat:function(text){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'chat',text:text}))},
+  joinClan:function(name){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'clan',action:'join',name:name}));return{name:name}},
+  leaveClan:function(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'clan',action:'leave'}))},
+  disconnect:function(){if(ws)ws.close()}}}
+function SupabaseAdapter(client,room){ // exige @supabase/supabase-js + projeto do dono; cliente injetado, sem dependência aqui
+ if(!client||!client.channel)throw new Error('SupabaseAdapter: injete o cliente supabase-js (URL+anon key do projeto do Bruno)');
+ var ch=null,cbs=[],chatCbs=[],last=0;
+ return{isRealOnline:true,label:'Online · Supabase Realtime',
+  connect:function(profile){ch=client.channel(room||'aurora',{config:{presence:{key:profile.name}}});
+   ch.on('broadcast',{event:'state'},function(m){cbs.forEach(function(cb){cb(m.payload)})});
+   ch.on('broadcast',{event:'chat'},function(m){chatCbs.forEach(function(cb){cb(m.payload)})});
+   ch.subscribe(function(st){if(st==='SUBSCRIBED')ch.track(profile)})},
+  sendState:function(s){var now=Date.now();if(!ch||now-last<250)return;last=now; // 4 Hz: free tier tem teto de msgs/s
+   ch.send({type:'broadcast',event:'state',payload:s})},
+  onRemotePlayer:function(cb){cbs.push(cb)},onChat:function(cb){chatCbs.push(cb)},
+  sendChat:function(text){if(ch)ch.send({type:'broadcast',event:'chat',payload:{text:text}})},
+  joinClan:function(name){return{name:name,note:'persistir em tabela clans com RLS'}},leaveClan:function(){},
+  disconnect:function(){if(ch)client.removeChannel(ch)}}}
+/* ---------- estado + persistência local ---------- */
+function defaultState(){return{v:1,profile:{name:'Viajante',cape:CAPES[0],hat:HATS[0],katana:KATANAS[0],style:'Ronin'},
+ x:520,py:.5,dayT:.62,inv:{flor:0,madeira:0,pedra:0,folha:0},builds:[],quests:{},season:0,flags:{},discovered:{vale:true},clan:null}}
+function loadState(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+ if(s&&s.v===1){var d=defaultState();for(var k in d)if(s[k]==null)s[k]=d[k];return s}}catch(e){}return defaultState()}
+function saveState(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
+function makeNodes(){var out=[];REGIONS.forEach(function(r,ri){var rand=rng(900+ri*77);
+ for(var i=0;i<16;i++)out.push({region:r.id,x:r.x0+90+rand()*1420,py:.12+rand()*.8,ready:true,timer:0,seed:rand()*9})});return out}
+function drawBuild(c,b,x,y,s,light,t){c.save();c.translate(x,y);c.scale(s,s);
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,2,44,8,0,0,6.29);c.fill();
+ if(b.type==='casa'||b.type==='loja'){c.fillStyle='#e6d9c2';c.fillRect(-38,-62,76,62);
+  c.strokeStyle='#4a3423';c.lineWidth=4;c.strokeRect(-38,-62,76,62);roof(c,0,-60,96,42,'#3a2c33');
+  c.fillStyle='#4a3423';c.fillRect(-10,-38,20,38);
+  c.fillStyle='rgba(255,205,120,'+(.35+light.dark*.65)+')';c.fillRect(-30,-48,14,14);c.fillRect(17,-48,14,14);
+  if(b.type==='loja'){c.fillStyle='#b5342c';c.beginPath();c.moveTo(-46,-44);c.lineTo(46,-44);c.lineTo(38,-30);c.lineTo(-38,-30);c.fill();
+   c.fillStyle='#fff';c.font='700 11px system-ui';c.textAlign='center';c.fillText('LOJA',0,-70)}}
+ else if(b.type==='jardim'){c.strokeStyle='#5a4030';c.lineWidth=3;
+  for(var i=-3;i<=3;i++){c.beginPath();c.moveTo(i*13,0);c.lineTo(i*13,-24);c.stroke()}
+  c.beginPath();c.moveTo(-44,-16);c.lineTo(44,-16);c.stroke();
+  for(i=0;i<14;i++){var r=rng(i*7+3);c.fillStyle=['#e63b2e','#ff8a5c','#ffd76b'][i%3];
+   c.beginPath();c.arc(-38+r()*76,-6-r()*16,4,0,6.29);c.fill()}}
+ else if(b.type==='farol'){c.fillStyle='#cfc8ba';c.beginPath();c.moveTo(-17,0);c.lineTo(-11,-104);c.lineTo(11,-104);c.lineTo(17,0);c.fill();
+  c.fillStyle='#b5342c';c.fillRect(-14,-72,28,13);c.fillRect(-12,-38,24,13);
+  var on=light.dark>.3||b.lit;c.fillStyle=on?'#ffe9a8':'#8a94a0';c.fillRect(-9,-122,18,18);roof(c,0,-120,34,20,'#333');
+  if(on){var g=c.createRadialGradient(0,-113,4,0,-113,150);g.addColorStop(0,'rgba(255,230,160,.55)');g.addColorStop(1,'rgba(255,230,160,0)');
+   c.fillStyle=g;c.beginPath();c.arc(0,-113,150,0,6.29);c.fill();
+   c.fillStyle='rgba(255,240,190,.16)';var a=Math.sin(t*.5)*.5;c.save();c.translate(0,-113);c.rotate(a);
+   c.beginPath();c.moveTo(0,0);c.lineTo(230,-26);c.lineTo(230,26);c.fill();c.restore()}}
+ c.restore();
+ if(b.owner){c.save();c.font='11px system-ui';c.textAlign='center';c.fillStyle='rgba(255,255,255,.85)';
+  c.fillText(b.owner,x,y+16*s);c.restore()}}
+/* ---------- mount: mundo contínuo 2.5D, câmera, clima, HUD ---------- */
+function mount(canvas,opts){opts=opts||{};var ctx=canvas.getContext('2d'),S=loadState();
+ var net=opts.net==='ws'?WebSocketAdapter(opts.wsUrl):opts.net==='supabase'?SupabaseAdapter(opts.supabaseClient,opts.room):LocalLoopback();
+ var remote={},chatLog=[],nodes=makeNodes(),keys={},joy={x:0,y:0,id:null},buttons=[];
+ var P={x:S.x,py:S.py,face:1,anim:0,jy:0,vy:0,dash:0},cam=clamp(P.x-400,0,WORLD_W-800);
+ var weather='limpo',weatherT=20,buildMode=null,showMap=false,paused=false,toast='',toastT=0,dialog=null,seasonDone=false;
+ var parts=[];for(var i=0;i<220;i++)parts.push({x:0,y:0,vx:0,vy:0,life:0,kind:'',s:1}); // pool fixo, sem alocação no loop
+ var W=960,H=540,dpr=1,raf=0,last=performance.now(),saveT=0,netT=0,dead=false;
+ function resize(){dpr=global.LumiaPerf?LumiaPerf.dprFor(canvas.clientWidth||960,canvas.clientHeight||540):Math.min(global.devicePixelRatio||1,1.75);
+  W=Math.max(320,canvas.clientWidth||960);H=Math.max(240,canvas.clientHeight||540);canvas.width=W*dpr;canvas.height=H*dpr}
+ resize();global.addEventListener('resize',resize);
+ function say(msg,secs){toast=msg;toastT=secs||3.4}
+ function groundY(py){return H*.62+py*H*.30}function scaleAt(py){return .55+py*.75}
+ function persist(){S.x=P.x;S.py=P.py;saveState(S)}
+ net.onRemotePlayer(function(p){if(p&&p.id)remote[p.id]=p});
+ net.onChat(function(m){chatLog.push((m.from||'Viajante')+': '+m.text);if(chatLog.length>5)chatLog.shift();
+  say(chatLog[chatLog.length-1],4)});
+ net.connect(S.profile);say('Terras da Aurora · '+net.label+' · M mapa · E interagir · Q construir',5);
+ function costText(cost){return Object.keys(cost).map(function(k){return cost[k]+' '+k}).join(' + ')}
+ function canPay(cost){return Object.keys(cost).every(function(k){return (S.inv[k]||0)>=cost[k]})}
+ function pay(cost){Object.keys(cost).forEach(function(k){S.inv[k]-=cost[k]})}
+ function nearest(list,maxD,filter){var best=null,bd=maxD;list.forEach(function(o){if(filter&&!filter(o))return;
+  var d=Math.abs(o.x-P.x)+Math.abs((o.py||.5)-P.py)*420;if(d<bd){bd=d;best=o}});return best}
+ function interact(){if(dialog){dialog=null;return}
+  var npc=nearest(NPCS,110);if(npc){S.flags['talked_'+npc.id]=true;
+   var q=QUESTS.filter(function(q){return q.giver===npc.id&&S.quests[q.id]!=='done'})[0];
+   if(q&&!S.quests[q.id]){S.quests[q.id]='active';dialog={who:npc.name,text:'Contrato aceito — '+q.title+': '+q.text}}
+   else if(q&&S.quests[q.id]==='active'){if(canPay(q.need)){pay(q.need);S.quests[q.id]='done';
+     Object.keys(q.reward).forEach(function(k){S.inv[k]=(S.inv[k]||0)+q.reward[k]});
+     dialog={who:npc.name,text:'Contrato cumprido: '+q.title+'! Recompensa: '+costText(q.reward)}}
+    else dialog={who:npc.name,text:q.title+' — ainda falta: '+costText(q.need)+' (você tem '+costText(S.inv)+')'}}
+   else dialog={who:npc.name,text:npc.lines[Math.floor(Math.random()*npc.lines.length)]};
+   persist();return}
+  var node=nearest(nodes,80,function(n){return n.ready});
+  if(node){node.ready=false;node.timer=45;var it=NODE_TYPES[node.region].item;S.inv[it]++;
+   say('+1 '+NODE_TYPES[node.region].label+' · '+it+': '+S.inv[it],1.6);persist();return}
+  var lot=nearest(LOTS,130);if(lot){var built=S.builds.filter(function(b){return b.lotId===lot.id})[0];
+   if(built){if(built.owner===S.profile.name){S.builds=S.builds.filter(function(b){return b!==built});
+     say(BUILD_TYPES[built.type].label+' removido(a) do lote.');persist()}else say('Construção de '+built.owner+'.');return}
+   if(!buildMode){say('Lote livre. Q escolhe casa/jardim/farol/loja, E constrói aqui.');return}
+   var def=BUILD_TYPES[buildMode];
+   if(!canPay(def.cost)){say(def.label+' custa '+costText(def.cost)+' — colete com E perto dos brilhos.');return}
+   pay(def.cost);S.builds.push({lotId:lot.id,region:lot.region,type:buildMode,x:lot.x,py:lot.py,owner:S.profile.name,lit:true});
+   say(def.label+' construído(a)! Sai e volta: continua aqui (salvo no aparelho).');persist();return}
+  say('Nada por perto. Aproxime-se de NPC, brilho de coleta ou lote.',2)}
+ function onKey(e){var k=e.key.toLowerCase();
+  if(e.type==='keydown'){keys[k]=true;
+   if(k==='m')showMap=!showMap;if(k==='escape'){paused=!paused;showMap=false}
+   if(k==='e')interact();
+   if(k==='q'){var idx=buildMode?BUILD_ORDER.indexOf(buildMode):-1;
+    buildMode=idx+1<BUILD_ORDER.length?BUILD_ORDER[idx+1]:null;
+    say(buildMode?'Construir: '+BUILD_TYPES[buildMode].label+' ('+costText(BUILD_TYPES[buildMode].cost)+') — E num lote livre':'Modo construir desligado',2.6)}
+   if(k===' '){e.preventDefault();if(P.jy===0)P.vy=-520}
+   if(k==='1'||k==='2'||k==='3'){var arr=k==='1'?CAPES:k==='2'?HATS:KATANAS,key=k==='1'?'cape':k==='2'?'hat':'katana';
+    S.profile[key]=arr[(arr.indexOf(S.profile[key])+1)%arr.length];persist();
+    say('Visual salvo · capa '+S.profile.cape+' · chapéu '+S.profile.hat+' · katana '+S.profile.katana,2.4)}
+   if(k==='n'&&global.prompt){var n=global.prompt('Nome do viajante',S.profile.name);
+    if(n){S.profile.name=n.slice(0,24);persist();say('Nome salvo: '+S.profile.name)}}
+   if(k==='enter'&&global.prompt){var t=global.prompt('Chat ('+(net.isRealOnline?'online':'local, NPCs respondem rotulados')+')','');
+    if(t){chatLog.push(S.profile.name+': '+t);net.sendChat(t)}}
+  }else keys[k]=false}
+ global.addEventListener('keydown',onKey);global.addEventListener('keyup',onKey);
+ function pointer(e){var p=(global.LumiaStage&&LumiaStage.isRotated())?LumiaStage.toStage(e.clientX,e.clientY):{x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top},x=p.x,y=p.y;
+  if(e.type==='pointerdown'){for(var i=0;i<buttons.length;i++){var b=buttons[i];
+    if(Math.hypot(x-b.x,y-b.y)<b.r+8){if(b.id==='e')interact();if(b.id==='map')showMap=!showMap;
+     if(b.id==='dash'&&P.jy===0)P.vy=-520;return}}
+   if(x<W*.45)joy={x:0,y:0,id:e.pointerId,cx:x,cy:y}}
+  else if(e.type==='pointermove'&&joy.id===e.pointerId){joy.x=clamp((x-joy.cx)/46,-1,1);joy.y=clamp((y-joy.cy)/46,-1,1)}
+  else if(joy.id===e.pointerId)joy={x:0,y:0,id:null}}
+ canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',pointer);
+ canvas.addEventListener('pointerup',pointer);canvas.addEventListener('pointercancel',pointer);
+ function spawn(kind,n){var made=0;for(var i=0;i<parts.length&&made<n;i++){var p=parts[i];if(p.life>0)continue;
+  p.kind=kind;p.life=kind==='chuva'?.7:3+Math.random()*3;p.x=Math.random()*W;p.y=-10;p.s=.6+Math.random();
+  p.vx=kind==='vento'?-160-Math.random()*120:kind==='chuva'?-60:(Math.random()-.5)*50;
+  p.vy=kind==='chuva'?620:kind==='petalas'?34+Math.random()*30:18+Math.random()*26;made++}}
+ function update(dt){if(paused)return;
+  S.dayT=(S.dayT+dt/420)%1; // ciclo completo ≈7 min; Temporada pode forçar o pôr do sol
+  var reg=regionAt(P.x);S.discovered[reg.id]=true;
+  weatherT-=dt;if(weatherT<=0){weatherT=26+Math.random()*30;
+   weather=reg.weather[Math.floor(Math.random()*reg.weather.length)];
+   if(weather!=='limpo')say({nevoa:'Névoa baixa chegando…',chuva:'Chuva fina sobre '+reg.name,vento:'Vento de folhas',petalas:'Chuva de pétalas'}[weather],2.6)}
+  var mx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x;
+  var my=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joy.y;
+  var run=keys['shift']?1.65:1,mag=Math.hypot(mx,my)||1;
+  if(Math.abs(mx)>.08||Math.abs(my)>.08){P.x=clamp(P.x+mx/mag*255*run*dt,40,WORLD_W-40);
+   P.py=clamp(P.py+my/mag*.52*run*dt,.04,.96);P.face=mx<-.08?-1:mx>.08?1:P.face;P.anim+=dt*(run>1?13:9)}
+  if(P.vy||P.jy<0){P.jy+=P.vy*dt;P.vy+=1500*dt;if(P.jy>=0){P.jy=0;P.vy=0}}
+  cam=lerp(cam,clamp(P.x-W*.42,0,Math.max(0,WORLD_W-W)),1-Math.pow(.001,dt));
+  var light=lightAt(S.dayT);
+  if(reg.id==='castelo'&&(light.dark>.55||weather==='nevoa'))S.flags.castelo_noite=true;
+  S.flags.farois=REGIONS.filter(function(r){return S.builds.some(function(b){return b.region===r.id&&b.type==='farol'})}).length;
+  if(S.season<SEASON.steps.length&&SEASON.steps[S.season].check(S)){S.season++;persist();
+   if(S.season>=SEASON.steps.length&&!seasonDone){seasonDone=true;S.dayT=.74;
+    say('🌅 Os quatro faróis acendem juntos — o sol finalmente desce. Temporada 1 completa!',7)}
+   else say('Temporada 1 avançou: '+SEASON.steps[S.season].text,5)}
+  nodes.forEach(function(n){if(!n.ready){n.timer-=dt;if(n.timer<=0)n.ready=true}});
+  if(weather==='chuva')spawn('chuva',7);else if(weather==='vento')spawn('folha',3);
+  else if(weather==='petalas')spawn('petala',3);else if(reg.id==='ponte'||reg.id==='claustro')spawn('folha',1);
+  else if(reg.id==='vale'&&light.dark>.5)spawn('brasa',1);
+  parts.forEach(function(p){if(p.life<=0)return;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   if(p.kind==='folha'||p.kind==='petala')p.x+=Math.sin(p.y*.05)*36*dt});
+  if(toastT>0)toastT-=dt;
+  saveT+=dt;if(saveT>4){saveT=0;persist()}
+  netT+=dt;if(netT>.2){netT=0;net.sendState({id:S.profile.name,name:S.profile.name,x:P.x,py:P.py,
+   cape:S.profile.cape,hat:S.profile.hat,katana:S.profile.katana,face:P.face,anim:P.anim})}}
+ function drawGround(light,t){var gy0=H*.62;
+  REGIONS.forEach(function(r){var x0=r.x0-cam,x1=r.x1-cam;if(x1<0||x0>W)return; // culling por região
+   var g=ctx.createLinearGradient(0,gy0,0,H);g.addColorStop(0,r.ground);g.addColorStop(1,'#171310');
+   ctx.fillStyle=g;ctx.fillRect(Math.max(0,x0),gy0,Math.min(W,x1)-Math.max(0,x0),H-gy0);
+   ctx.fillStyle=r.path;ctx.globalAlpha=.75;ctx.beginPath();          // estrada/rio/deck contínuo
+   ctx.moveTo(Math.max(0,x0),groundY(.52));ctx.lineTo(Math.min(W,x1),groundY(.52));
+   ctx.lineTo(Math.min(W,x1),groundY(.78));ctx.lineTo(Math.max(0,x0),groundY(.78));ctx.fill();ctx.globalAlpha=1;
+   if(r.id==='ponte'){ctx.strokeStyle='rgba(40,22,14,.55)';ctx.lineWidth=2;
+    for(var px2=Math.floor(Math.max(0,x0)/46)*46;px2<Math.min(W,x1);px2+=46){
+     ctx.beginPath();ctx.moveTo(px2,groundY(.52));ctx.lineTo(px2-14,groundY(.78));ctx.stroke()}
+    var sheen=ctx.createLinearGradient(0,groundY(.52),0,groundY(.78));
+    sheen.addColorStop(0,'rgba(255,190,150,.20)');sheen.addColorStop(1,'rgba(255,120,80,.05)');
+    ctx.fillStyle=sheen;ctx.fillRect(Math.max(0,x0),groundY(.52),Math.min(W,x1)-Math.max(0,x0),groundY(.78)-groundY(.52))}
+   if(r.id==='vale'){var river=ctx.createLinearGradient(0,groundY(.52),0,groundY(.78));
+    river.addColorStop(0,'rgba(255,190,120,.35)');river.addColorStop(1,'rgba(200,90,60,.18)');
+    ctx.fillStyle=river;ctx.fillRect(Math.max(0,x0),groundY(.52),Math.min(W,x1)-Math.max(0,x0),groundY(.78)-groundY(.52))}
+   var rand=rng(r.x0+5);                                              // decor semeado, só na faixa visível
+   for(var i=0;i<300;i++){var wx=r.x0+rand()*1600,py=rand(),r2=rand(),sx=wx-cam;
+    if(sx<-20||sx>W+20)continue; // rand sempre consumido na mesma ordem: decor não pula com a câmera
+    var y=groundY(py),s=scaleAt(py);
+    if(r.id==='vale'){ctx.strokeStyle='#3d5a34';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(sx,y-13*s);ctx.stroke();
+     ctx.fillStyle=light.dark>.5?'#ff5a3c':'#d92c22';
+     for(var f3=0;f3<3;f3++){ctx.beginPath();ctx.arc(sx+(f3-1)*5*s,y-(13+f3*2)*s,(3+light.dark*1.8)*s,0,6.29);ctx.fill()}
+     if(light.dark>.5){ctx.fillStyle='rgba(255,110,60,.22)';ctx.beginPath();ctx.arc(sx,y-15*s,10*s,0,6.29);ctx.fill()}}
+    else if(r.id==='ponte'){ctx.fillStyle='rgba(217,79,48,.8)';ctx.beginPath();
+     ctx.ellipse(sx,y,6*s,3*s,r2*3,0,6.29);ctx.fill();
+     if(i%22===0)lantern(ctx,sx,groundY(.2),s,light.dark>.35?'#ffd98a':'#8a7a5a')}
+    else if(r.id==='castelo'){ctx.strokeStyle='#31402f';ctx.lineWidth=2;ctx.beginPath();
+     ctx.moveTo(sx,y);ctx.lineTo(sx+(r2-.5)*8,y-16*s);ctx.stroke();
+     if(i%30===0){ctx.fillStyle='#565c58';ctx.fillRect(sx-12*s,y-22*s,24*s,22*s)}}
+    else{ctx.fillStyle='rgba(217,164,65,.85)';ctx.beginPath();ctx.ellipse(sx,y,7*s,3.4*s,r2*3,0,6.29);ctx.fill();
+     if(i%26===0)lantern(ctx,sx,groundY(.18),s,light.dark>.3?'#ffdf9a':'#9a8a6a')}}});
+  if(regionAt(P.x).id==='ponte'||(cam+W>1600&&cam<3200)){             // grades da ponte molhada
+   ctx.strokeStyle='rgba(74,44,30,.95)';ctx.lineWidth=5;var y=groundY(.16);
+   ctx.beginPath();ctx.moveTo(Math.max(0,1600-cam),y);ctx.lineTo(Math.min(W,3200-cam),y);ctx.stroke();
+   ctx.lineWidth=3;for(var x=Math.floor(cam/64)*64;x<cam+W;x+=64){if(x<1600||x>3200)continue;
+    ctx.beginPath();ctx.moveTo(x-cam,y);ctx.lineTo(x-cam,y+34);ctx.stroke()}}}
+ function drawEntities(light,t){var drawables=[];
+  LOTS.forEach(function(l){if(Math.abs(l.x-P.x)>W)return;
+   var built=S.builds.filter(function(b){return b.lotId===l.id})[0];
+   drawables.push({py:l.py,fn:function(){var x=l.x-cam,y=groundY(l.py),s=scaleAt(l.py);
+    if(!built){ctx.save();ctx.strokeStyle=buildMode?'rgba(255,215,107,.95)':'rgba(255,255,255,.4)';
+     ctx.setLineDash([7,6]);ctx.lineWidth=2;ctx.strokeRect(x-46*s,y-8*s,92*s,14*s);ctx.restore();
+     ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='11px system-ui';ctx.textAlign='center';
+     ctx.fillText('lote livre',x,y+24*s)}else drawBuild(ctx,built,x,y,s,light,t)}})});
+  nodes.forEach(function(n){if(!n.ready||Math.abs(n.x-P.x)>W)return;
+   drawables.push({py:n.py,fn:function(){var x=n.x-cam,y=groundY(n.py),s=scaleAt(n.py);
+    var pulse=1+Math.sin(t*3+n.seed)*.25;ctx.fillStyle=NODE_TYPES[n.region].col;
+    ctx.beginPath();ctx.arc(x,y-12*s,6*s*pulse,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x,y-12*s,13*s*pulse,0,6.29);ctx.fill()}})});
+  NPCS.forEach(function(n,i){if(Math.abs(n.x-P.x)>W)return;
+   drawables.push({py:n.py,fn:function(){var wx=n.x+Math.sin(t*.35+i*2)*36;
+    drawRonin(ctx,wx-cam,groundY(n.py),scaleAt(n.py)*.92,
+     {cape:n.cape,hat:HATS[0],katana:KATANAS[0]},t*2+i,Math.cos(t*.35+i*2)>0?1:-1,n.name)}})});
+  Object.keys(remote).forEach(function(id){var p=remote[id];if(Math.abs(p.x-P.x)>W)return;
+   drawables.push({py:p.py||.5,fn:function(){drawRonin(ctx,p.x-cam,groundY(p.py||.5),scaleAt(p.py||.5)*.92,
+    p,p.anim||0,p.face||1,p.name)}})});
+  drawables.push({py:P.py,fn:function(){drawRonin(ctx,P.x-cam,groundY(P.py)+P.jy,scaleAt(P.py),
+   S.profile,P.anim,P.face,S.profile.name)}});
+  drawables.sort(function(a,b){return a.py-b.py}).forEach(function(d){d.fn()})}
+ function drawHUD(light){var reg=regionAt(P.x);ctx.save();ctx.textAlign='left';
+  ctx.fillStyle='rgba(10,10,16,.55)';ctx.beginPath();ctx.roundRect(72,12,Math.min(430,W-96),64,12);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='700 15px system-ui';ctx.fillText(reg.name,86,36);
+  ctx.font='12px system-ui';ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.fillText(light.phase+' · '+weather+' · '+net.label,86,56);
+  ctx.fillText('🌸'+S.inv.flor+'  🪵'+S.inv.madeira+'  🪨'+S.inv.pedra+'  🍂'+S.inv.folha+
+   (buildMode?'  · construir: '+BUILD_TYPES[buildMode].label:''),24,72);
+  var mw=Math.min(300,W*.42),mx=W-mw-12;                              // minimapa
+  ctx.fillStyle='rgba(10,10,16,.55)';ctx.beginPath();ctx.roundRect(mx,12,mw,44,10);ctx.fill();
+  REGIONS.forEach(function(r,i){ctx.fillStyle=S.discovered[r.id]?r.accent:'rgba(255,255,255,.18)';
+   ctx.fillRect(mx+8+i*(mw-16)/4,26,(mw-16)/4-3,12)});
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+8+(P.x/WORLD_W)*(mw-16),32,4.5,0,6.29);ctx.fill();
+  ctx.font='10px system-ui';ctx.fillText('M mapa',mx+8,50);
+  var active=QUESTS.filter(function(q){return S.quests[q.id]==='active'})[0];
+  ctx.fillStyle='rgba(10,10,16,.5)';ctx.beginPath();ctx.roundRect(12,H-58,Math.min(560,W-24),46,10);ctx.fill();
+  ctx.fillStyle='#ffd76b';ctx.font='600 12px system-ui';
+  ctx.fillText(SEASON.name+(S.season<SEASON.steps.length?' — '+SEASON.steps[S.season].text:' — completa 🌅'),22,H-38);
+  ctx.fillStyle='rgba(255,255,255,.88)';
+  ctx.fillText(active?'Contrato: '+active.title+' · '+active.text:'Sem contrato ativo — fale com um NPC (E). Explorar livre também vale.',22,H-20);
+  if(toastT>0&&toast){ctx.font='600 14px system-ui';var w=Math.min(W-32,ctx.measureText(toast).width+28);
+   ctx.fillStyle='rgba(10,10,16,.72)';ctx.beginPath();ctx.roundRect((W-w)/2,86,w,34,17);ctx.fill();
+   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(toast,W/2,108);ctx.textAlign='left'}
+  if(dialog){ctx.fillStyle='rgba(12,10,14,.88)';ctx.beginPath();ctx.roundRect(W*.14,H-168,W*.72,92,14);ctx.fill();
+   ctx.fillStyle='#ffd76b';ctx.font='700 14px system-ui';ctx.fillText(dialog.who,W*.14+18,H-140);
+   ctx.fillStyle='#fff';ctx.font='14px system-ui';wrap(dialog.text,W*.14+18,H-116,W*.72-36,19);
+   ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='11px system-ui';ctx.fillText('E para fechar',W*.14+18,H-86)}
+  buttons=[{id:'map',x:W-38,y:86,r:22,label:'M'},{id:'dash',x:W-104,y:H-104,r:30,label:'⤒'},
+   {id:'e',x:W-46,y:H-150,r:32,label:'E'}];
+  if('ontouchstart' in global)buttons.forEach(function(b){ctx.fillStyle='rgba(255,255,255,.16)';
+   ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.fill();ctx.fillStyle='#fff';
+   ctx.font='700 15px system-ui';ctx.textAlign='center';ctx.fillText(b.label,b.x,b.y+5);ctx.textAlign='left'});
+  if(joy.id!=null){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(joy.cx,joy.cy,48,0,6.29);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();
+   ctx.arc(joy.cx+joy.x*34,joy.cy+joy.y*34,20,0,6.29);ctx.fill()}
+  ctx.restore()}
+ function wrap(text,x,y,maxW,lh){var words=text.split(' '),line='';
+  words.forEach(function(w){if(ctx.measureText(line+w).width>maxW){ctx.fillText(line,x,y);y+=lh;line=''}line+=w+' '});
+  ctx.fillText(line,x,y)}
+ function drawMap(){ctx.save();ctx.textAlign='left';ctx.fillStyle='rgba(8,8,14,.92)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='700 22px system-ui';ctx.fillText('Terras da Aurora',28,44);
+  ctx.font='12px system-ui';ctx.fillStyle='rgba(255,255,255,.7)';
+  ctx.fillText('Mapa descoberto andando · M/Esc fecha · '+net.label,28,66);
+  REGIONS.forEach(function(r,i){var x=28+i*(W-56)/4,w=(W-56)/4-10,y=H*.3,h=H*.34;
+   ctx.fillStyle=S.discovered[r.id]?r.accent:'rgba(255,255,255,.14)';
+   ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='700 14px system-ui';wrap(S.discovered[r.id]?r.name:'???',x+12,y+30,w-24,18);
+   ctx.font='12px system-ui';var builds=S.builds.filter(function(b){return b.region===r.id}).length;
+   ctx.fillText(S.discovered[r.id]?(builds?builds+' construção(ões) sua(s)':'sem construção sua'):'não descoberto',x+12,y+h-16)});
+  ctx.fillStyle='#fff';ctx.beginPath();
+  ctx.arc(28+(P.x/WORLD_W)*(W-56),H*.3+H*.17,7,0,6.29);ctx.fill();
+  ctx.font='600 13px system-ui';ctx.fillText(S.profile.name+' · '+SEASON.name+' ('+S.season+'/'+SEASON.steps.length+')',28,H-36);
+  ctx.restore()}
+ function drawPause(){ctx.save();ctx.fillStyle='rgba(8,8,14,.9)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='700 24px system-ui';ctx.fillText(S.profile.name+' · '+S.profile.style,32,56);
+  drawRonin(ctx,110,220,1.5,S.profile,0,1,null);
+  ctx.font='14px system-ui';var lines=['Personalizar: 1 capa · 2 chapéu · 3 katana · N nome (salva no aparelho)',
+   'Mover: WASD/setas ou joystick · Shift correr · Espaço impulso · E interagir/coletar/construir',
+   'Q escolhe construção (casa/jardim/farol/loja) · M mapa · Enter chat · Esc voltar',
+   'Rede: '+net.label+(net.isRealOnline?'':' — jogadores reais exigem servidor/conta (ver mundo-aberto.md)'),
+   'Clã: '+(S.clan?S.clan:'nenhum (local até o online real)'),
+   'Progresso, construções e visual: salvos em localStorage ('+SAVE_KEY+')'];
+  lines.forEach(function(l,i){ctx.fillText(l,32,268+i*28)});ctx.restore()}
+ function frame(now){if(dead)return;if(global.LumiaPerf&&!LumiaPerf.shouldRender(now)){raf=requestAnimationFrame(frame);return;}if(global.LumiaPerf)LumiaPerf.frame(now);var dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
+  var t=now/1000,light=lightAt(S.dayT);ctx.setTransform(dpr,0,0,dpr,0,0);
+  var sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,css(light.top));sky.addColorStop(.66,css(light.bot));
+  sky.addColorStop(1,'#171310');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  if(light.dark>.45){var sr=rng(7);ctx.fillStyle='rgba(255,255,255,'+(light.dark-.4)+')';
+   for(var i=0;i<70;i++)ctx.fillRect(sr()*W,sr()*H*.45,1.6,1.6)}
+  REGIONS.forEach(function(r){var cx0=r.x0-cam,cx1=r.x1-cam;if(cx1<-260||cx0>W+260)return; // culling + fade nas bordas
+   var edge=Math.min(smooth(-60,40,cx1),smooth(-60,40,W-cx0));
+   DRAW[r.id](ctx,{W:W,H:H,cam:cam,t:t,light:light,alpha:clamp(edge,0,1)})});
+  drawGround(light,t);drawEntities(light,t);
+  parts.forEach(function(p){if(p.life<=0)return;
+   ctx.fillStyle=p.kind==='chuva'?'rgba(190,215,255,.65)':p.kind==='brasa'?'rgba(255,140,70,.9)':
+    p.kind==='petala'?'rgba(255,150,160,.9)':'rgba(220,120,60,.9)';
+   if(p.kind==='chuva')ctx.fillRect(p.x,p.y,1.6,13*p.s);
+   else{ctx.beginPath();ctx.ellipse(p.x,p.y,4*p.s,2.4*p.s,p.y*.04,0,6.29);ctx.fill()}});
+  if(weather==='nevoa'||regionAt(P.x).id==='castelo'){var fogA=weather==='nevoa'?.34:.16;
+   for(var f=0;f<4;f++){var fy=H*(.34+f*.15),off=(t*(9+f*5)+f*260)%(W+420)-210;
+    var fg=ctx.createLinearGradient(off-210,0,off+210,0);
+    fg.addColorStop(0,'rgba(205,215,210,0)');fg.addColorStop(.5,'rgba(205,215,210,'+fogA+')');
+    fg.addColorStop(1,'rgba(205,215,210,0)');ctx.fillStyle=fg;ctx.fillRect(off-210,fy,420,H*.17)}}
+  ctx.fillStyle=css(light.veil.slice(0,3),light.veil[3]);ctx.fillRect(0,0,W,H); // véu do ciclo de luz
+  var mood={vale:'rgba(255,140,60,.10)',ponte:'rgba(255,110,70,.08)',
+    castelo:'rgba(70,95,95,.22)',claustro:'rgba(190,160,110,.12)'}[regionAt(P.x).id];
+  if(mood){ctx.fillStyle=mood;ctx.fillRect(0,0,W,H)}
+  var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  drawHUD(light);if(showMap)drawMap();if(paused)drawPause();
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ function onVis(){if(document.hidden)persist()}
+ document.addEventListener('visibilitychange',onVis);global.addEventListener('beforeunload',persist);
+ return{destroy:function(){dead=true;cancelAnimationFrame(raf);persist();net.disconnect();
+   global.removeEventListener('resize',resize);global.removeEventListener('keydown',onKey);
+   global.removeEventListener('keyup',onKey);document.removeEventListener('visibilitychange',onVis)},
+  state:S,net:net,interact:interact,
+  setProfile:function(p){Object.assign(S.profile,p);persist()},
+  joinClan:function(name){S.clan=name;persist();return net.joinClan(name)}}}
+global.LumiaAurora={mount:mount,drawVale:drawVale,drawPonte:drawPonte,drawCastelo:drawCastelo,
+ drawClaustro:drawClaustro,drawRonin:drawRonin,drawBuild:drawBuild,lightAt:lightAt,regionAt:regionAt,
+ REGIONS:REGIONS,QUESTS:QUESTS,SEASON:SEASON,BUILD_TYPES:BUILD_TYPES,
+ LocalLoopback:LocalLoopback,WebSocketAdapter:WebSocketAdapter,SupabaseAdapter:SupabaseAdapter,SAVE_KEY:SAVE_KEY};
+if(typeof document!=='undefined'){var el=document.getElementById('lumia-aurora');
+ if(el)mount(el)}
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){
+"use strict";
+/* init perf/palco/configuracoes (controles sao os de cada mundo) */
+if (window.LumiaPerfControls) {
+  LumiaPerfControls.init({
+    gameplay:{ lua:"screen-lua", catedral:"screen-catedral",
+               sangue:"screen-sangue", aberto:"screen-aberto" },
+    companionLabels:{ lua:"Brilho", catedral:"Cinza", sangue:"Parceiro", aberto:"Ronin" },
+    showTouchControls:"never",
+    settingsContainer:document.getElementById("settings-form-slot"),
+    onTierChange:function(){ window.dispatchEvent(new Event("resize")); },
+    onStageChange:function(){ window.dispatchEvent(new Event("resize")); }
   });
 }
-window.LumiaBiblia={catStep:function(){return catStep;},
-  flowers:function(){return flowers;}};
+/* Mundo Aberto: monta ao entrar, destroi ao sair (salva posicao/construcoes) */
+var auroraHandle=null;
+window.AbertoWorld={
+  start:function(){
+    if (auroraHandle) return;
+    var cv=document.getElementById("aurora-canvas");
+    if (cv && window.LumiaAurora) auroraHandle=LumiaAurora.mount(cv,{net:"local"});
+  },
+  stop:function(){
+    if (auroraHandle){ auroraHandle.destroy(); auroraHandle=null; }
+  },
+  handle:function(){ return auroraHandle; }
+};
+})();
+</script>
+<script>
+/* ===== Musica e som (por ultimo, como manda a biblia) =====
+   Identidade sintetizada local via WebAudio, sem arquivo/licenca:
+   Catedral piano distante+sino+estalos; Lua de Sangue violoncelo+
+   tambor-coracao; Campo piano suave+harpa+sininhos; Terras da Aurora
+   cordas quentes; menu motivo curto dos tres mundos.
+   So comeca apos toque/clique do usuario; volumes nas Configuracoes. */
+(function(){
+"use strict";
+var ctx=null,master=null,sfxGain=null,timer=0,nextT=0,step=0,theme="menu",started=false;
+var THEMES={
+ menu:    {root:220, scale:[0,3,7,10,12], wave:"triangle", pad:0.05, note:0.10, tempo:0.62, bell:0},
+ catedral:{root:110, scale:[0,3,6,10,12], wave:"sine",     pad:0.035,note:0.12, tempo:0.95, bell:1},
+ sangue:  {root:98,  scale:[0,2,3,7,10],  wave:"sawtooth", pad:0.045,note:0.07, tempo:0.85, bell:0, heart:1},
+ lua:     {root:262, scale:[0,2,4,7,9,12],wave:"sine",     pad:0.04, note:0.09, tempo:0.55, bell:2},
+ aberto:  {root:196, scale:[0,2,4,7,9,12],wave:"triangle", pad:0.05, note:0.08, tempo:0.60, bell:0}
+};
+function ensure(){
+  if(ctx) { if(ctx.state==="suspended") ctx.resume(); return true; }
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return false;
+  ctx=new AC();
+  master=ctx.createGain(); master.gain.value=vol("musicVolume",0.8)*0.9;
+  var comp=ctx.createDynamicsCompressor();
+  master.connect(comp); comp.connect(ctx.destination);
+  sfxGain=ctx.createGain(); sfxGain.gain.value=vol("sfxVolume",0.9);
+  sfxGain.connect(comp);
+  return true;
+}
+function vol(k,d){
+  try{ if(window.LumiaSettings) return LumiaSettings.get(k); }catch(e){}
+  return d;
+}
+function tone(freq,t,dur,type,gain,dest,slideTo){
+  var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  f.type="lowpass"; f.frequency.value=Math.min(5200,freq*7+500);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,gain),t+Math.min(0.4,dur*0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f); f.connect(g); g.connect(dest||master);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function bell(freq,t,gain){
+  tone(freq,t,2.8,"sine",gain);
+  tone(freq*2.76,t,1.4,"sine",gain*0.35);
+  tone(freq*5.4,t,0.5,"sine",gain*0.12);
+}
+function heart(t){
+  tone(58,t,0.22,"sine",0.5,null,40);
+  tone(52,t+0.28,0.18,"sine",0.34,null,38);
+}
+function crackle(t){
+  var len=ctx.sampleRate*0.05,buf=ctx.createBuffer(1,len,ctx.sampleRate),
+      d=buf.getChannelData(0),i;
+  for(i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=2800;
+  var g=ctx.createGain(); g.gain.value=0.06;
+  src.connect(f); f.connect(g); g.connect(master); src.start(t);
+}
+var seed=7;
+function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+function schedule(){
+  if(!ctx) return;
+  var th=THEMES[theme]||THEMES.menu;
+  while(nextT<ctx.currentTime+1.6){
+    var t=Math.max(nextT,ctx.currentTime+0.05);
+    /* pad: acorde a cada 8 passos */
+    if(step%8===0){
+      [0,2,4].forEach(function(i){
+        var semis=th.scale[i%th.scale.length]+(i>2?12:0);
+        tone(th.root*Math.pow(2,semis/12),t,th.tempo*8.4,"triangle",th.pad);
+      });
+    }
+    /* melodia esparsa deterministica */
+    if(rnd()<0.62){
+      var idx=Math.floor(rnd()*th.scale.length);
+      var oct=rnd()<0.25?12:0;
+      var f=th.root*2*Math.pow(2,(th.scale[idx]+oct)/12);
+      tone(f,t,th.tempo*2.2,th.wave,th.note);
+      if(theme==="lua"&&rnd()<0.5)
+        tone(f*1.5,t+th.tempo*0.5,th.tempo*1.6,"sine",th.note*0.55);
+    }
+    if(th.bell===1&&step%16===8) bell(th.root*4,t,0.10);
+    if(th.bell===2&&step%4===2&&rnd()<0.7)
+      bell(th.root*4*Math.pow(2,th.scale[Math.floor(rnd()*th.scale.length)]/12),t,0.035);
+    if(th.heart&&step%2===0) heart(t);
+    if(theme==="catedral"&&rnd()<0.16) crackle(t+rnd()*0.3);
+    nextT+=th.tempo; step++;
+  }
+}
+function start(){
+  if(started||!ensure()) return;
+  started=true; nextT=ctx.currentTime+0.1; step=0;
+  schedule(); timer=setInterval(schedule,400);
+}
+function applyVolumes(){
+  if(!ctx) return;
+  master.gain.setTargetAtTime(vol("musicVolume",0.8)*0.9,ctx.currentTime,0.2);
+  sfxGain.gain.setTargetAtTime(vol("sfxVolume",0.9),ctx.currentTime,0.2);
+}
+["pointerdown","keydown"].forEach(function(ev){
+  addEventListener(ev,function(){ start(); },{passive:true});
+});
+if(window.LumiaSettings&&LumiaSettings.onChange)
+  LumiaSettings.onChange(function(s,k){
+    if(k==="musicVolume"||k==="sfxVolume"||!k) applyVolumes();
+  });
+window.LumiaMusic={
+  onShow:function(name){
+    theme={home:"menu",worlds:"menu",enter:"menu",catedral:"catedral",
+           sangue:"sangue",lua:"lua",aberto:"aberto"}[name]||"menu";
+    if(started) applyVolumes();
+  },
+  blip:function(kind){
+    if(!ctx) return;
+    var t=ctx.currentTime+0.01;
+    if(kind==="bell") bell(660,t,0.12);
+    else tone(kind==="dark"?196:523,t,0.35,"sine",0.12,sfxGain);
+  },
+  theme:function(){return theme;},
+  started:function(){return started;}
+};
 })();
 </script>
 

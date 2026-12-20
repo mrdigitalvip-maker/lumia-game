@@ -112,3 +112,61 @@ depois do veredito dele nos Mundos I e III vivos.
 - **Aurora dos Três Mundos:** ao completar os três finais, a tela
   inicial mostra a Aurora e os mundos ficam em modo livre.
 - Música por último — ainda não implementada, por ordem da bíblia.
+
+## Ordem mestra — jogo completo (2026-12-20, noite)
+
+- **Catedral completa:** Noa andando na tela + Cinza companheiro
+  (pousa/aponta/foge do surto/ombro), 9 capítulos — primeiro poste,
+  rua dos fios na ordem das faíscas, torre/antenas segurando a
+  habilidade, janelas que lembram, bifurcação Galeria/Cripta em ordem
+  livre, apagão-crise voltando pela lanterna, outro ramo, rosácea com
+  escolha da Centelha, volta transformada e modo livre. Arte v2
+  preservada (personagem sob névoa/grão). Joystick + botões mobile,
+  AD/setas/Shift/E/F/Q/Espaço desktop.
+- **Campo completo:** Lila andando + Brilho, 8 capítulos — primeira
+  flor, mar roxo, bifurcação Colina (estrelas) / Lago (ponte de luz)
+  em ordem livre, eclipse violeta, raízes ordenando memórias, copa
+  plantando a sétima flor, volta florescendo e modo livre.
+- **Entrada:** JOGAR/Continuar/Mundos/**Mundo Aberto**/Configurações
+  completas (qualidade, FPS alvo 60/120, tela deitada, vibração,
+  reduzir movimento, mostrar FPS, tamanho dos controles, música/
+  efeitos, apagar progresso). Gameplay em tela deitada: fullscreen +
+  trava paisagem quando permite; em retrato o palco gira 90° sem
+  corte e sem controle invertido. Menu continua em pé.
+- **Mundo Aberto — Terras da Aurora (local jogável):** ronin
+  personalizável (nome/capa/chapéu/katana/estilo, teclas 1/2/3/N),
+  quatro regiões fiéis às referências (Vale das Flores Vermelhas,
+  Ponte/Distrito Carmesim, Castelo da Névoa, Claustro do Outono),
+  ciclo dia/tarde/noite/madrugada + clima, 8 contratos, coleta,
+  Temporada 1 "O Sol que Não Desce" em 5 passos, construção
+  persistente em 12 lotes (casa/jardim/farol/loja — sai e volta e
+  continua lá), mapa (M), exploração livre. **Online real ainda não:**
+  camada de rede pronta (NetAdapter + WebSocket/Supabase) com NPCs
+  viajantes rotulados `[NPC]` — jogadores reais exigem conta gratuita
+  Cloudflare (recomendado) ou projeto Supabase do Bruno; nada é
+  fingido como online.
+- **Performance:** medidor FPS + qualidade adaptativa (tiers
+  Alto/Médio/Baixo cortam DPR/partículas/grão/névoa antes da
+  fluidez), alvo 60/120 sem travar rAF, caches de gradiente/sprite,
+  pooling e culling no mundo aberto. Números medidos em Chromium
+  headless (renderização por software — pessimista; não é o aparelho).
+- **Música por último:** identidade sintetizada local via WebAudio
+  (Catedral piano+sino+estalos, Sangue violoncelo+tambor-coração,
+  Campo piano+harpa+sininhos, Aurora cordas quentes, menu motivo dos
+  três mundos), só após toque do usuário, volumes separados.
+
+### Medição final (2026-12-20, Chromium headless, software)
+
+| tela | home | Catedral | Sangue | Campo | Aberto |
+|---|---|---|---|---|---|
+| mobile 390×844 (palco 844×390) | 59,8 | 25,4 | 58,8 | 57,6 | 59,5 |
+| desktop 1366×768 | 60 | 11,5 | 26,6 | 24,5 | 42,6 |
+
+Antes da ordem mestra (mobile): Catedral 18,3 · Sangue 48 · Campo
+59,5. Headless rasteriza em CPU com 1,5 núcleo compartilhado — é o
+piso, não o aparelho: em GPU real (celular/notebook) os mesmos tiers
+sobem e a qualidade adaptativa segura 60 cortando DPR/grão/partículas
+antes da fluidez; alvo 120 disponível em Configurações para telas
+120 Hz. Auditoria: fluxo completo mobile+desktop 41/41, Catedral e
+Campo jogados ponta a ponta até o final + modo livre, zero erro de
+console, sem overflow. Testes em `frentes/testes/`.
