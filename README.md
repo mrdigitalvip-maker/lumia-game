@@ -1,51 +1,75 @@
-# LUMIA — Mundos Vivos (Parte 1: só os mundos)
+# LUMIA — a descida da última luz
 
-Construção por partes. Esta parte é **só os mundos**: dois mundos vivos,
-exploráveis em primeira pessoa, sem personagem de corrida, sem pista,
-sem desafio e sem obstáculos. Nada acontece — só o mundo, o dia e a noite.
+Jogo refeito do zero em 2026-12-20, por partes, a pedido do Bruno.
 
-## Os dois mundos
-- **Mundo I — Dunas da Última Luz**: dunas esculpidas pelo vento com
-  ondulações e brilho de areia, oásis de água cristalina com espuma na
-  margem, ~190 palmeiras com folhas balançando, juncos, ruínas de pedra
-  e montanhas ao redor.
-- **Mundo II — Vale Verde**: floresta densa (árvores de copa e pinheiros),
-  grama alta balançando com o vento, flores, rio e lago com vitórias-régias,
-  montanhas nevadas e vaga-lumes ao cair da noite.
+## Estado atual: fluxo limpo + Mundo I e Mundo III vivos
 
-Ambos com ciclo completo **dia → entardecer → noite → manhã**: sol gigante
-com halo, lua com mares, céu com nuvens volumétricas, estrelas densas e
-Via Láctea, pássaros e borboletas de dia, poeira/pólen no ar, som ambiente
-gerado (vento, água, pássaros — botão de som) e relógio + bússola na tela.
-Botão de tempo alterna 1× / 14× / 60× para ver o ciclo inteiro.
+1. **Tela inicial** — LUMIA, "a descida da última luz", botão **Jogar**.
+2. **Mundos disponíveis** — Mundo I "Catedral da Última Luz", Mundo II
+   "Vale Verde" e Mundo III "Campo da Lua Violeta", todos selecionáveis.
+   Botão **Entrar** só habilita depois de selecionar.
+3. **Mundo III — Campo da Lua Violeta (vivo, v2 qualidade em 2026-12-20)** —
+   Bruno reprovou a v1 por baixa qualidade; a v2 reconstruiu o mundo com
+   camadas pré-renderizadas detalhadas em canvas no próprio `index.html`
+   (a foto de referência não é usada como fundo): céu grafite com nuvens
+   anime em camadas e faixas diagonais, lua cheia luminosa com maria e
+   halo atrás da copa, árvore solitária com galhos recursivos contidos na
+   copa e milhares de folhas pequenas em silhueta irregular, colinas com
+   névoa de horizonte e tapete denso de flores roxas em perspectiva
+   (longe textura cinza-violeta, perto blooms vivos e primeiro plano
+   desfocado). Por cima anima só o vivo: vento em ondas no campo, nuvens
+   cruzando o céu, névoa baixa, pétalas, vaga-lumes, parallax por
+   toque/mouse com respiração de câmera, onda de pétalas ao tocar, grão
+   de filme e vinheta cinematográfica. UI mínima: voltar discreto e nome
+   do mundo que some. Sem HUD de gameplay, recorde ou obstáculos.
+4. **Mundo I — Catedral da Última Luz (vivo, v2 qualidade + Poly Haven, 2026-12-20)** — das duas
+   referências do Bruno: catedral gótica monumental em ruína + postes/
+   torres e emaranhado de fios na névoa, tudo em preto e branco com grão
+   de filme, cinzas flutuando e escala opressora de baixo para cima
+   (rosácea detalhada, janelas ogivais em grade, pináculos e cruzes,
+   arcobotantes, corvos nos fios). Substitui o placeholder "Dunas".
+   **Ideia/lógica:** a última luz do LUMIA vive nas janelas e na rosácea
+   (o coração) e corre como energia pelos fios; o mundo está morrendo e
+   a carga oscila, falha e apaga. Zonas ligadas — campo de postes →
+   catedral → torres da névoa — com câmera explorável por arrasto e
+   parallax profundo. Sistemas vivos: carga/energia, eventos (apagão,
+   surto de faíscas, rajada de vento, bando de pássaros, sino que ondula
+   na névoa), ciclo de névoa/luz e vento coerente (fios, cinzas, névoa).
+   Tocar manda um pulso de energia até a rosácea e reacende as janelas;
+   segurar carrega a luz. Estado organizado (`CatedralWorld.state`) para
+   personagem/descida/desafio entrarem depois sem refazer o mundo.
+   Sem HUD de gameplay; nome do mundo some, voltar continua.
+   **Passada de qualidade v2:** Bruno achou a v1 chapada; a renderização
+   foi refeita — pedra real Poly Haven mascarada na fachada/torres,
+   madeira real nos postes, chão rochoso real, arquitetura detalhada
+   (rosácea com traceria completa, janelas com vitral quebrado,
+   arcobotantes duplos, gárgulas, nichos com estátuas, galerias),
+   céu com nuvens volumosas, névoa em camadas, emaranhado denso de
+   fios, grão forte e vinheta. Camadas estáticas pré-renderizadas
+   (catedral/postes/torres em cache) + qualidade adaptativa de DPR.
+   No Mundo III, grama real Poly Haven sob o campo violeta.
+   Assets CC0 otimizados (~97 KB no total), lazy-load por mundo com
+   fallback procedural — ver `assets/README.md` e
+   `tools/fetch-polyhaven.py`. O jogo não depende da API ao vivo.
+5. **Mundo II** — ainda placeholder limpo "Mundo em criação", com
+   voltar / trocar de mundo / tela inicial.
 
-## Como explora
-- **Celular**: joystick esquerdo anda, arrastar a tela olha. Ao entrar, a
-  tela deita automático (fullscreen + trava landscape; fallback gira o palco).
-- **Desktop**: WASD/setas anda, arrastar olha, Shift corre.
-- Dá para **entrar na água** — anda mais devagar e a tela ganha o tom da água.
-- Botão ⌂ volta para a escolha de mundos.
+Nada do jogo antigo foi reaproveitado (sem mundos 3D, gameplay, HUD,
+loja ou recorde). Backup local do antigo fora do publicado:
+`backup-2026-12-20/` (não vai para o repositório).
 
 ## Tecnologia
-Three.js (WebGL) em um único `index.html`, sem build e sem assets externos:
-texturas procedurais geradas em canvas (areia, grama, rocha, casca, pedra,
-folha de palmeira, nuvens), shaders próprios de céu (atmosfera, nuvens,
-sol/lua/estrelas/Via Láctea), água (profundidade real via heightmap,
-espuma na margem, cáusticas, reflexo do céu e glitter do sol/lua), grama
-instanciada com vento (15–22 mil lâminas no vale), vegetação instanciada
-com balanço, sombras suaves de alta resolução, pós-processamento
-cinematográfico (bloom, vinheta, aberração cromática sutil, grão de filme,
-correção de cor) e **qualidade adaptativa** (resolução dinâmica conforme o
-FPS do aparelho, selo AUTO na tela). **PWA instalável** (manifest + ícones +
-service worker): abre em tela cheia, sem barra de URL, orientação landscape.
 
-Limite honesto: é o máximo prático de WebGL no navegador — geometria e
-texturas procedurais estilizadas-realistas, não assets fotogramétricos de
-Unreal Engine. A qualidade escala com a GPU do aparelho.
+HTML/CSS/JS puro em um único `index.html`, sem dependências externas.
+Os Mundos I e III são desenhados em canvas (as imagens de referência
+não são usadas como fundo), com `requestAnimationFrame`, pausa ao sair
+do mundo e
+respeito a `prefers-reduced-motion`. PWA instalável (manifest + ícones
++ service worker). Tela cheia ao tocar em Jogar quando o navegador
+permite, sem travar se não permitir. Funciona no celular (retrato e
+paisagem) e no desktop.
 
-## Roadmap (próximas partes)
-- [ ] Login Google Play Games (botão já na entrada, estrutura pronta)
-- [ ] Personagem / gameplay sobre os mundos
-- [ ] Online com até 3 amigos (salas em tempo real — precisa servidor)
-- [ ] Monetização: skins premium, passe de temporada, anúncios recompensados
-- [ ] App Android
+## Próxima etapa
+
+Criar o Mundo II e/ou o gameplay — por partes, como o Bruno pedir,
+depois do veredito dele nos Mundos I e III vivos.

@@ -1,0 +1,56 @@
+{
+  "source": "Poly Haven (https://polyhaven.com)",
+  "license": "CC0 1.0 Universal (domínio público)",
+  "api": "https://api.polyhaven.com",
+  "fetched_at": "2026-12-20",
+  "assets": [
+    {
+      "slug": "stone_block_wall",
+      "file": "assets/textures/stone-block-wall.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 610046,
+      "final_size_px": 768,
+      "final_bytes": 8792,
+      "treatment": "mono_dark",
+      "page": "https://polyhaven.com/a/stone_block_wall"
+    },
+    {
+      "slug": "old_wood_floor",
+      "file": "assets/textures/old-wood.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 755937,
+      "final_size_px": 512,
+      "final_bytes": 11148,
+      "treatment": "mono_dark",
+      "page": "https://polyhaven.com/a/old_wood_floor"
+    },
+    {
+      "slug": "rock_ground",
+      "file": "assets/textures/rock-ground.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 817925,
+      "final_size_px": 512,
+      "final_bytes": 74378,
+      "treatment": "mono_dark",
+      "page": "https://polyhaven.com/a/rock_ground"
+    },
+    {
+      "slug": "grass_ground",
+      "file": "assets/textures/grass-ground.webp",
+      "map": "Diffuse",
+      "source_resolution": "1k",
+      "source_format": "jpg",
+      "source_bytes": 876584,
+      "final_size_px": 768,
+      "final_bytes": 4838,
+      "treatment": "violet_night",
+      "page": "https://polyhaven.com/a/grass_ground"
+    }
+  ]
+}
