@@ -1,1 +1,313 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>LUMIA</title><style>html,body{height:100%;margin:0;background:#ffffff}</style></head><body></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0714">
+<title>LUMIA — a descida da última luz</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0b0714}
+  body{font-family:Georgia,'Times New Roman',serif;color:#fff}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(4,2,12,.55) 100%)}
+  .ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px;pointer-events:none}
+  .kicker{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;
+    letter-spacing:.55em;text-indent:.55em;text-transform:uppercase;
+    color:rgba(255,214,170,.75);opacity:0;animation:rise 1.6s .3s ease forwards}
+  h1{font-weight:400;font-size:clamp(56px,14vw,128px);line-height:1;
+    letter-spacing:.32em;text-indent:.32em;margin:18px 0 10px;
+    background:linear-gradient(180deg,#fff8ec 20%,#ffd9a0 55%,#ff9d6c 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(255,170,90,.35));
+    opacity:0;animation:rise 1.8s .55s ease forwards}
+  .sub{font-style:italic;font-size:clamp(15px,3.6vw,21px);color:rgba(255,238,220,.88);
+    letter-spacing:.08em;opacity:0;animation:rise 1.8s .9s ease forwards}
+  .rule{width:min(220px,50vw);height:1px;margin:30px auto 34px;
+    background:linear-gradient(90deg,transparent,rgba(255,205,150,.8),transparent);
+    opacity:0;animation:rise 1.8s 1.15s ease forwards}
+  #play{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,214,170,.65);
+    background:rgba(20,10,34,.38);backdrop-filter:blur(6px);color:#ffe9cf;
+    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;font-weight:600;
+    letter-spacing:.42em;text-indent:.42em;padding:17px 52px 17px 52px;border-radius:999px;
+    box-shadow:0 0 0 rgba(255,180,100,0),inset 0 0 18px rgba(255,180,100,.08);
+    transition:transform .25s ease,box-shadow .35s ease,background .35s ease;
+    opacity:0;animation:rise 1.8s 1.35s ease forwards,pulse 3.2s 3.4s ease-in-out infinite}
+  #play:hover,#play:focus-visible{background:rgba(60,28,60,.55);
+    box-shadow:0 0 34px rgba(255,170,90,.45),inset 0 0 22px rgba(255,190,120,.16);
+    transform:translateY(-2px);outline:none}
+  #play:active{transform:translateY(0) scale(.985)}
+  .hint{margin-top:20px;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-size:11px;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;
+    color:rgba(255,230,205,.5);opacity:0;animation:rise 1.8s 1.6s ease forwards}
+  #sound{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:5;
+    width:44px;height:44px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(255,220,180,.35);background:rgba(16,8,30,.4);
+    backdrop-filter:blur(6px);color:rgba(255,233,207,.9);font-size:18px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .3s ease,border-color .3s ease}
+  #sound:hover{background:rgba(60,28,60,.55);border-color:rgba(255,220,180,.7)}
+  #toast{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));
+    transform:translate(-50%,16px);z-index:6;pointer-events:none;
+    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;
+    letter-spacing:.18em;color:#ffe9cf;background:rgba(18,9,34,.72);
+    border:1px solid rgba(255,214,170,.4);border-radius:999px;padding:12px 24px;
+    opacity:0;transition:opacity .45s ease,transform .45s ease;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .fadeout{transition:opacity 1.1s ease;opacity:0!important}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,170,90,.18),inset 0 0 18px rgba(255,180,100,.08)}
+    50%{box-shadow:0 0 30px rgba(255,170,90,.42),inset 0 0 22px rgba(255,190,120,.16)}}
+  @media (orientation:landscape) and (max-height:500px){
+    h1{font-size:clamp(44px,11vh,84px);margin:8px 0 4px}
+    .rule{margin:16px auto 18px}.hint{display:none}
+    #play{padding:13px 42px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .kicker,h1,.sub,.rule,#play,.hint{animation-duration:.01s;animation-delay:0s}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+
+<button id="sound" type="button" aria-label="Som ligado ou desligado" title="Som">♪</button>
+
+<main class="ui" id="ui">
+  <p class="kicker">Trilogia da Última Luz</p>
+  <h1>LUMIA</h1>
+  <p class="sub">a descida da última luz</p>
+  <div class="rule"></div>
+  <button id="play" type="button">DESCER</button>
+  <p class="hint">um toque · fluxo infinito</p>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, DPR = 1, t = 0, last = performance.now();
+  let stars = [], motes = [], descent = 0, descending = false;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    seed();
+  }
+  function seed() {
+    const n = Math.round(Math.min(220, W * H / 9000));
+    stars = Array.from({length: n}, () => ({
+      x: Math.random() * W, y: Math.random() * H * 0.62,
+      r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2,
+      s: 0.4 + Math.random() * 1.4
+    }));
+    motes = Array.from({length: 46}, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 2.2 + 0.6, vx: -6 - Math.random() * 14,
+      vy: -3 - Math.random() * 8, p: Math.random() * Math.PI * 2
+    }));
+  }
+
+  // Dune ridge: layered sine silhouette, phase drifts slowly for parallax life.
+  function ridge(baseY, amp, f1, f2, phase) {
+    ctx.beginPath();
+    ctx.moveTo(-4, H + 4);
+    for (let x = -4; x <= W + 4; x += 6) {
+      const y = baseY
+        + Math.sin(x * f1 + phase) * amp
+        + Math.sin(x * f2 + phase * 1.7 + 1.3) * amp * 0.45;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W + 4, H + 4);
+    ctx.closePath();
+  }
+  function ridgeY(x, baseY, amp, f1, f2, phase) {
+    return baseY + Math.sin(x * f1 + phase) * amp
+      + Math.sin(x * f2 + phase * 1.7 + 1.3) * amp * 0.45;
+  }
+
+  function draw(dt) {
+    t += dt;
+    if (descending) descent = Math.min(1, descent + dt * 0.45);
+    const speed = 1 + descent * 9;               // world rushes past on DESCER
+    const horizon = H * 0.68;
+
+    // Sky: deep indigo -> violet -> ember at the horizon.
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#070313');
+    sky.addColorStop(0.38, '#1d0f3d');
+    sky.addColorStop(0.62, '#4a1e52');
+    sky.addColorStop(0.78, '#93395c');
+    sky.addColorStop(0.9, '#e0684e');
+    sky.addColorStop(1, '#f59a5c');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars fade near the horizon glow.
+    for (const s of stars) {
+      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+      const fade = Math.max(0, 1 - s.y / (H * 0.62));
+      ctx.globalAlpha = tw * fade * 0.9;
+      ctx.fillStyle = '#fff4e0';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // The last light: low sun with layered glow.
+    const sunX = W * 0.5, sunY = horizon - H * 0.045, sunR = Math.min(W, H) * 0.075;
+    const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 7);
+    glow.addColorStop(0, 'rgba(255,196,120,0.85)');
+    glow.addColorStop(0.25, 'rgba(255,150,90,0.38)');
+    glow.addColorStop(1, 'rgba(255,120,80,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(sunX - sunR * 7, sunY - sunR * 7, sunR * 14, sunR * 14);
+    const disc = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
+    disc.addColorStop(0, '#fff3d6'); disc.addColorStop(1, '#ffb066');
+    ctx.fillStyle = disc;
+    ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, 6.2832); ctx.fill();
+
+    // Dune layers, far to near, each darker and faster (parallax).
+    const layers = [
+      {y: horizon,            amp: H * 0.020, f1: 0.0016, f2: 0.0042, ph: t * 0.010 * speed, c: '#5c2a4e'},
+      {y: horizon + H * 0.07, amp: H * 0.030, f1: 0.0019, f2: 0.0050, ph: t * 0.020 * speed + 2.1, c: '#3d1c42'},
+      {y: horizon + H * 0.16, amp: H * 0.042, f1: 0.0023, f2: 0.0058, ph: t * 0.038 * speed + 4.4, c: '#241133'},
+      {y: horizon + H * 0.27, amp: H * 0.055, f1: 0.0027, f2: 0.0066, ph: t * 0.065 * speed + 6.9, c: '#12081f'}
+    ];
+    layers.forEach((L, i) => {
+      ridge(L.y, L.amp, L.f1, L.f2, L.ph);
+      ctx.fillStyle = L.c; ctx.fill();
+      // Rim of last light along each crest.
+      ctx.beginPath();
+      for (let x = -4; x <= W + 4; x += 6) {
+        const y = ridgeY(x, L.y, L.amp, L.f1, L.f2, L.ph);
+        x === -4 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(255,${170 - i * 22},110,${0.5 - i * 0.1})`;
+      ctx.lineWidth = 1.4; ctx.stroke();
+    });
+
+    // Messenger of light riding the near crest, trailing embers.
+    const near = layers[3];
+    const mx = W * 0.5 + Math.sin(t * 0.35) * W * 0.02;
+    const my = ridgeY(mx, near.y, near.amp, near.f1, near.f2, near.ph) - 10;
+    const trail = ctx.createLinearGradient(mx - W * 0.34, my, mx, my);
+    trail.addColorStop(0, 'rgba(255,180,100,0)');
+    trail.addColorStop(1, 'rgba(255,205,140,0.9)');
+    ctx.strokeStyle = trail; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const x = mx - (i / 24) * W * 0.34;
+      const y = ridgeY(x, near.y, near.amp, near.f1, near.f2, near.ph) - 10
+        + Math.sin(i * 0.7 + t * 6) * 2.2;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 42);
+    halo.addColorStop(0, 'rgba(255,240,210,0.95)');
+    halo.addColorStop(0.3, 'rgba(255,190,110,0.45)');
+    halo.addColorStop(1, 'rgba(255,160,90,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(mx, my, 42, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#fff8ea';
+    ctx.beginPath(); ctx.arc(mx, my, 4.6, 0, 6.2832); ctx.fill();
+
+    // Drifting ember motes.
+    for (const m of motes) {
+      m.x += m.vx * dt * speed; m.y += m.vy * dt + Math.sin(t * 1.6 + m.p) * 0.25;
+      if (m.x < -8) { m.x = W + 8; m.y = Math.random() * H; }
+      if (m.y < -8) m.y = H + 8;
+      ctx.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + m.p));
+      ctx.fillStyle = '#ffcf96';
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    draw(reduced ? 0 : dt);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  addEventListener('orientationchange', () => setTimeout(resize, 60));
+  resize();
+  requestAnimationFrame(frame);
+
+  // DESCER: brief descent rush, then an honest "em breve" — no fake gameplay.
+  const play = document.getElementById('play');
+  const ui = document.getElementById('ui');
+  const toast = document.getElementById('toast');
+  let toastTimer = 0;
+  play.addEventListener('click', () => {
+    if (descending) return;
+    descending = true;
+    ui.classList.add('fadeout');
+    setTimeout(() => {
+      toast.textContent = 'A descida começa em breve ✦';
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        ui.classList.remove('fadeout');
+        descending = false; descent = 0;
+      }, 2600);
+    }, 1150);
+  });
+
+  // Sound toggle placeholder: ambient wind generated locally, no assets.
+  const soundBtn = document.getElementById('sound');
+  let audio = null, soundOn = false;
+  soundBtn.addEventListener('click', () => {
+    try {
+      if (!audio) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('sem áudio');
+        const ac = new AC();
+        const len = ac.sampleRate * 2;
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const d = buf.getChannelData(0);
+        let v = 0;
+        for (let i = 0; i < len; i++) {           // soft brown noise = wind
+          v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          d[i] = v * 3.2;
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 420;
+        const gain = ac.createGain(); gain.gain.value = 0;
+        const lfo = ac.createOscillator(); lfo.frequency.value = 0.09;
+        const lfoGain = ac.createGain(); lfoGain.gain.value = 140;
+        lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
+        src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+        src.start(); lfo.start();
+        audio = {ac, gain};
+      }
+      soundOn = !soundOn;
+      audio.ac.resume();
+      audio.gain.gain.linearRampToValueAtTime(
+        soundOn ? 0.16 : 0, audio.ac.currentTime + 0.8);
+      soundBtn.textContent = soundOn ? '♫' : '♪';
+      soundBtn.style.opacity = soundOn ? '1' : '0.65';
+    } catch (e) {
+      toast.textContent = 'Som indisponível neste aparelho';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+  });
+  soundBtn.style.opacity = '0.65';
+})();
+</script>
+</body>
+</html>
