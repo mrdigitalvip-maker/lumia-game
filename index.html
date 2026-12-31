@@ -4,16 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#050816">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>LUMIA — a descida da última luz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#050816;color:#eaf6ff;
     font-family:Georgia,'Times New Roman',serif}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
-  .vignette{position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(2,4,18,.55) 100%)}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at 50% 42%,transparent 50%,rgba(2,4,18,.58) 100%)}
 
-  /* ---------- top bar: small buttons, never center ---------- */
+  /* ---------- top bar: botões pequenos, nunca no centro ---------- */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
     justify-content:space-between;gap:10px;
     padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
@@ -31,7 +37,7 @@
   .pill.icon{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:15px}
   .pill[hidden]{display:none}
 
-  /* ---------- title block ---------- */
+  /* ---------- título (jogo) ---------- */
   .hero{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
     justify-content:center;text-align:center;pointer-events:none;padding:0 20px;
     transition:opacity 1.1s ease,transform 1.1s ease}
@@ -56,7 +62,67 @@
     pointer-events:none;transition:opacity .8s ease;animation:fadeIn 1.6s ease 1.4s both}
   .hint.gone{opacity:0}
 
-  /* ---------- login panel ---------- */
+  /* ---------- WEBSITE (navegador normal): apresentação + baixar ---------- */
+  .site{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:76px 22px 30px;
+    background:linear-gradient(180deg,rgba(3,5,26,.30),rgba(3,5,26,0) 34%,rgba(3,5,26,0) 62%,rgba(3,5,26,.55))}
+  body.mode-site .site{display:flex}
+  body.mode-site .game-ui{display:none!important}
+  body.mode-game .site{display:none!important}
+  .site h1{font-size:clamp(52px,13vw,124px)}
+  .site .pitch{max-width:560px;margin-top:14px;font:400 clamp(14px,2.6vw,17px)/1.65
+    -apple-system,'Segoe UI',Roboto,sans-serif;color:#d8efff;
+    text-shadow:0 2px 16px rgba(0,8,36,.9);animation:rise 1.5s cubic-bezier(.2,.7,.2,1) .95s both}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;
+    animation:rise 1.5s cubic-bezier(.2,.7,.2,1) 1.1s both}
+  .chip{border:1px solid rgba(125,225,255,.35);background:rgba(10,18,48,.42);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;
+    padding:7px 13px;font:600 11px/1 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.14em;text-transform:uppercase;color:#cfeeff}
+  .download{margin-top:26px;border:1px solid rgba(150,232,255,.8);cursor:pointer;border-radius:999px;
+    padding:17px 38px;font:700 14px/1 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.26em;text-indent:.26em;color:#04263c;
+    background:linear-gradient(180deg,#d6f5ff,#5fc9f2);
+    box-shadow:0 10px 40px rgba(70,190,250,.45),0 0 0 0 rgba(120,220,255,.5);
+    animation:rise 1.5s cubic-bezier(.2,.7,.2,1) 1.25s both,pulse 2.6s ease-in-out 2.2s infinite;
+    transition:transform .15s}
+  .download:active{transform:scale(.97)}
+  .site .note{margin-top:16px;font:400 12.5px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif;
+    color:rgba(190,228,255,.85);text-shadow:0 1px 10px rgba(0,8,36,.9);
+    animation:fadeIn 1.6s ease 1.5s both}
+  @keyframes pulse{0%,100%{box-shadow:0 10px 40px rgba(70,190,250,.45),0 0 0 0 rgba(120,220,255,.45)}
+    50%{box-shadow:0 10px 46px rgba(70,190,250,.6),0 0 0 14px rgba(120,220,255,0)}}
+
+  /* instruções de instalação (quando o prompt nativo não existe) */
+  .install-help{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:35;
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;
+    width:min(420px,calc(100vw - 32px));border-radius:18px;padding:18px 20px;text-align:left;
+    background:linear-gradient(165deg,rgba(18,30,72,.85),rgba(8,14,40,.9));
+    border:1px solid rgba(130,220,255,.35);box-shadow:0 24px 70px rgba(0,0,10,.6);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    font:400 13.5px/1.65 -apple-system,'Segoe UI',Roboto,sans-serif;color:#e2f4ff}
+  .install-help.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .install-help b{color:#9fe6ff}
+  .install-help button{display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
+    color:#9fd6f5;font:600 12px/1 -apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.18em;padding:6px}
+
+  /* ---------- aviso: vire o aparelho (jogo em retrato) ---------- */
+  .rotate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:20px;text-align:center;padding:30px;
+    background:rgba(3,6,26,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .rotate .phone{width:52px;height:88px;border:3px solid #8fe0ff;border-radius:12px;position:relative;
+    box-shadow:0 0 34px rgba(90,200,255,.5);animation:turn 2.2s ease-in-out infinite}
+  .rotate .phone::after{content:'';position:absolute;left:50%;bottom:7px;width:16px;height:3px;
+    transform:translateX(-50%);border-radius:2px;background:#8fe0ff}
+  .rotate p{font-style:italic;font-size:19px;color:#e6f5ff}
+  .rotate small{font:500 11px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.3em;
+    text-transform:uppercase;color:rgba(180,228,255,.8)}
+  @keyframes turn{0%,28%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
+  @media (orientation:portrait) and (pointer:coarse){
+    body.mode-game .rotate{display:flex}
+  }
+
+  /* ---------- login ---------- */
   .scrim{position:fixed;inset:0;z-index:30;background:rgba(3,6,24,.45);
     backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
     display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .45s ease}
@@ -88,7 +154,6 @@
   .panel .close{display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
     color:#9fd6f5;font:600 12px/1 -apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.18em;padding:6px}
 
-  /* ---------- toast ---------- */
   .toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));z-index:40;
     transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease;
     background:rgba(10,20,54,.66);border:1px solid rgba(135,222,255,.4);border-radius:999px;
@@ -99,17 +164,20 @@
   @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
-  @media (max-height:480px){ /* landscape phones */
+  @media (max-height:480px){
     h1{font-size:clamp(42px,17vh,84px);margin:6px 0 2px}
     .rule{margin:9px auto 8px}.subtitle{font-size:16px}
     .hint{display:none}.panel{padding:20px 22px 16px}
+    .site{padding-top:58px}.site .pitch{margin-top:8px}
+    .chips{margin-top:12px}.download{margin-top:16px;padding:14px 30px}
   }
   @media (max-width:430px){
     .pill{padding:8px 11px;font-size:11.5px}
     .kicker{letter-spacing:.34em;text-indent:.34em}
   }
   @media (prefers-reduced-motion:reduce){
-    .kicker,h1,.subtitle,.rule,.hint,.topbar{animation:none}
+    .kicker,h1,.subtitle,.rule,.hint,.topbar,.site .pitch,.chips,.download{animation:none}
+    .rotate .phone{animation:none;transform:rotate(90deg)}
   }
 </style>
 </head>
@@ -119,20 +187,45 @@
 
 <header class="topbar">
   <button class="pill icon" id="soundBtn" aria-label="Ligar ou desligar o som" title="Som">♪</button>
-  <nav class="top-actions">
+  <nav class="top-actions game-ui">
     <button class="pill" id="guestBtn">Entrar como convidado</button>
     <button class="pill primary" id="loginBtn">Fazer login</button>
     <button class="pill" id="backBtn" hidden>← Entrada</button>
   </nav>
 </header>
 
-<main class="hero" id="hero">
+<!-- WEBSITE: navegador normal vê a apresentação e baixa o jogo -->
+<section class="site" id="site">
+  <div class="kicker">Trilogia da Última Luz</div>
+  <h1>LUMIA</h1>
+  <div class="subtitle">a descida da última luz</div>
+  <p class="pitch">Um mensageiro desce dunas de noite azul sobre uma prancha de luz,
+    atravessando o mosaico vivo até o portal. Um toque, fluxo infinito —
+    o jogo abre pelo aplicativo instalado, deitado e em tela cheia.</p>
+  <div class="chips">
+    <span class="chip">Um toque</span>
+    <span class="chip">Fluxo infinito</span>
+    <span class="chip">Joga offline</span>
+  </div>
+  <button class="download" id="downloadBtn">BAIXAR O JOGO</button>
+  <div class="note" id="siteNote">Grátis · instala em segundos · depois é só abrir pelo ícone</div>
+</section>
+<div class="install-help" id="installHelp"></div>
+
+<!-- JOGO: app instalado (ou ?jogo=1) abre direto aqui -->
+<main class="hero game-ui" id="hero">
   <div class="kicker">Trilogia da Última Luz</div>
   <h1>LUMIA</h1>
   <div class="rule"></div>
   <div class="subtitle">a descida da última luz</div>
 </main>
-<div class="hint" id="hint">toque em qualquer lugar · a música começa</div>
+<div class="hint game-ui" id="hint">toque em qualquer lugar · a música começa</div>
+
+<div class="rotate" id="rotate" aria-hidden="true">
+  <div class="phone"></div>
+  <p>Vire o aparelho</p>
+  <small>LUMIA se joga deitado</small>
+</div>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="Fazer login">
   <form class="panel" id="loginForm">
@@ -157,92 +250,128 @@
 <script>
 'use strict';
 /* ================================================================
-   LUMIA — entrada na vibe Mosaic (Voyage): noite índigo profunda,
-   cortina de milhares de pontos de luz ciano caindo em fluxos
-   verticais (mosaico vivo), dunas escuras em parallax, mensageiro
-   luminoso descendo com rastro de luz.
-   Música 100% gerada via WebAudio (nenhum arquivo, nada de
-   terceiros): trilha de entrada ~45s em loop suave, continua no
-   login, crossfade para trilha calma ao entrar no jogo.
+   LUMIA — UMA viagem contínua pelas três referências, em loop:
+   fase 1 · descida nas dunas azuis sob a cortina do mosaico
+   fase 2 · o portal mosaico colossal surge à frente e cresce
+            até o mensageiro atravessá-lo (clarão de passagem)
+   fase 3 · vista de entrada: vale aberto, caminho de luz,
+            pilares de luz passando dos lados → volta à fase 1
+   Animação VIVA: viagem para frente sem parar, dunas fluindo em
+   parallax forte, cortina escorrendo e derivando, câmera balan-
+   çando, rastro de luz, partículas e vento passando rápido.
+   Cores das referências: noite índigo profunda, pontos ciano,
+   dunas escuras.
+   Navegador normal = WEBSITE (apresentação + Baixar).
+   App instalado / ?jogo=1 = JOGO direto (login no topo, deitado).
+   Música 100% gerada via WebAudio (nenhum arquivo): entrada ~45s
+   em loop, continua no login, crossfade ao entrar.
    ================================================================ */
+
+/* ---------- modo: site x jogo ---------- */
+const params = new URLSearchParams(location.search);
+const installed =
+  matchMedia('(display-mode: standalone)').matches ||
+  matchMedia('(display-mode: fullscreen)').matches ||
+  matchMedia('(display-mode: minimal-ui)').matches ||
+  navigator.standalone === true;
+const IS_GAME = installed || params.get('jogo') === '1' || params.get('app') === '1';
+document.body.classList.add(IS_GAME ? 'mode-game' : 'mode-site');
 
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W = 0, H = 0, DPR = 1;
+let W = 0, H = 0;
 
-/* ---------------- cena ---------------- */
-const stars = [];
-const streams = [];   // fluxos verticais do mosaico
-const embers = [];    // rastro do mensageiro
-const dust = [];      // poeira luminosa
-let speedBoost = 1, speedTarget = 1;   // acelera ao entrar no jogo
-let tGlobal = 0;
+/* ---------- estado da viagem ---------- */
+const stars = [], streams = [], embers = [], dust = [], streaks = [], beacons = [], trail = [];
+let speedBoost = 1, speedTarget = 1;        // acelera ao entrar no jogo
+let tGlobal = 0, journeyT = 0;              // relógio da viagem (fases)
+const CYCLE = 60;                           // loop completo das 3 fases (s)
+let shooting = null, nextShoot = 6;
+
+function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+/* pesos das fases ao longo do ciclo de 60s */
+function phases() {
+  const t = journeyT % CYCLE;
+  const portalIn = smooth(16, 30, t);            // portal surge e cresce
+  const portalOut = smooth(37.5, 41, t);         // atravessou
+  const vista = smooth(39, 45, t) * (1 - smooth(55, 59.5, t));
+  const flash = Math.exp(-Math.pow(t - 38.6, 2) / 0.55); // clarão da passagem
+  return { t, portal: portalIn * (1 - portalOut), portalGrow: portalIn,
+           vista, flash, curtain: 1 - vista * 0.55 };
+}
 
 function resize() {
-  DPR = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, 1.75);
   W = innerWidth; H = innerHeight;
-  canvas.width = Math.round(W * DPR);
-  canvas.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   seed();
 }
 function seed() {
   stars.length = 0;
-  const nStars = Math.round(Math.min(260, W * H / 6500));
-  for (let i = 0; i < nStars; i++) stars.push({
-    x: Math.random() * W, y: Math.random() * H * 0.62,
-    r: 0.4 + Math.random() * 1.3, p: Math.random() * Math.PI * 2,
-    s: 0.4 + Math.random() * 1.4
+  const n = Math.round(Math.min(280, W * H / 6000));
+  for (let i = 0; i < n; i++) stars.push({
+    x: Math.random() * W, y: Math.random() * H * 0.6,
+    r: 0.4 + Math.random() * 1.3, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.4
   });
   streams.length = 0;
-  // colunas do mosaico: espaçamento regular = grade viva de pontos
-  const gap = Math.max(16, Math.min(26, W / 56));
-  const cols = Math.ceil(W / gap) + 1;
+  const gap = Math.max(17, Math.min(27, W / 54));
+  const cols = Math.ceil(W / gap) + 2;
   for (let c = 0; c < cols; c++) {
-    const depth = Math.random();               // 0 longe … 1 perto
+    const depth = Math.random();
     streams.push({
-      x: c * gap + (Math.random() - 0.5) * 4,
-      depth,
-      speed: 26 + depth * 95 + Math.random() * 30,   // px/s caindo
+      x: c * gap, depth,
+      fall: 55 + depth * 150 + Math.random() * 45,     // escorre rápido
+      drift: 8 + depth * 42,                            // deriva p/ trás (viagem)
       phase: Math.random() * 1000,
       dotGap: 13 + (1 - depth) * 12,
       size: 0.9 + depth * 1.9,
-      hue: 188 + Math.random() * 22            // ciano → azul
+      hue: 188 + Math.random() * 22
     });
   }
   dust.length = 0;
-  for (let i = 0; i < 70; i++) dust.push({
+  for (let i = 0; i < 90; i++) dust.push({
     x: Math.random() * W, y: Math.random() * H,
-    r: 0.6 + Math.random() * 1.8, vx: -4 - Math.random() * 9,
-    vy: 3 + Math.random() * 8, p: Math.random() * Math.PI * 2
+    r: 0.6 + Math.random() * 1.9, vx: -26 - Math.random() * 70,
+    vy: 4 + Math.random() * 12, p: Math.random() * 6.28
   });
+  streaks.length = 0;
+  for (let i = 0; i < 26; i++) streaks.push({
+    x: Math.random() * W, y: Math.random() * H * 0.92,
+    len: 26 + Math.random() * 90, v: 340 + Math.random() * 620,
+    a: 0.05 + Math.random() * 0.16
+  });
+  beacons.length = 0;
+  for (let i = 0; i < 5; i++) beacons.push({ x: (i / 5 + Math.random() * 0.1) * W * 1.6, s: 0.6 + Math.random() * 0.9 });
 }
 
-/* crista de duna: soma de senos, determinística por camada */
-function duneY(layer, x, t) {
-  const base = H * layer.base;
-  const drift = t * layer.drift * speedBoost;
-  return base
-    + Math.sin((x + drift) * layer.f1 + layer.p1) * layer.a1
-    + Math.sin((x + drift * 0.6) * layer.f2 + layer.p2) * layer.a2;
-}
+/* ---------- dunas fluindo (parallax forte, offsets acumulados) ---------- */
 const layers = [
-  { base: 0.66, a1: 26, a2: 12, f1: 0.0016, f2: 0.0042, p1: 1.7, p2: 0.4, drift: 3,  fill: '#101c46', crest: 'rgba(110,200,250,0.20)' },
-  { base: 0.74, a1: 34, a2: 15, f1: 0.0013, f2: 0.0036, p1: 4.1, p2: 2.2, drift: 6,  fill: '#0b1538', crest: 'rgba(120,212,255,0.28)' },
-  { base: 0.83, a1: 42, a2: 18, f1: 0.0011, f2: 0.0031, p1: 0.6, p2: 5.0, drift: 11, fill: '#070f2c', crest: 'rgba(140,224,255,0.40)' },
-  { base: 0.93, a1: 50, a2: 22, f1: 0.0009, f2: 0.0026, p1: 2.9, p2: 1.1, drift: 19, fill: '#04081e', crest: 'rgba(165,235,255,0.55)' }
+  { base: 0.64, a1: 26, a2: 12, f1: 0.0016, f2: 0.0042, p1: 1.7, p2: 0.4, speed: 16,  off: 0, fill: '#101c46', crest: 'rgba(110,200,250,0.20)' },
+  { base: 0.73, a1: 34, a2: 15, f1: 0.0013, f2: 0.0036, p1: 4.1, p2: 2.2, speed: 42,  off: 0, fill: '#0b1538', crest: 'rgba(120,212,255,0.28)' },
+  { base: 0.83, a1: 42, a2: 18, f1: 0.0011, f2: 0.0031, p1: 0.6, p2: 5.0, speed: 96,  off: 0, fill: '#070f2c', crest: 'rgba(140,224,255,0.40)' },
+  { base: 0.94, a1: 52, a2: 22, f1: 0.0009, f2: 0.0026, p1: 2.9, p2: 1.1, speed: 185, off: 0, fill: '#04081e', crest: 'rgba(165,235,255,0.55)' }
 ];
+function duneY(layer, x) {
+  const u = x + layer.off;
+  return H * layer.base
+    + Math.sin(u * layer.f1 + layer.p1) * layer.a1 * (H / 800 + 0.35)
+    + Math.sin(u * layer.f2 + layer.p2) * layer.a2 * (H / 800 + 0.35);
+}
+function duneSlope(layer, x) { return (duneY(layer, x + 6) - duneY(layer, x - 6)) / 12; }
 
-/* mensageiro: desliza sobre a crista da duna mais próxima */
+/* mensageiro viajando: posição viva, sobe/desce com a duna, inclina */
 function messengerPos(t) {
   const layer = layers[3];
-  const x = W * (0.5 + Math.sin(t * 0.11) * 0.30);
-  const y = duneY(layer, x, t) - 14 - Math.abs(Math.sin(t * 1.7)) * 5;
-  return { x, y };
+  const x = W * (0.40 + Math.sin(t * 0.23) * 0.055 + Math.sin(t * 0.071) * 0.04);
+  const y = duneY(layer, x) - 16 - Math.abs(Math.sin(t * 2.1)) * 6;
+  return { x, y, slope: duneSlope(layer, x) };
 }
 
-function drawSky(t) {
+/* ---------- céu ---------- */
+function drawSky(t, ph) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#03051a');
   g.addColorStop(0.34, '#071034');
@@ -250,51 +379,151 @@ function drawSky(t) {
   g.addColorStop(0.76, '#0d2a66');
   g.addColorStop(1, '#061238');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(-30, -30, W + 60, H + 60);
 
-  // brilho central do portal de luz
-  const px = W * 0.5, py = H * 0.40;
-  const rg = ctx.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * 0.55);
-  rg.addColorStop(0, 'rgba(70,190,255,0.20)');
-  rg.addColorStop(0.45, 'rgba(50,130,240,0.08)');
+  // brilho do horizonte — cresce na vista (fase 3)
+  const hx = W * 0.56, hy = H * 0.70;
+  const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(W, H) * (0.5 + ph.vista * 0.25));
+  rg.addColorStop(0, 'rgba(90,205,255,' + (0.16 + ph.vista * 0.20) + ')');
+  rg.addColorStop(0.45, 'rgba(50,130,240,0.07)');
   rg.addColorStop(1, 'rgba(0,0,40,0)');
   ctx.fillStyle = rg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(-30, -30, W + 60, H + 60);
 
-  // estrelas (apagam perto do horizonte)
+  // estrelas derivando devagar para trás (viagem)
   for (const s of stars) {
     const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
-    const fade = Math.max(0, 1 - s.y / (H * 0.62));
+    const fade = Math.max(0, 1 - s.y / (H * 0.6));
     ctx.globalAlpha = tw * fade * 0.9;
     ctx.fillStyle = '#dff2ff';
     ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
   }
   ctx.globalAlpha = 1;
+
+  // estrela cadente ocasional
+  if (!reduced && !shooting && t > nextShoot) {
+    shooting = { x: W * (0.35 + Math.random() * 0.6), y: H * Math.random() * 0.3,
+                 vx: -(520 + Math.random() * 380), vy: 190 + Math.random() * 140, life: 1 };
+    nextShoot = t + 7 + Math.random() * 9;
+  }
+  if (shooting) {
+    const s = shooting;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 0.16, s.y - s.vy * 0.16);
+    grad.addColorStop(0, 'rgba(230,250,255,' + (0.9 * s.life) + ')');
+    grad.addColorStop(1, 'rgba(120,210,255,0)');
+    ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * 0.16, s.y - s.vy * 0.16); ctx.stroke();
+    ctx.restore();
+  }
 }
 
-/* cortina do mosaico: pontos caindo em fluxos verticais;
-   o brilho ondula em ondas = mosaico vivo, mais forte no centro */
-function drawMosaic(t, dt) {
+/* ---------- fase 2: portal mosaico colossal à frente ----------
+   milhares de pontos formando um rosto/anel de luz no céu;
+   nasce pequeno no horizonte, cresce até engolir a tela. */
+function drawPortal(t, ph) {
+  if (ph.portal <= 0.003) return;
+  const grow = ph.portalGrow;
+  const ease = grow * grow * (3 - 2 * grow);
+  const cx = W * (0.60 - ease * 0.08);
+  const cy = H * (0.58 - ease * 0.20);
+  const R = (0.10 + ease * 0.95) * Math.max(W, H) * 0.52;   // raio final > tela
+  const alpha = ph.portal;
+
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const horizon = H * 0.80;
+
+  // halo do portal
+  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
+  halo.addColorStop(0, 'rgba(80,200,255,' + (0.20 * alpha) + ')');
+  halo.addColorStop(0.6, 'rgba(50,140,250,' + (0.08 * alpha) + ')');
+  halo.addColorStop(1, 'rgba(0,0,40,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 6.2832); ctx.fill();
+
+  // anéis de pontos do mosaico (grade polar viva, girando devagar)
+  const rings = 15;
+  for (let ring = 1; ring <= rings; ring++) {
+    const rr = R * (ring / rings);
+    const count = Math.max(10, Math.round(rr / 13));
+    const rot = t * (ring % 2 ? 0.030 : -0.022) + ring * 0.35;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * 6.2832 + rot;
+      // rosto: mais brilho onde ficariam olhos/boca do mosaico
+      const ex = Math.cos(a), ey = Math.sin(a);
+      const nx = ex * (ring / rings), ny = ey * (ring / rings); // posição no rosto
+      const eyeL = Math.exp(-(Math.pow(nx + 0.34, 2) + Math.pow(ny + 0.18, 2)) / 0.012);
+      const eyeR = Math.exp(-(Math.pow(nx - 0.34, 2) + Math.pow(ny + 0.18, 2)) / 0.012);
+      const mouth = Math.exp(-(Math.pow(nx, 2) + Math.pow(ny - 0.38, 2)) / 0.02);
+      const face = Math.min(1, eyeL + eyeR + mouth * 0.8);
+      const wave = 0.5 + 0.5 * Math.sin(a * 6 - t * 2.2 + ring * 0.8);
+      const edge = ring === rings ? 1 : 0.55;
+      const al = alpha * edge * (0.10 + wave * 0.30 + face * 0.75) * (0.35 + ease * 0.65);
+      if (al < 0.015) continue;
+      const x = cx + ex * rr, y = cy + ey * rr * 1.12;
+      ctx.globalAlpha = Math.min(1, al);
+      ctx.fillStyle = 'hsl(' + (192 + wave * 16) + ',100%,' + (64 + face * 26) + '%)';
+      ctx.beginPath();
+      ctx.arc(x, y, (1.1 + ease * 2.2) * (0.7 + wave * 0.6 + face), 0, 6.2832);
+      ctx.fill();
+    }
+  }
+  // fluxos verticais dentro do portal (a cortina concentrada nele)
+  const cols = 26;
+  for (let c = 0; c < cols; c++) {
+    const fx = cx + (c / (cols - 1) - 0.5) * R * 1.5;
+    const half = Math.sqrt(Math.max(0, 1 - Math.pow((fx - cx) / (R * 0.78), 2))) * R * 1.05;
+    if (half < 8) continue;
+    const gap = 15;
+    const off = (t * (90 + c * 3)) % gap;
+    for (let y = cy - half + off; y < cy + half; y += gap) {
+      const wave = 0.5 + 0.5 * Math.sin(y * 0.02 - t * 3 + c);
+      ctx.globalAlpha = alpha * (0.08 + wave * 0.30) * ease;
+      ctx.fillStyle = '#aee9ff';
+      ctx.beginPath(); ctx.arc(fx, y, 1.3 + wave * 1.4, 0, 6.2832); ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- cortina do mosaico escorrendo e derivando ---------- */
+function drawMosaic(t, dt, ph) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const horizon = H * 0.82;
   for (const st of streams) {
-    st.phase += st.speed * speedBoost * dt;
+    st.phase += st.fall * speedBoost * dt;
+    st.x -= st.drift * speedBoost * dt;
+    if (st.x < -30) st.x += W + 60;
+    // na vista (fase 3) a cortina se abre: centro limpa, lados ficam
+    const centerDist = Math.abs(st.x - W * 0.52) / (W * 0.5);
+    const openFactor = 1 - ph.vista * Math.max(0, 1 - centerDist * 1.7) * 0.85;
     const centerGlow = 1 - Math.min(1, Math.abs(st.x - W * 0.5) / (W * 0.62));
-    const baseAlpha = (0.10 + st.depth * 0.5) * (0.45 + centerGlow * 0.85);
+    const baseAlpha = (0.10 + st.depth * 0.5) * (0.45 + centerGlow * 0.85) * ph.curtain * openFactor;
+    if (baseAlpha < 0.01) continue;
     const offset = st.phase % st.dotGap;
+    const streak = Math.min(14, st.fall * speedBoost * 0.055); // ponto vira risco na velocidade
     for (let y = -st.dotGap + offset; y < horizon; y += st.dotGap) {
-      const wave = 0.5 + 0.5 * Math.sin(y * 0.016 - t * 1.9 + st.x * 0.011);
-      const wave2 = 0.5 + 0.5 * Math.sin(y * 0.005 + t * 0.7 - st.x * 0.004);
+      const wave = 0.5 + 0.5 * Math.sin(y * 0.016 - t * 2.4 + st.x * 0.011);
+      const wave2 = 0.5 + 0.5 * Math.sin(y * 0.005 + t * 0.9 - st.x * 0.004);
       const horizonFade = Math.max(0, 1 - Math.pow(y / horizon, 3.2));
       const a = baseAlpha * (0.25 + wave * wave2 * 1.15) * horizonFade;
       if (a < 0.012) continue;
       const r = st.size * (0.7 + wave * 0.7);
       ctx.globalAlpha = Math.min(1, a);
       ctx.fillStyle = 'hsl(' + st.hue + ',100%,' + (62 + wave * 22) + '%)';
-      ctx.beginPath(); ctx.arc(st.x, y, r, 0, 6.2832); ctx.fill();
-      if (a > 0.34) { // halo nos pontos mais vivos
-        ctx.globalAlpha = a * 0.22;
+      if (streak > 3) {
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = r * 1.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(st.x, y - streak); ctx.lineTo(st.x, y); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(st.x, y, r, 0, 6.2832); ctx.fill();
+      }
+      if (a > 0.36) {
+        ctx.globalAlpha = a * 0.20;
         ctx.beginPath(); ctx.arc(st.x, y, r * 3.4, 0, 6.2832); ctx.fill();
       }
     }
@@ -303,92 +532,180 @@ function drawMosaic(t, dt) {
   ctx.globalAlpha = 1;
 }
 
-function drawDunes(t) {
+/* ---------- faróis passando ao longe (marcos da viagem) ---------- */
+function drawBeacons(t, dt) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const layer = layers[1];
+  for (const b of beacons) {
+    b.x -= 30 * speedBoost * dt;
+    if (b.x < -80) { b.x = W + 80 + Math.random() * W * 0.5; b.s = 0.6 + Math.random() * 0.9; }
+    const y = duneY(layer, b.x);
+    const hgt = 54 * b.s * (H / 800 + 0.4);
+    const pulse = 0.6 + 0.4 * Math.sin(t * 1.8 + b.x * 0.01);
+    const grad = ctx.createLinearGradient(b.x, y - hgt, b.x, y);
+    grad.addColorStop(0, 'rgba(160,235,255,' + (0.75 * pulse) + ')');
+    grad.addColorStop(1, 'rgba(80,180,255,0)');
+    ctx.strokeStyle = grad; ctx.lineWidth = 2.4 * b.s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x, y - hgt); ctx.stroke();
+    const halo = ctx.createRadialGradient(b.x, y - hgt, 0, b.x, y - hgt, 26 * b.s);
+    halo.addColorStop(0, 'rgba(200,245,255,' + (0.8 * pulse) + ')');
+    halo.addColorStop(1, 'rgba(80,180,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(b.x, y - hgt, 26 * b.s, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- fase 3: caminho de luz + pilares da vista ---------- */
+function drawVista(t, dt, ph) {
+  if (ph.vista <= 0.003) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // caminho de luz convergindo no horizonte
+  const vx = W * 0.56, vy = H * 0.70;
+  const grad = ctx.createLinearGradient(0, H, 0, vy);
+  grad.addColorStop(0, 'rgba(120,220,255,' + (0.20 * ph.vista) + ')');
+  grad.addColorStop(1, 'rgba(120,220,255,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.18, H + 4); ctx.lineTo(vx - 14, vy);
+  ctx.lineTo(vx + 14, vy); ctx.lineTo(W * 0.92, H + 4);
+  ctx.closePath(); ctx.fill();
+  // pontos do caminho correndo em direção ao horizonte
+  for (let i = 0; i < 46; i++) {
+    const p = ((i / 46) + (t * 0.055 * speedBoost) % (1 / 46) * 46) % 1;
+    const y = vy + Math.pow(p, 1.7) * (H - vy + 30);
+    const spread = 12 + Math.pow(p, 1.7) * W * 0.34;
+    const side = i % 2 ? 1 : -1;
+    const x = vx + side * spread * (0.35 + ((i * 37) % 10) / 14);
+    ctx.globalAlpha = ph.vista * (0.15 + p * 0.65);
+    ctx.fillStyle = '#bdefff';
+    ctx.beginPath(); ctx.arc(x, y, 0.8 + p * 2.6, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function drawDunes() {
   for (const layer of layers) {
     ctx.beginPath();
-    ctx.moveTo(-4, H + 4);
-    for (let x = -4; x <= W + 8; x += 7) ctx.lineTo(x, duneY(layer, x, t));
-    ctx.lineTo(W + 4, H + 4);
+    ctx.moveTo(-30, H + 30);
+    for (let x = -30; x <= W + 30; x += 7) ctx.lineTo(x, duneY(layer, x));
+    ctx.lineTo(W + 30, H + 30);
     ctx.closePath();
     ctx.fillStyle = layer.fill;
     ctx.fill();
-    // fio de luz na crista
     ctx.beginPath();
-    for (let x = -4; x <= W + 8; x += 7) {
-      const y = duneY(layer, x, t);
-      if (x === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    for (let x = -30; x <= W + 30; x += 7) {
+      const y = duneY(layer, x);
+      if (x === -30) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.strokeStyle = layer.crest;
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
+  // grãos de luz na duna próxima, passando rápido sob a prancha
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const near = layers[3];
+  for (let i = 0; i < 60; i++) {
+    const gx = ((i * 173.3 - near.off * 1.0) % (W + 80) + W + 80) % (W + 80) - 40;
+    const gy = duneY(near, gx) + 8 + ((i * 53) % 46);
+    ctx.globalAlpha = 0.10 + ((i * 29) % 10) / 45;
+    ctx.fillStyle = '#9fe2ff';
+    ctx.beginPath(); ctx.arc(gx, gy, 1.1, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
 }
 
+/* ---------- mensageiro viajando + rastro de luz ---------- */
 function drawMessenger(t, dt) {
   const m = messengerPos(t);
-  // emite brasas do rastro
   if (!reduced) {
-    for (let i = 0; i < 3; i++) embers.push({
-      x: m.x - 6 - Math.random() * 8, y: m.y + 6 + Math.random() * 5,
-      vx: -34 - Math.random() * 55, vy: 8 + Math.random() * 26,
-      life: 1, decay: 0.55 + Math.random() * 0.7,
-      r: 1 + Math.random() * 2.4
+    trail.unshift({ x: m.x - 10, y: m.y + 10 });
+    if (trail.length > 46) trail.pop();
+    for (const p of trail) { p.x -= 215 * speedBoost * dt; p.y += 13 * dt; }
+    for (let i = 0; i < 4; i++) embers.push({
+      x: m.x - 8 - Math.random() * 10, y: m.y + 7 + Math.random() * 6,
+      vx: -130 - Math.random() * 170, vy: 16 + Math.random() * 44,
+      life: 1, decay: 0.7 + Math.random() * 0.9, r: 1 + Math.random() * 2.6
     });
-    if (embers.length > 340) embers.splice(0, embers.length - 340);
+    if (embers.length > 380) embers.splice(0, embers.length - 380);
   }
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  // fita de luz do rastro
+  if (trail.length > 2) {
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      trail.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = pass === 0 ? 'rgba(70,185,255,0.20)' : 'rgba(200,245,255,0.55)';
+      ctx.lineWidth = pass === 0 ? 9 : 2.6;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  }
   for (let i = embers.length - 1; i >= 0; i--) {
     const e = embers[i];
     e.life -= e.decay * dt;
     if (e.life <= 0) { embers.splice(i, 1); continue; }
     e.x += e.vx * speedBoost * dt; e.y += e.vy * dt;
-    ctx.globalAlpha = e.life * 0.75;
+    ctx.globalAlpha = e.life * 0.8;
     ctx.fillStyle = '#9fe6ff';
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r * e.life, 0, 6.2832); ctx.fill();
   }
-  // halo
-  const halo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 52);
+  const halo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 58);
   halo.addColorStop(0, 'rgba(190,242,255,0.85)');
   halo.addColorStop(0.25, 'rgba(110,210,255,0.38)');
   halo.addColorStop(1, 'rgba(60,160,255,0)');
   ctx.globalAlpha = 1;
   ctx.fillStyle = halo;
-  ctx.beginPath(); ctx.arc(m.x, m.y, 52, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.arc(m.x, m.y, 58, 0, 6.2832); ctx.fill();
   ctx.restore();
 
-  // silhueta do mensageiro sobre a prancha de luz
+  // silhueta inclinando com a duna, manto tremulando na velocidade
   ctx.save();
   ctx.translate(m.x, m.y);
-  ctx.rotate(Math.sin(t * 1.7) * 0.05);
+  ctx.rotate(Math.atan(m.slope) * 0.75 + Math.sin(t * 2.1) * 0.045);
   ctx.fillStyle = '#eaf8ff';
   ctx.shadowColor = 'rgba(140,225,255,0.95)';
   ctx.shadowBlur = 16;
-  // prancha
   ctx.beginPath();
-  ctx.ellipse(0, 11, 17, 3.2, -0.06, 0, 6.2832);
+  ctx.ellipse(1, 12, 19, 3.4, -0.05, 0, 6.2832);
   ctx.fill();
-  // corpo (manto)
+  const flutter = Math.sin(t * 13) * 2.2 * speedBoost;
   ctx.beginPath();
-  ctx.moveTo(-4.5, 10);
-  ctx.quadraticCurveTo(-7, -4, -2.5, -13);
-  ctx.quadraticCurveTo(1.5, -17, 5, -12);
-  ctx.quadraticCurveTo(8, -2, 5.5, 10);
-  ctx.quadraticCurveTo(0, 13, -4.5, 10);
+  ctx.moveTo(-5, 11);
+  ctx.quadraticCurveTo(-13 - flutter, 2, -8, -8);       // manto voando p/ trás
+  ctx.quadraticCurveTo(-5, -15, 0, -15);
+  ctx.quadraticCurveTo(6, -14, 7, -6);
+  ctx.quadraticCurveTo(8, 4, 6, 11);
+  ctx.quadraticCurveTo(0, 14, -5, 11);
   ctx.fill();
-  // cabeça
-  ctx.beginPath(); ctx.arc(1.2, -16.5, 4.4, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.arc(2.4, -18, 4.6, 0, 6.2832); ctx.fill();
   ctx.restore();
 }
 
-function drawDust(t, dt) {
+/* ---------- vento/partículas passando rápido ---------- */
+function drawWind(t, dt) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (const s of streaks) {
+    s.x -= s.v * speedBoost * dt;
+    if (s.x + s.len < -20) { s.x = W + 20 + Math.random() * 160; s.y = Math.random() * H * 0.92; }
+    ctx.globalAlpha = s.a * Math.min(1.6, speedBoost);
+    ctx.strokeStyle = '#c9efff';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + s.len * speedBoost, s.y); ctx.stroke();
+  }
   for (const d of dust) {
     d.x += d.vx * speedBoost * dt; d.y += d.vy * dt;
-    if (d.x < -6) { d.x = W + 6; d.y = Math.random() * H * 0.8; }
-    if (d.y > H + 6) d.y = -6;
-    ctx.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.3 + d.p));
+    if (d.x < -8) { d.x = W + 8; d.y = Math.random() * H * 0.85; }
+    if (d.y > H + 8) d.y = -8;
+    ctx.globalAlpha = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(t * 1.6 + d.p));
     ctx.fillStyle = '#bdeaff';
     ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
   }
@@ -400,17 +717,48 @@ let lastTs = 0;
 function frame(ts) {
   const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
   lastTs = ts;
-  if (!reduced) tGlobal += dt;
+  if (!reduced) { tGlobal += dt; journeyT += dt * (0.85 + speedBoost * 0.15); }
   speedBoost += (speedTarget - speedBoost) * Math.min(1, dt * 1.6);
-  drawSky(tGlobal);
-  drawMosaic(tGlobal, reduced ? 0 : dt);
-  drawDunes(tGlobal);
-  drawDust(tGlobal, reduced ? 0 : dt);
-  drawMessenger(tGlobal, reduced ? 0 : dt);
+  const ph = phases();
+  const step = reduced ? 0 : dt;
+
+  // câmera viva: balanço suave + respiração, como viajando junto
+  const camX = Math.sin(tGlobal * 0.31) * 7 + Math.sin(tGlobal * 0.83) * 2.5;
+  const camY = Math.sin(tGlobal * 0.47 + 1.3) * 5 + Math.sin(tGlobal * 1.9) * 1.4;
+  ctx.save();
+  ctx.translate(camX, camY);
+
+  for (const s of stars) { s.x -= 3.5 * speedBoost * step; if (s.x < -4) s.x = W + 4; }
+  for (const layer of layers) layer.off += layer.speed * speedBoost * step;
+  if (shooting) {
+    shooting.x += shooting.vx * step; shooting.y += shooting.vy * step;
+    shooting.life -= step * 0.9;
+    if (shooting.life <= 0) shooting = null;
+  }
+
+  drawSky(tGlobal, ph);
+  drawPortal(tGlobal, ph);
+  drawMosaic(tGlobal, step, ph);
+  drawBeacons(tGlobal, step);
+  drawDunes();
+  drawVista(tGlobal, step, ph);
+  drawMessenger(tGlobal, step);
+  drawWind(tGlobal, step);
+  ctx.restore();
+
+  // clarão ao atravessar o portal (costura entre fase 2 e 3)
+  if (ph.flash > 0.01) {
+    const fg = ctx.createRadialGradient(W * 0.52, H * 0.42, 0, W * 0.52, H * 0.42, Math.max(W, H) * 0.75);
+    fg.addColorStop(0, 'rgba(225,248,255,' + (0.75 * ph.flash) + ')');
+    fg.addColorStop(0.5, 'rgba(130,220,255,' + (0.35 * ph.flash) + ')');
+    fg.addColorStop(1, 'rgba(80,180,255,0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 0, W, H);
+  }
   requestAnimationFrame(frame);
 }
 addEventListener('resize', resize);
-addEventListener('orientationchange', () => setTimeout(resize, 60));
+addEventListener('orientationchange', () => setTimeout(resize, 80));
 resize();
 requestAnimationFrame(frame);
 
@@ -607,7 +955,28 @@ const Music = (() => {
   };
 })();
 
-/* ---------------- fluxo da entrada ---------------- */
+
+/* ---------- tela deitada: fullscreen + trava paisagem ---------- */
+function goLandscape() {
+  if (!matchMedia('(pointer: coarse)').matches) return;   // só aparelho de toque
+  const el = document.documentElement;
+  const lock = () => {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        const p = screen.orientation.lock('landscape');
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) { /* iOS não suporta: aviso de virar cobre */ }
+  };
+  try {
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      const p = el.requestFullscreen({ navigationUI: 'hide' });
+      if (p && p.then) p.then(lock).catch(lock); else lock();
+    } else lock();
+  } catch (e) { lock(); }
+}
+
+/* ---------- fluxo ---------- */
 const hero = document.getElementById('hero');
 const hint = document.getElementById('hint');
 const scrim = document.getElementById('scrim');
@@ -626,36 +995,39 @@ function showToast(msg, ms) {
 }
 function firstTouch() {
   Music.start();
-  hint.classList.add('gone');
+  if (hint) hint.classList.add('gone');
+  if (IS_GAME) goLandscape();          // toque de entrada: deita a tela
 }
 addEventListener('pointerdown', firstTouch);
-addEventListener('keydown', firstTouch);
+addEventListener('keydown', () => { Music.start(); if (hint) hint.classList.add('gone'); });
 
 soundBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   const on = Music.toggle();
   soundBtn.textContent = on ? '♪' : '∅';
   soundBtn.style.opacity = on ? '1' : '0.55';
-  hint.classList.add('gone');
+  if (hint) hint.classList.add('gone');
 });
 
 function enterGame(who) {
+  goLandscape();
   scrim.classList.remove('open');
   hero.classList.add('gone');
   hint.classList.add('gone');
   guestBtn.hidden = true;
   loginBtn.hidden = true;
   backBtn.hidden = false;
-  speedTarget = 3.1;                 // o mundo acelera: a descida
+  speedTarget = 2.6;                   // a viagem acelera: a descida
   Music.start();
-  Music.toCalm();                    // outra trilha dentro do jogo
+  Music.toCalm();                      // outra trilha dentro do jogo
   showToast(who === 'guest'
     ? 'Você entrou como convidado — a descida começa em breve ✦'
     : 'Bem-vindo de volta — a descida começa em breve ✦');
 }
 guestBtn.addEventListener('click', () => enterGame('guest'));
 loginBtn.addEventListener('click', () => {
-  Music.start();                     // música continua durante o login
+  goLandscape();
+  Music.start();                       // música continua durante o login
   scrim.classList.add('open');
   setTimeout(() => document.getElementById('email').focus(), 380);
 });
@@ -674,6 +1046,50 @@ backBtn.addEventListener('click', () => {
   speedTarget = 1;
   Music.toEntrance();
 });
+
+/* ---------- WEBSITE: baixar/instalar o jogo ---------- */
+let installPrompt = null;
+const downloadBtn = document.getElementById('downloadBtn');
+const installHelp = document.getElementById('installHelp');
+const siteNote = document.getElementById('siteNote');
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+addEventListener('appinstalled', () => {
+  installPrompt = null;
+  downloadBtn.textContent = 'INSTALADO ✦';
+  siteNote.textContent = 'Pronto — abre o LUMIA pelo ícone na tela inicial. Ele entra deitado, em tela cheia.';
+  installHelp.classList.remove('show');
+});
+downloadBtn.addEventListener('click', async () => {
+  Music.start();
+  if (installPrompt) {
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch (e) {}
+    installPrompt = null;
+    return;
+  }
+  // sem prompt nativo: instrução curta do aparelho
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  installHelp.innerHTML = ios
+    ? 'Para baixar no iPhone/iPad: toque em <b>Compartilhar</b> e depois em ' +
+      '<b>Adicionar à Tela de Início</b>. O LUMIA abre pelo ícone, deitado e em tela cheia.' +
+      '<button type="button" id="helpClose">FECHAR</button>'
+    : 'Para baixar: abra o menu <b>⋮</b> do navegador e toque em <b>Instalar aplicativo</b> ' +
+      '(ou <b>Adicionar à tela inicial</b>). O LUMIA abre pelo ícone, deitado e em tela cheia.' +
+      '<button type="button" id="helpClose">FECHAR</button>';
+  installHelp.classList.add('show');
+  document.getElementById('helpClose').addEventListener('click', () =>
+    installHelp.classList.remove('show'));
+});
+
+/* ---------- offline: service worker (jogo instalado sem internet) ---------- */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
