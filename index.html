@@ -3,70 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b0714">
+<meta name="theme-color" content="#050816">
 <title>LUMIA — a descida da última luz</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:#0b0714}
-  body{font-family:Georgia,'Times New Roman',serif;color:#fff}
+  html,body{height:100%;overflow:hidden;background:#050816;color:#eaf6ff;
+    font-family:Georgia,'Times New Roman',serif}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
   .vignette{position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(4,2,12,.55) 100%)}
-  .ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;padding:24px;pointer-events:none}
-  .kicker{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:11px;
-    letter-spacing:.55em;text-indent:.55em;text-transform:uppercase;
-    color:rgba(255,214,170,.75);opacity:0;animation:rise 1.6s .3s ease forwards}
-  h1{font-weight:400;font-size:clamp(56px,14vw,128px);line-height:1;
-    letter-spacing:.32em;text-indent:.32em;margin:18px 0 10px;
-    background:linear-gradient(180deg,#fff8ec 20%,#ffd9a0 55%,#ff9d6c 100%);
+    background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(2,4,18,.55) 100%)}
+
+  /* ---------- top bar: small buttons, never center ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
+    justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+            10px calc(14px + env(safe-area-inset-left));
+    animation:fadeIn 1.2s ease .2s both}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .pill{appearance:none;border:1px solid rgba(125,225,255,.35);cursor:pointer;
+    background:rgba(10,18,48,.42);color:#dff4ff;backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);border-radius:999px;
+    padding:8px 14px;font:600 12.5px/1 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.04em;transition:background .25s,border-color .25s,transform .15s;white-space:nowrap}
+  .pill:hover{background:rgba(28,60,120,.55);border-color:rgba(150,235,255,.7)}
+  .pill:active{transform:scale(.97)}
+  .pill.primary{background:rgba(34,140,190,.38);border-color:rgba(140,230,255,.65)}
+  .pill.icon{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:15px}
+  .pill[hidden]{display:none}
+
+  /* ---------- title block ---------- */
+  .hero{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;pointer-events:none;padding:0 20px;
+    transition:opacity 1.1s ease,transform 1.1s ease}
+  .hero.gone{opacity:0;transform:translateY(-26px) scale(.985)}
+  .kicker{font:600 11px/1 -apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.52em;
+    text-indent:.52em;color:#8fd8f5;text-transform:uppercase;opacity:.9;
+    animation:rise 1.4s cubic-bezier(.2,.7,.2,1) .35s both}
+  h1{font-size:clamp(58px,15vw,148px);font-weight:400;letter-spacing:.16em;text-indent:.16em;
+    line-height:1.02;margin:14px 0 6px;
+    background:linear-gradient(180deg,#ffffff 8%,#bfeaff 42%,#57c8f2 78%,#2b8fd6 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 26px rgba(255,170,90,.35));
-    opacity:0;animation:rise 1.8s .55s ease forwards}
-  .sub{font-style:italic;font-size:clamp(15px,3.6vw,21px);color:rgba(255,238,220,.88);
-    letter-spacing:.08em;opacity:0;animation:rise 1.8s .9s ease forwards}
-  .rule{width:min(220px,50vw);height:1px;margin:30px auto 34px;
-    background:linear-gradient(90deg,transparent,rgba(255,205,150,.8),transparent);
-    opacity:0;animation:rise 1.8s 1.15s ease forwards}
-  #play{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,214,170,.65);
-    background:rgba(20,10,34,.38);backdrop-filter:blur(6px);color:#ffe9cf;
-    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;font-weight:600;
-    letter-spacing:.42em;text-indent:.42em;padding:17px 52px 17px 52px;border-radius:999px;
-    box-shadow:0 0 0 rgba(255,180,100,0),inset 0 0 18px rgba(255,180,100,.08);
-    transition:transform .25s ease,box-shadow .35s ease,background .35s ease;
-    opacity:0;animation:rise 1.8s 1.35s ease forwards,pulse 3.2s 3.4s ease-in-out infinite}
-  #play:hover,#play:focus-visible{background:rgba(60,28,60,.55);
-    box-shadow:0 0 34px rgba(255,170,90,.45),inset 0 0 22px rgba(255,190,120,.16);
-    transform:translateY(-2px);outline:none}
-  #play:active{transform:translateY(0) scale(.985)}
-  .hint{margin-top:20px;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;
-    font-size:11px;letter-spacing:.28em;text-indent:.28em;text-transform:uppercase;
-    color:rgba(255,230,205,.5);opacity:0;animation:rise 1.8s 1.6s ease forwards}
-  #sound{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:5;
-    width:44px;height:44px;border-radius:50%;cursor:pointer;
-    border:1px solid rgba(255,220,180,.35);background:rgba(16,8,30,.4);
-    backdrop-filter:blur(6px);color:rgba(255,233,207,.9);font-size:18px;line-height:1;
-    display:flex;align-items:center;justify-content:center;
-    transition:background .3s ease,border-color .3s ease}
-  #sound:hover{background:rgba(60,28,60,.55);border-color:rgba(255,220,180,.7)}
-  #toast{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));
-    transform:translate(-50%,16px);z-index:6;pointer-events:none;
-    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;
-    letter-spacing:.18em;color:#ffe9cf;background:rgba(18,9,34,.72);
-    border:1px solid rgba(255,214,170,.4);border-radius:999px;padding:12px 24px;
-    opacity:0;transition:opacity .45s ease,transform .45s ease;white-space:nowrap}
-  #toast.show{opacity:1;transform:translate(-50%,0)}
-  .fadeout{transition:opacity 1.1s ease;opacity:0!important}
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-  @keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,170,90,.18),inset 0 0 18px rgba(255,180,100,.08)}
-    50%{box-shadow:0 0 30px rgba(255,170,90,.42),inset 0 0 22px rgba(255,190,120,.16)}}
-  @media (orientation:landscape) and (max-height:500px){
-    h1{font-size:clamp(44px,11vh,84px);margin:8px 0 4px}
-    .rule{margin:16px auto 18px}.hint{display:none}
-    #play{padding:13px 42px}
+    filter:drop-shadow(0 0 26px rgba(80,200,255,.45)) drop-shadow(0 2px 10px rgba(0,20,60,.6));
+    animation:rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both}
+  .rule{width:min(300px,52vw);height:1px;margin:16px auto 14px;
+    background:linear-gradient(90deg,transparent,rgba(140,225,255,.85),transparent);
+    animation:fadeIn 1.6s ease 1s both}
+  .subtitle{font-style:italic;font-size:clamp(16px,3.4vw,24px);color:#cfeaff;opacity:.94;
+    text-shadow:0 2px 14px rgba(0,10,40,.8);animation:rise 1.5s cubic-bezier(.2,.7,.2,1) .8s both}
+  .hint{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));z-index:10;
+    text-align:center;font:500 11px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.34em;text-indent:.34em;color:rgba(190,230,255,.72);text-transform:uppercase;
+    pointer-events:none;transition:opacity .8s ease;animation:fadeIn 1.6s ease 1.4s both}
+  .hint.gone{opacity:0}
+
+  /* ---------- login panel ---------- */
+  .scrim{position:fixed;inset:0;z-index:30;background:rgba(3,6,24,.45);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .45s ease}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .panel{width:min(360px,100%);border-radius:22px;padding:28px 26px 22px;
+    background:linear-gradient(165deg,rgba(18,30,72,.72),rgba(8,14,40,.78));
+    border:1px solid rgba(130,220,255,.32);box-shadow:0 24px 70px rgba(0,0,10,.6),
+    inset 0 1px 0 rgba(190,240,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    transform:translateY(14px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.25,1)}
+  .scrim.open .panel{transform:none}
+  .panel h2{font-weight:400;font-size:26px;letter-spacing:.14em;text-align:center;color:#eaf7ff}
+  .panel .sub{text-align:center;font-style:italic;color:#a9d9f2;font-size:14px;margin:6px 0 20px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font:600 10.5px/1 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.28em;text-transform:uppercase;color:#8fd0f0;margin:0 2px 7px}
+  .field input{width:100%;border:1px solid rgba(130,215,255,.28);border-radius:13px;
+    background:rgba(4,10,32,.55);color:#eef8ff;padding:13px 14px;font-size:15px;outline:none;
+    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;transition:border-color .25s,box-shadow .25s}
+  .field input:focus{border-color:rgba(150,230,255,.8);box-shadow:0 0 0 3px rgba(80,190,255,.18)}
+  .enter{width:100%;margin-top:6px;border:1px solid rgba(150,232,255,.7);cursor:pointer;
+    border-radius:999px;padding:14px;font:700 13px/1 -apple-system,'Segoe UI',Roboto,sans-serif;
+    letter-spacing:.3em;text-indent:.3em;color:#04263c;
+    background:linear-gradient(180deg,#c9f2ff,#63cdf5);box-shadow:0 8px 30px rgba(70,190,250,.35);
+    transition:transform .15s,box-shadow .25s}
+  .enter:hover{box-shadow:0 10px 38px rgba(70,190,250,.55)}
+  .enter:active{transform:scale(.98)}
+  .panel .note{margin-top:14px;text-align:center;font:400 11.5px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;
+    color:rgba(175,220,250,.75)}
+  .panel .close{display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
+    color:#9fd6f5;font:600 12px/1 -apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.18em;padding:6px}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));z-index:40;
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease;
+    background:rgba(10,20,54,.66);border:1px solid rgba(135,222,255,.4);border-radius:999px;
+    padding:12px 22px;font-style:italic;font-size:15px;color:#e2f4ff;white-space:nowrap;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 44px rgba(0,0,20,.5)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  @media (max-height:480px){ /* landscape phones */
+    h1{font-size:clamp(42px,17vh,84px);margin:6px 0 2px}
+    .rule{margin:9px auto 8px}.subtitle{font-size:16px}
+    .hint{display:none}.panel{padding:20px 22px 16px}
+  }
+  @media (max-width:430px){
+    .pill{padding:8px 11px;font-size:11.5px}
+    .kicker{letter-spacing:.34em;text-indent:.34em}
   }
   @media (prefers-reduced-motion:reduce){
-    .kicker,h1,.sub,.rule,#play,.hint{animation-duration:.01s;animation-delay:0s}
+    .kicker,h1,.subtitle,.rule,.hint,.topbar{animation:none}
   }
 </style>
 </head>
@@ -74,240 +117,563 @@
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette"></div>
 
-<button id="sound" type="button" aria-label="Som ligado ou desligado" title="Som">♪</button>
+<header class="topbar">
+  <button class="pill icon" id="soundBtn" aria-label="Ligar ou desligar o som" title="Som">♪</button>
+  <nav class="top-actions">
+    <button class="pill" id="guestBtn">Entrar como convidado</button>
+    <button class="pill primary" id="loginBtn">Fazer login</button>
+    <button class="pill" id="backBtn" hidden>← Entrada</button>
+  </nav>
+</header>
 
-<main class="ui" id="ui">
-  <p class="kicker">Trilogia da Última Luz</p>
+<main class="hero" id="hero">
+  <div class="kicker">Trilogia da Última Luz</div>
   <h1>LUMIA</h1>
-  <p class="sub">a descida da última luz</p>
   <div class="rule"></div>
-  <button id="play" type="button">DESCER</button>
-  <p class="hint">um toque · fluxo infinito</p>
+  <div class="subtitle">a descida da última luz</div>
 </main>
+<div class="hint" id="hint">toque em qualquer lugar · a música começa</div>
 
-<div id="toast" role="status"></div>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="Fazer login">
+  <form class="panel" id="loginForm">
+    <h2>LUMIA</h2>
+    <div class="sub">continue a descida</div>
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+    </div>
+    <div class="field">
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="enter" type="submit">ENTRAR</button>
+    <div class="note">Login demonstrativo por enquanto — nenhuma conta é criada ou verificada.</div>
+    <button class="close" type="button" id="closeLogin">VOLTAR</button>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-(() => {
-  'use strict';
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, DPR = 1, t = 0, last = performance.now();
-  let stars = [], motes = [], descent = 0, descending = false;
+'use strict';
+/* ================================================================
+   LUMIA — entrada na vibe Mosaic (Voyage): noite índigo profunda,
+   cortina de milhares de pontos de luz ciano caindo em fluxos
+   verticais (mosaico vivo), dunas escuras em parallax, mensageiro
+   luminoso descendo com rastro de luz.
+   Música 100% gerada via WebAudio (nenhum arquivo, nada de
+   terceiros): trilha de entrada ~45s em loop suave, continua no
+   login, crossfade para trilha calma ao entrar no jogo.
+   ================================================================ */
 
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    seed();
-  }
-  function seed() {
-    const n = Math.round(Math.min(220, W * H / 9000));
-    stars = Array.from({length: n}, () => ({
-      x: Math.random() * W, y: Math.random() * H * 0.62,
-      r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2,
-      s: 0.4 + Math.random() * 1.4
-    }));
-    motes = Array.from({length: 46}, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      r: Math.random() * 2.2 + 0.6, vx: -6 - Math.random() * 14,
-      vy: -3 - Math.random() * 8, p: Math.random() * Math.PI * 2
-    }));
-  }
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, DPR = 1;
 
-  // Dune ridge: layered sine silhouette, phase drifts slowly for parallax life.
-  function ridge(baseY, amp, f1, f2, phase) {
+/* ---------------- cena ---------------- */
+const stars = [];
+const streams = [];   // fluxos verticais do mosaico
+const embers = [];    // rastro do mensageiro
+const dust = [];      // poeira luminosa
+let speedBoost = 1, speedTarget = 1;   // acelera ao entrar no jogo
+let tGlobal = 0;
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  seed();
+}
+function seed() {
+  stars.length = 0;
+  const nStars = Math.round(Math.min(260, W * H / 6500));
+  for (let i = 0; i < nStars; i++) stars.push({
+    x: Math.random() * W, y: Math.random() * H * 0.62,
+    r: 0.4 + Math.random() * 1.3, p: Math.random() * Math.PI * 2,
+    s: 0.4 + Math.random() * 1.4
+  });
+  streams.length = 0;
+  // colunas do mosaico: espaçamento regular = grade viva de pontos
+  const gap = Math.max(16, Math.min(26, W / 56));
+  const cols = Math.ceil(W / gap) + 1;
+  for (let c = 0; c < cols; c++) {
+    const depth = Math.random();               // 0 longe … 1 perto
+    streams.push({
+      x: c * gap + (Math.random() - 0.5) * 4,
+      depth,
+      speed: 26 + depth * 95 + Math.random() * 30,   // px/s caindo
+      phase: Math.random() * 1000,
+      dotGap: 13 + (1 - depth) * 12,
+      size: 0.9 + depth * 1.9,
+      hue: 188 + Math.random() * 22            // ciano → azul
+    });
+  }
+  dust.length = 0;
+  for (let i = 0; i < 70; i++) dust.push({
+    x: Math.random() * W, y: Math.random() * H,
+    r: 0.6 + Math.random() * 1.8, vx: -4 - Math.random() * 9,
+    vy: 3 + Math.random() * 8, p: Math.random() * Math.PI * 2
+  });
+}
+
+/* crista de duna: soma de senos, determinística por camada */
+function duneY(layer, x, t) {
+  const base = H * layer.base;
+  const drift = t * layer.drift * speedBoost;
+  return base
+    + Math.sin((x + drift) * layer.f1 + layer.p1) * layer.a1
+    + Math.sin((x + drift * 0.6) * layer.f2 + layer.p2) * layer.a2;
+}
+const layers = [
+  { base: 0.66, a1: 26, a2: 12, f1: 0.0016, f2: 0.0042, p1: 1.7, p2: 0.4, drift: 3,  fill: '#101c46', crest: 'rgba(110,200,250,0.20)' },
+  { base: 0.74, a1: 34, a2: 15, f1: 0.0013, f2: 0.0036, p1: 4.1, p2: 2.2, drift: 6,  fill: '#0b1538', crest: 'rgba(120,212,255,0.28)' },
+  { base: 0.83, a1: 42, a2: 18, f1: 0.0011, f2: 0.0031, p1: 0.6, p2: 5.0, drift: 11, fill: '#070f2c', crest: 'rgba(140,224,255,0.40)' },
+  { base: 0.93, a1: 50, a2: 22, f1: 0.0009, f2: 0.0026, p1: 2.9, p2: 1.1, drift: 19, fill: '#04081e', crest: 'rgba(165,235,255,0.55)' }
+];
+
+/* mensageiro: desliza sobre a crista da duna mais próxima */
+function messengerPos(t) {
+  const layer = layers[3];
+  const x = W * (0.5 + Math.sin(t * 0.11) * 0.30);
+  const y = duneY(layer, x, t) - 14 - Math.abs(Math.sin(t * 1.7)) * 5;
+  return { x, y };
+}
+
+function drawSky(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#03051a');
+  g.addColorStop(0.34, '#071034');
+  g.addColorStop(0.58, '#0a1c52');
+  g.addColorStop(0.76, '#0d2a66');
+  g.addColorStop(1, '#061238');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // brilho central do portal de luz
+  const px = W * 0.5, py = H * 0.40;
+  const rg = ctx.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * 0.55);
+  rg.addColorStop(0, 'rgba(70,190,255,0.20)');
+  rg.addColorStop(0.45, 'rgba(50,130,240,0.08)');
+  rg.addColorStop(1, 'rgba(0,0,40,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  // estrelas (apagam perto do horizonte)
+  for (const s of stars) {
+    const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+    const fade = Math.max(0, 1 - s.y / (H * 0.62));
+    ctx.globalAlpha = tw * fade * 0.9;
+    ctx.fillStyle = '#dff2ff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* cortina do mosaico: pontos caindo em fluxos verticais;
+   o brilho ondula em ondas = mosaico vivo, mais forte no centro */
+function drawMosaic(t, dt) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const horizon = H * 0.80;
+  for (const st of streams) {
+    st.phase += st.speed * speedBoost * dt;
+    const centerGlow = 1 - Math.min(1, Math.abs(st.x - W * 0.5) / (W * 0.62));
+    const baseAlpha = (0.10 + st.depth * 0.5) * (0.45 + centerGlow * 0.85);
+    const offset = st.phase % st.dotGap;
+    for (let y = -st.dotGap + offset; y < horizon; y += st.dotGap) {
+      const wave = 0.5 + 0.5 * Math.sin(y * 0.016 - t * 1.9 + st.x * 0.011);
+      const wave2 = 0.5 + 0.5 * Math.sin(y * 0.005 + t * 0.7 - st.x * 0.004);
+      const horizonFade = Math.max(0, 1 - Math.pow(y / horizon, 3.2));
+      const a = baseAlpha * (0.25 + wave * wave2 * 1.15) * horizonFade;
+      if (a < 0.012) continue;
+      const r = st.size * (0.7 + wave * 0.7);
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.fillStyle = 'hsl(' + st.hue + ',100%,' + (62 + wave * 22) + '%)';
+      ctx.beginPath(); ctx.arc(st.x, y, r, 0, 6.2832); ctx.fill();
+      if (a > 0.34) { // halo nos pontos mais vivos
+        ctx.globalAlpha = a * 0.22;
+        ctx.beginPath(); ctx.arc(st.x, y, r * 3.4, 0, 6.2832); ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function drawDunes(t) {
+  for (const layer of layers) {
     ctx.beginPath();
     ctx.moveTo(-4, H + 4);
-    for (let x = -4; x <= W + 4; x += 6) {
-      const y = baseY
-        + Math.sin(x * f1 + phase) * amp
-        + Math.sin(x * f2 + phase * 1.7 + 1.3) * amp * 0.45;
-      ctx.lineTo(x, y);
-    }
+    for (let x = -4; x <= W + 8; x += 7) ctx.lineTo(x, duneY(layer, x, t));
     ctx.lineTo(W + 4, H + 4);
     ctx.closePath();
-  }
-  function ridgeY(x, baseY, amp, f1, f2, phase) {
-    return baseY + Math.sin(x * f1 + phase) * amp
-      + Math.sin(x * f2 + phase * 1.7 + 1.3) * amp * 0.45;
-  }
-
-  function draw(dt) {
-    t += dt;
-    if (descending) descent = Math.min(1, descent + dt * 0.45);
-    const speed = 1 + descent * 9;               // world rushes past on DESCER
-    const horizon = H * 0.68;
-
-    // Sky: deep indigo -> violet -> ember at the horizon.
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#070313');
-    sky.addColorStop(0.38, '#1d0f3d');
-    sky.addColorStop(0.62, '#4a1e52');
-    sky.addColorStop(0.78, '#93395c');
-    sky.addColorStop(0.9, '#e0684e');
-    sky.addColorStop(1, '#f59a5c');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
-
-    // Stars fade near the horizon glow.
-    for (const s of stars) {
-      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
-      const fade = Math.max(0, 1 - s.y / (H * 0.62));
-      ctx.globalAlpha = tw * fade * 0.9;
-      ctx.fillStyle = '#fff4e0';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // The last light: low sun with layered glow.
-    const sunX = W * 0.5, sunY = horizon - H * 0.045, sunR = Math.min(W, H) * 0.075;
-    const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 7);
-    glow.addColorStop(0, 'rgba(255,196,120,0.85)');
-    glow.addColorStop(0.25, 'rgba(255,150,90,0.38)');
-    glow.addColorStop(1, 'rgba(255,120,80,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(sunX - sunR * 7, sunY - sunR * 7, sunR * 14, sunR * 14);
-    const disc = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
-    disc.addColorStop(0, '#fff3d6'); disc.addColorStop(1, '#ffb066');
-    ctx.fillStyle = disc;
-    ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, 6.2832); ctx.fill();
-
-    // Dune layers, far to near, each darker and faster (parallax).
-    const layers = [
-      {y: horizon,            amp: H * 0.020, f1: 0.0016, f2: 0.0042, ph: t * 0.010 * speed, c: '#5c2a4e'},
-      {y: horizon + H * 0.07, amp: H * 0.030, f1: 0.0019, f2: 0.0050, ph: t * 0.020 * speed + 2.1, c: '#3d1c42'},
-      {y: horizon + H * 0.16, amp: H * 0.042, f1: 0.0023, f2: 0.0058, ph: t * 0.038 * speed + 4.4, c: '#241133'},
-      {y: horizon + H * 0.27, amp: H * 0.055, f1: 0.0027, f2: 0.0066, ph: t * 0.065 * speed + 6.9, c: '#12081f'}
-    ];
-    layers.forEach((L, i) => {
-      ridge(L.y, L.amp, L.f1, L.f2, L.ph);
-      ctx.fillStyle = L.c; ctx.fill();
-      // Rim of last light along each crest.
-      ctx.beginPath();
-      for (let x = -4; x <= W + 4; x += 6) {
-        const y = ridgeY(x, L.y, L.amp, L.f1, L.f2, L.ph);
-        x === -4 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = `rgba(255,${170 - i * 22},110,${0.5 - i * 0.1})`;
-      ctx.lineWidth = 1.4; ctx.stroke();
-    });
-
-    // Messenger of light riding the near crest, trailing embers.
-    const near = layers[3];
-    const mx = W * 0.5 + Math.sin(t * 0.35) * W * 0.02;
-    const my = ridgeY(mx, near.y, near.amp, near.f1, near.f2, near.ph) - 10;
-    const trail = ctx.createLinearGradient(mx - W * 0.34, my, mx, my);
-    trail.addColorStop(0, 'rgba(255,180,100,0)');
-    trail.addColorStop(1, 'rgba(255,205,140,0.9)');
-    ctx.strokeStyle = trail; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.fillStyle = layer.fill;
+    ctx.fill();
+    // fio de luz na crista
     ctx.beginPath();
-    for (let i = 0; i <= 24; i++) {
-      const x = mx - (i / 24) * W * 0.34;
-      const y = ridgeY(x, near.y, near.amp, near.f1, near.f2, near.ph) - 10
-        + Math.sin(i * 0.7 + t * 6) * 2.2;
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    for (let x = -4; x <= W + 8; x += 7) {
+      const y = duneY(layer, x, t);
+      if (x === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
+    ctx.strokeStyle = layer.crest;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
-    const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 42);
-    halo.addColorStop(0, 'rgba(255,240,210,0.95)');
-    halo.addColorStop(0.3, 'rgba(255,190,110,0.45)');
-    halo.addColorStop(1, 'rgba(255,160,90,0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(mx, my, 42, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#fff8ea';
-    ctx.beginPath(); ctx.arc(mx, my, 4.6, 0, 6.2832); ctx.fill();
-
-    // Drifting ember motes.
-    for (const m of motes) {
-      m.x += m.vx * dt * speed; m.y += m.vy * dt + Math.sin(t * 1.6 + m.p) * 0.25;
-      if (m.x < -8) { m.x = W + 8; m.y = Math.random() * H; }
-      if (m.y < -8) m.y = H + 8;
-      ctx.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + m.p));
-      ctx.fillStyle = '#ffcf96';
-      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
   }
+}
 
-  function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    draw(reduced ? 0 : dt);
-    requestAnimationFrame(frame);
+function drawMessenger(t, dt) {
+  const m = messengerPos(t);
+  // emite brasas do rastro
+  if (!reduced) {
+    for (let i = 0; i < 3; i++) embers.push({
+      x: m.x - 6 - Math.random() * 8, y: m.y + 6 + Math.random() * 5,
+      vx: -34 - Math.random() * 55, vy: 8 + Math.random() * 26,
+      life: 1, decay: 0.55 + Math.random() * 0.7,
+      r: 1 + Math.random() * 2.4
+    });
+    if (embers.length > 340) embers.splice(0, embers.length - 340);
   }
-  addEventListener('resize', resize);
-  addEventListener('orientationchange', () => setTimeout(resize, 60));
-  resize();
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = embers.length - 1; i >= 0; i--) {
+    const e = embers[i];
+    e.life -= e.decay * dt;
+    if (e.life <= 0) { embers.splice(i, 1); continue; }
+    e.x += e.vx * speedBoost * dt; e.y += e.vy * dt;
+    ctx.globalAlpha = e.life * 0.75;
+    ctx.fillStyle = '#9fe6ff';
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * e.life, 0, 6.2832); ctx.fill();
+  }
+  // halo
+  const halo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 52);
+  halo.addColorStop(0, 'rgba(190,242,255,0.85)');
+  halo.addColorStop(0.25, 'rgba(110,210,255,0.38)');
+  halo.addColorStop(1, 'rgba(60,160,255,0)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(m.x, m.y, 52, 0, 6.2832); ctx.fill();
+  ctx.restore();
+
+  // silhueta do mensageiro sobre a prancha de luz
+  ctx.save();
+  ctx.translate(m.x, m.y);
+  ctx.rotate(Math.sin(t * 1.7) * 0.05);
+  ctx.fillStyle = '#eaf8ff';
+  ctx.shadowColor = 'rgba(140,225,255,0.95)';
+  ctx.shadowBlur = 16;
+  // prancha
+  ctx.beginPath();
+  ctx.ellipse(0, 11, 17, 3.2, -0.06, 0, 6.2832);
+  ctx.fill();
+  // corpo (manto)
+  ctx.beginPath();
+  ctx.moveTo(-4.5, 10);
+  ctx.quadraticCurveTo(-7, -4, -2.5, -13);
+  ctx.quadraticCurveTo(1.5, -17, 5, -12);
+  ctx.quadraticCurveTo(8, -2, 5.5, 10);
+  ctx.quadraticCurveTo(0, 13, -4.5, 10);
+  ctx.fill();
+  // cabeça
+  ctx.beginPath(); ctx.arc(1.2, -16.5, 4.4, 0, 6.2832); ctx.fill();
+  ctx.restore();
+}
+
+function drawDust(t, dt) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const d of dust) {
+    d.x += d.vx * speedBoost * dt; d.y += d.vy * dt;
+    if (d.x < -6) { d.x = W + 6; d.y = Math.random() * H * 0.8; }
+    if (d.y > H + 6) d.y = -6;
+    ctx.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.3 + d.p));
+    ctx.fillStyle = '#bdeaff';
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+  lastTs = ts;
+  if (!reduced) tGlobal += dt;
+  speedBoost += (speedTarget - speedBoost) * Math.min(1, dt * 1.6);
+  drawSky(tGlobal);
+  drawMosaic(tGlobal, reduced ? 0 : dt);
+  drawDunes(tGlobal);
+  drawDust(tGlobal, reduced ? 0 : dt);
+  drawMessenger(tGlobal, reduced ? 0 : dt);
   requestAnimationFrame(frame);
+}
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 60));
+resize();
+requestAnimationFrame(frame);
 
-  // DESCER: brief descent rush, then an honest "em breve" — no fake gameplay.
-  const play = document.getElementById('play');
-  const ui = document.getElementById('ui');
-  const toast = document.getElementById('toast');
-  let toastTimer = 0;
-  play.addEventListener('click', () => {
-    if (descending) return;
-    descending = true;
-    ui.classList.add('fadeout');
-    setTimeout(() => {
-      toast.textContent = 'A descida começa em breve ✦';
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-        ui.classList.remove('fadeout');
-        descending = false; descent = 0;
-      }, 2600);
-    }, 1150);
-  });
+/* ================================================================
+   MÚSICA GERADA — WebAudio, zero arquivos.
+   Entrada: eletrônica ambiente pulsante (baixo profundo em pulsos,
+   pads de sintetizador em camadas, arpejo cintilante com eco).
+   16 compassos a 85 BPM ≈ 45,2s → loop suave e contínuo se o
+   usuário não clicar; continua durante o login.
+   Ao entrar (convidado/login): crossfade para trilha calma
+   (pads lentos + arpejo esparso, sem pulso).
+   Autoplay: navegador bloqueia som antes do 1º toque — a música
+   nasce no primeiro toque/clique/tecla em qualquer lugar.
+   ================================================================ */
+const Music = (() => {
+  let ac = null, master = null, delaySend = null;
+  let gainA = null, gainB = null;         // trilha entrada / trilha calma
+  let timer = null, nextStepTime = 0, step = 0;
+  let mode = 'entrance';                  // 'entrance' | 'calm'
+  let enabled = true, started = false;
 
-  // Sound toggle placeholder: ambient wind generated locally, no assets.
-  const soundBtn = document.getElementById('sound');
-  let audio = null, soundOn = false;
-  soundBtn.addEventListener('click', () => {
-    try {
-      if (!audio) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) throw new Error('sem áudio');
-        const ac = new AC();
-        const len = ac.sampleRate * 2;
-        const buf = ac.createBuffer(1, len, ac.sampleRate);
-        const d = buf.getChannelData(0);
-        let v = 0;
-        for (let i = 0; i < len; i++) {           // soft brown noise = wind
-          v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-          d[i] = v * 3.2;
-        }
-        const src = ac.createBufferSource();
-        src.buffer = buf; src.loop = true;
-        const filter = ac.createBiquadFilter();
-        filter.type = 'lowpass'; filter.frequency.value = 420;
-        const gain = ac.createGain(); gain.gain.value = 0;
-        const lfo = ac.createOscillator(); lfo.frequency.value = 0.09;
-        const lfoGain = ac.createGain(); lfoGain.gain.value = 140;
-        lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
-        src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
-        src.start(); lfo.start();
-        audio = {ac, gain};
-      }
-      soundOn = !soundOn;
-      audio.ac.resume();
-      audio.gain.gain.linearRampToValueAtTime(
-        soundOn ? 0.16 : 0, audio.ac.currentTime + 0.8);
-      soundBtn.textContent = soundOn ? '♫' : '♪';
-      soundBtn.style.opacity = soundOn ? '1' : '0.65';
-    } catch (e) {
-      toast.textContent = 'Som indisponível neste aparelho';
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
+  const BPM = { entrance: 85, calm: 66 };
+  // progressões (frequências-base em Hz, lá menor — noite/travessia)
+  const CHORDS = {
+    entrance: [ // Am9 · Fmaj7 · Cmaj7 · G6 (×2 = 16 compassos ≈ 45s)
+      { root: 55.00, pad: [220.00, 261.63, 329.63, 493.88] },
+      { root: 43.65, pad: [174.61, 220.00, 261.63, 329.63] },
+      { root: 65.41, pad: [196.00, 246.94, 329.63, 392.00] },
+      { root: 49.00, pad: [196.00, 246.94, 293.66, 329.63] }
+    ],
+    calm: [ // Am9 · Em7 · Fmaj7 · Cmaj7
+      { root: 55.00, pad: [220.00, 261.63, 329.63, 493.88] },
+      { root: 41.20, pad: [164.81, 196.00, 246.94, 293.66] },
+      { root: 43.65, pad: [174.61, 220.00, 261.63, 329.63] },
+      { root: 65.41, pad: [196.00, 246.94, 329.63, 392.00] }
+    ]
+  };
+  const ARP_SCALE = [1, 1.189, 1.335, 1.498, 1.782, 2, 2.378, 2.67]; // pentatônica menor estendida
+
+  function build() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0;
+    const comp = ac.createDynamicsCompressor();
+    master.connect(comp); comp.connect(ac.destination);
+
+    // eco espacial compartilhado
+    const delay = ac.createDelay(1.2); delay.delayTime.value = 0.42;
+    const fb = ac.createGain(); fb.gain.value = 0.38;
+    const wet = ac.createGain(); wet.gain.value = 0.34;
+    const damp = ac.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 2400;
+    delaySend = ac.createGain();
+    delaySend.connect(delay); delay.connect(damp); damp.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(master);
+
+    gainA = ac.createGain(); gainA.gain.value = 1; gainA.connect(master);
+    gainB = ac.createGain(); gainB.gain.value = 0; gainB.connect(master);
+  }
+
+  function padNote(freq, time, dur, dest, vol) {
+    for (const det of [-6, 5]) {
+      const o = ac.createOscillator(); o.type = 'sawtooth';
+      o.frequency.value = freq; o.detune.value = det;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(420, time);
+      f.frequency.linearRampToValueAtTime(1150, time + dur * 0.45);
+      f.frequency.linearRampToValueAtTime(460, time + dur);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, time);
+      g.gain.linearRampToValueAtTime(vol, time + dur * 0.32);
+      g.gain.setValueAtTime(vol, time + dur * 0.7);
+      g.gain.linearRampToValueAtTime(0, time + dur);
+      o.connect(f); f.connect(g); g.connect(dest);
+      o.start(time); o.stop(time + dur + 0.05);
     }
-  });
-  soundBtn.style.opacity = '0.65';
+  }
+  function bassPulse(freq, time, dest, vol) {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = freq * 2;
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
+    o.connect(g); o2.connect(g); g.connect(dest);
+    o.start(time); o.stop(time + 0.4); o2.start(time); o2.stop(time + 0.4);
+  }
+  function pluck(freq, time, dest, vol) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = freq;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, time + 1.15);
+    o.connect(g); g.connect(dest); g.connect(delaySend);
+    o.start(time); o.stop(time + 1.25);
+  }
+  function shimmer(freq, time, dest) { // brilho agudo ocasional
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = freq * 4;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(0.016, time + 0.4);
+    g.gain.linearRampToValueAtTime(0, time + 2.4);
+    o.connect(g); g.connect(dest); g.connect(delaySend);
+    o.start(time); o.stop(time + 2.5);
+  }
+
+  /* sequenciador: passo = colcheia; compasso = 8 passos;
+     acorde muda a cada 2 compassos; loop de 16 compassos */
+  function scheduleStep(s, time) {
+    const chords = CHORDS[mode];
+    const bar = Math.floor(s / 8) % 16;
+    const chord = chords[Math.floor(bar / 2) % 4];
+    const inBar = s % 8;
+    const dest = mode === 'entrance' ? gainA : gainB;
+    const beat = 60 / BPM[mode];
+
+    if (inBar === 0 && bar % 2 === 0) {           // pad a cada 2 compassos
+      const dur = beat * 8.4;
+      for (const f of chord.pad) padNote(f, time, dur, dest, mode === 'entrance' ? 0.020 : 0.024);
+      if (mode === 'calm') bassPulse(chord.root, time, dest, 0.10);
+    }
+    if (mode === 'entrance') {
+      // pulso de baixo profundo (o coração da travessia)
+      if (inBar % 2 === 0) bassPulse(chord.root, time, dest, inBar === 0 ? 0.20 : 0.13);
+      // arpejo cintilante contínuo
+      const idx = [0, 2, 4, 5, 4, 2, 6, 4][inBar] + (bar >= 8 ? 1 : 0);
+      pluck(chord.pad[0] * 2 * ARP_SCALE[idx % ARP_SCALE.length] / 1.335, time, dest, 0.045);
+      if (inBar === 6 && bar % 4 === 3) shimmer(chord.pad[2], time, dest);
+    } else {
+      // calma: arpejo esparso, muito espaço
+      if (inBar === 0 || inBar === 3 || inBar === 6) {
+        const idx = [4, 2, 5][[0, 3, 6].indexOf(inBar)];
+        pluck(chord.pad[0] * 2 * ARP_SCALE[idx] / 1.335, time, dest, 0.034);
+      }
+      if (inBar === 4 && bar % 2 === 1) shimmer(chord.pad[1], time, dest);
+    }
+  }
+  function scheduler() {
+    while (nextStepTime < ac.currentTime + 0.28) {
+      scheduleStep(step, nextStepTime);
+      nextStepTime += (60 / BPM[mode]) / 2;   // colcheia
+      step = (step + 1) % (16 * 8);           // loop de 16 compassos
+    }
+  }
+
+  return {
+    get started() { return started; },
+    get enabled() { return enabled; },
+    start() {
+      if (!enabled) return;
+      if (!ac) build();
+      if (ac.state === 'suspended') ac.resume();
+      if (started) return;
+      started = true;
+      step = 0;
+      nextStepTime = ac.currentTime + 0.08;
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(0, ac.currentTime);
+      master.gain.linearRampToValueAtTime(0.9, ac.currentTime + 2.2);
+      timer = setInterval(scheduler, 90);
+      scheduler();
+    },
+    toCalm() {  // entrou no jogo: crossfade p/ trilha calma
+      if (!ac || mode === 'calm') { mode = 'calm'; return; }
+      mode = 'calm'; step = 0;
+      const t = ac.currentTime;
+      gainA.gain.cancelScheduledValues(t);
+      gainB.gain.cancelScheduledValues(t);
+      gainA.gain.setValueAtTime(gainA.gain.value, t);
+      gainB.gain.setValueAtTime(gainB.gain.value, t);
+      gainA.gain.linearRampToValueAtTime(0, t + 2.8);
+      gainB.gain.linearRampToValueAtTime(1, t + 2.8);
+    },
+    toEntrance() { // voltou à entrada
+      if (!ac || mode === 'entrance') { mode = 'entrance'; return; }
+      mode = 'entrance'; step = 0;
+      const t = ac.currentTime;
+      gainA.gain.cancelScheduledValues(t);
+      gainB.gain.cancelScheduledValues(t);
+      gainA.gain.setValueAtTime(gainA.gain.value, t);
+      gainB.gain.setValueAtTime(gainB.gain.value, t);
+      gainA.gain.linearRampToValueAtTime(1, t + 2.2);
+      gainB.gain.linearRampToValueAtTime(0, t + 2.2);
+    },
+    toggle() {
+      enabled = !enabled;
+      if (ac && master) {
+        const t = ac.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(master.gain.value, t);
+        master.gain.linearRampToValueAtTime(enabled ? 0.9 : 0, t + 0.5);
+      }
+      if (enabled) this.start();
+      return enabled;
+    }
+  };
 })();
+
+/* ---------------- fluxo da entrada ---------------- */
+const hero = document.getElementById('hero');
+const hint = document.getElementById('hint');
+const scrim = document.getElementById('scrim');
+const toast = document.getElementById('toast');
+const guestBtn = document.getElementById('guestBtn');
+const loginBtn = document.getElementById('loginBtn');
+const backBtn = document.getElementById('backBtn');
+const soundBtn = document.getElementById('soundBtn');
+let toastTimer = null;
+
+function showToast(msg, ms) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), ms || 4200);
+}
+function firstTouch() {
+  Music.start();
+  hint.classList.add('gone');
+}
+addEventListener('pointerdown', firstTouch);
+addEventListener('keydown', firstTouch);
+
+soundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const on = Music.toggle();
+  soundBtn.textContent = on ? '♪' : '∅';
+  soundBtn.style.opacity = on ? '1' : '0.55';
+  hint.classList.add('gone');
+});
+
+function enterGame(who) {
+  scrim.classList.remove('open');
+  hero.classList.add('gone');
+  hint.classList.add('gone');
+  guestBtn.hidden = true;
+  loginBtn.hidden = true;
+  backBtn.hidden = false;
+  speedTarget = 3.1;                 // o mundo acelera: a descida
+  Music.start();
+  Music.toCalm();                    // outra trilha dentro do jogo
+  showToast(who === 'guest'
+    ? 'Você entrou como convidado — a descida começa em breve ✦'
+    : 'Bem-vindo de volta — a descida começa em breve ✦');
+}
+guestBtn.addEventListener('click', () => enterGame('guest'));
+loginBtn.addEventListener('click', () => {
+  Music.start();                     // música continua durante o login
+  scrim.classList.add('open');
+  setTimeout(() => document.getElementById('email').focus(), 380);
+});
+document.getElementById('closeLogin').addEventListener('click', () => scrim.classList.remove('open'));
+scrim.addEventListener('click', (e) => { if (e.target === scrim) scrim.classList.remove('open'); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') scrim.classList.remove('open'); });
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  enterGame('login');
+});
+backBtn.addEventListener('click', () => {
+  hero.classList.remove('gone');
+  guestBtn.hidden = false;
+  loginBtn.hidden = false;
+  backBtn.hidden = true;
+  speedTarget = 1;
+  Music.toEntrance();
+});
 </script>
 </body>
 </html>
